@@ -219,6 +219,7 @@ export type ArticleInfo = {
  * - LOTTERY_API_ROBOT_RESERVE_SCHEDULER: LOTTERY_API_ROBOT_RESERVE_SCHEDULER
  * - GMFLV2_SCHEDULER: GMFLV2_SCHEDULER
  * - GET_OTHERS_LOT_DYN: GET_OTHERS_LOT_DYN
+ * - GET_OTHERS_LOT_DYN_INCREMENTAL: GET_OTHERS_LOT_DYN_INCREMENTAL
  * - STUCK_CHECK_SCHEDULER: STUCK_CHECK_SCHEDULER
  */
 export const BackgroundServiceName = {
@@ -279,6 +280,10 @@ export const BackgroundServiceName = {
      */
     GET_OTHERS_LOT_DYN: 'GET_OTHERS_LOT_DYN',
     /**
+     * GET_OTHERS_LOT_DYN_INCREMENTAL
+     */
+    GET_OTHERS_LOT_DYN_INCREMENTAL: 'GET_OTHERS_LOT_DYN_INCREMENTAL',
+    /**
      * STUCK_CHECK_SCHEDULER
      */
     STUCK_CHECK_SCHEDULER: 'STUCK_CHECK_SCHEDULER'
@@ -302,6 +307,7 @@ export const BackgroundServiceName = {
  * - LOTTERY_API_ROBOT_RESERVE_SCHEDULER: LOTTERY_API_ROBOT_RESERVE_SCHEDULER
  * - GMFLV2_SCHEDULER: GMFLV2_SCHEDULER
  * - GET_OTHERS_LOT_DYN: GET_OTHERS_LOT_DYN
+ * - GET_OTHERS_LOT_DYN_INCREMENTAL: GET_OTHERS_LOT_DYN_INCREMENTAL
  * - STUCK_CHECK_SCHEDULER: STUCK_CHECK_SCHEDULER
  */
 export type BackgroundServiceName = typeof BackgroundServiceName[keyof typeof BackgroundServiceName];
@@ -1751,6 +1757,32 @@ export type OfficialLotteryResp = {
 };
 
 /**
+ * OthersLotDynDetailListResp
+ *
+ * 批量第三方抽奖动态详情响应（热门榜卡片一次回捞，2.71.0）。
+ *
+ * ``items`` 与请求的 ``dyn_ids`` 顺序一致（重复 id 只返回一次），元素形态与
+ * ``GetOthersLotDynDetail`` / ``GetOthersLotDynList`` 的 item 完全一致（含
+ * ``extra_info``），前端 ``normalizeLotteryData`` 可直接识别为 ``THIRD_PARTY``。
+ *
+ * ``missing_ids`` 为请求里未在 ``t_lotdyninfo`` 命中的 dynId（已删除 / 不存在）。
+ */
+export type OthersLotDynDetailListResp = {
+    /**
+     * Items
+     *
+     * 命中的第三方抽奖动态（与请求顺序一致）
+     */
+    items?: Array<OthersLotDynItem>;
+    /**
+     * Missing Ids
+     *
+     * 未命中的 dynId 列表（t_lotdyninfo 中不存在）
+     */
+    missing_ids?: Array<number>;
+};
+
+/**
  * OthersLotDynItem
  *
  * 第三方抽奖动态条目
@@ -2646,6 +2678,21 @@ export type StandardResponseLotteryFilterParamsResp = {
 };
 
 /**
+ * StandardResponse[OthersLotDynDetailListResp]
+ */
+export type StandardResponseOthersLotDynDetailListResp = {
+    /**
+     * Code
+     */
+    code?: number;
+    /**
+     * Msg
+     */
+    msg?: string;
+    data?: OthersLotDynDetailListResp | null;
+};
+
+/**
  * StandardResponse[OthersLotDynItem]
  */
 export type StandardResponseOthersLotDynItem = {
@@ -2793,6 +2840,21 @@ export type StandardResponseSamsClubApiStatus = {
      */
     msg?: string;
     data?: SamsClubApiStatus | null;
+};
+
+/**
+ * StandardResponse[TopLotteryByParticipantsResp]
+ */
+export type StandardResponseTopLotteryByParticipantsResp = {
+    /**
+     * Code
+     */
+    code?: number;
+    /**
+     * Msg
+     */
+    msg?: string;
+    data?: TopLotteryByParticipantsResp | null;
 };
 
 /**
@@ -3291,6 +3353,36 @@ export const TimePresetEnum = {
  * - last_365_days: 365d
  */
 export type TimePresetEnum = typeof TimePresetEnum[keyof typeof TimePresetEnum];
+
+/**
+ * TopLotteryByParticipantsResp
+ *
+ * 按参与人数排序的热门抽奖分页响应（GetTopLotteryByParticipants）。
+ *
+ * 在批量详情响应之上补 ``total``：该口径按 offset/limit 分页（热门榜要能翻到
+ * 20 名之后），前端需要总条数才能渲染页码；``missing_ids`` 恒为空（按排序直取，
+ * 不按 id 回捞）。
+ */
+export type TopLotteryByParticipantsResp = {
+    /**
+     * Items
+     *
+     * 命中抽奖的卡片详情列表（与请求顺序一致）
+     */
+    items?: Array<LotteryDetailResp>;
+    /**
+     * Missing Ids
+     *
+     * 未命中的 lottery_id 列表（lotdata 中不存在）
+     */
+    missing_ids?: Array<number>;
+    /**
+     * Total
+     *
+     * 符合口径（进行中且未过开奖时间）的抽奖总条数，用于分页
+     */
+    total?: number;
+};
 
 /**
  * ValidationError
@@ -4163,6 +4255,32 @@ export type OfficialLotteryRespWritable = {
 };
 
 /**
+ * OthersLotDynDetailListResp
+ *
+ * 批量第三方抽奖动态详情响应（热门榜卡片一次回捞，2.71.0）。
+ *
+ * ``items`` 与请求的 ``dyn_ids`` 顺序一致（重复 id 只返回一次），元素形态与
+ * ``GetOthersLotDynDetail`` / ``GetOthersLotDynList`` 的 item 完全一致（含
+ * ``extra_info``），前端 ``normalizeLotteryData`` 可直接识别为 ``THIRD_PARTY``。
+ *
+ * ``missing_ids`` 为请求里未在 ``t_lotdyninfo`` 命中的 dynId（已删除 / 不存在）。
+ */
+export type OthersLotDynDetailListRespWritable = {
+    /**
+     * Items
+     *
+     * 命中的第三方抽奖动态（与请求顺序一致）
+     */
+    items?: Array<OthersLotDynItemWritable>;
+    /**
+     * Missing Ids
+     *
+     * 未命中的 dynId 列表（t_lotdyninfo 中不存在）
+     */
+    missing_ids?: Array<number>;
+};
+
+/**
  * OthersLotDynItem
  *
  * 第三方抽奖动态条目
@@ -4621,6 +4739,21 @@ export type StandardResponseLotteryFilterParamsRespWritable = {
 };
 
 /**
+ * StandardResponse[OthersLotDynDetailListResp]
+ */
+export type StandardResponseOthersLotDynDetailListRespWritable = {
+    /**
+     * Code
+     */
+    code?: number;
+    /**
+     * Msg
+     */
+    msg?: string;
+    data?: OthersLotDynDetailListRespWritable | null;
+};
+
+/**
  * StandardResponse[OthersLotDynItem]
  */
 export type StandardResponseOthersLotDynItemWritable = {
@@ -4648,6 +4781,21 @@ export type StandardResponseSamsClubApiStatusWritable = {
      */
     msg?: string;
     data?: SamsClubApiStatusWritable | null;
+};
+
+/**
+ * StandardResponse[TopLotteryByParticipantsResp]
+ */
+export type StandardResponseTopLotteryByParticipantsRespWritable = {
+    /**
+     * Code
+     */
+    code?: number;
+    /**
+     * Msg
+     */
+    msg?: string;
+    data?: TopLotteryByParticipantsRespWritable | null;
 };
 
 /**
@@ -4887,6 +5035,36 @@ export type TUpReserveRelationInfoRespWritable = {
         [key: string]: unknown;
     } | null;
     [key: string]: unknown;
+};
+
+/**
+ * TopLotteryByParticipantsResp
+ *
+ * 按参与人数排序的热门抽奖分页响应（GetTopLotteryByParticipants）。
+ *
+ * 在批量详情响应之上补 ``total``：该口径按 offset/limit 分页（热门榜要能翻到
+ * 20 名之后），前端需要总条数才能渲染页码；``missing_ids`` 恒为空（按排序直取，
+ * 不按 id 回捞）。
+ */
+export type TopLotteryByParticipantsRespWritable = {
+    /**
+     * Items
+     *
+     * 命中抽奖的卡片详情列表（与请求顺序一致）
+     */
+    items?: Array<LotteryDetailRespWritable>;
+    /**
+     * Missing Ids
+     *
+     * 未命中的 lottery_id 列表（lotdata 中不存在）
+     */
+    missing_ids?: Array<number>;
+    /**
+     * Total
+     *
+     * 符合口径（进行中且未过开奖时间）的抽奖总条数，用于分页
+     */
+    total?: number;
 };
 
 /**
@@ -5974,9 +6152,15 @@ export type GetTopLotteryByParticipantsApiV1LotteryDatabaseBiliGetTopLotteryByPa
         /**
          * Limit
          *
-         * 返回条数上限
+         * 每页条数上限
          */
         limit?: number;
+        /**
+         * Offset
+         *
+         * 偏移量（(页码-1)*每页条数）
+         */
+        offset?: number;
         /**
          * T
          *
@@ -6000,7 +6184,7 @@ export type GetTopLotteryByParticipantsApiV1LotteryDatabaseBiliGetTopLotteryByPa
     /**
      * Successful Response
      */
-    200: StandardResponseLotteryDetailListResp;
+    200: StandardResponseTopLotteryByParticipantsResp;
 };
 
 export type GetTopLotteryByParticipantsApiV1LotteryDatabaseBiliGetTopLotteryByParticipantsGetResponse = GetTopLotteryByParticipantsApiV1LotteryDatabaseBiliGetTopLotteryByParticipantsGetResponses[keyof GetTopLotteryByParticipantsApiV1LotteryDatabaseBiliGetTopLotteryByParticipantsGetResponses];
@@ -6038,6 +6222,44 @@ export type GetOthersLotDynDetailApiV1LotteryDatabaseBiliGetOthersLotDynDetailGe
 };
 
 export type GetOthersLotDynDetailApiV1LotteryDatabaseBiliGetOthersLotDynDetailGetResponse = GetOthersLotDynDetailApiV1LotteryDatabaseBiliGetOthersLotDynDetailGetResponses[keyof GetOthersLotDynDetailApiV1LotteryDatabaseBiliGetOthersLotDynDetailGetResponses];
+
+export type GetOthersLotDynDetailListApiV1LotteryDatabaseBiliGetOthersLotDynDetailListGetData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Dyn Ids
+         *
+         * 逗号分隔的 dynId 列表（限 50 个）
+         */
+        dyn_ids: string;
+        /**
+         * T
+         *
+         * 防缓存时间戳（前端传当前毫秒时间戳 Date.now()）；后端不使用该值，仅用于让每次 URL 不同以绕过浏览器/CDN 缓存
+         */
+        t?: number | null;
+    };
+    url: '/api/v1/lottery_database/bili/GetOthersLotDynDetailList';
+};
+
+export type GetOthersLotDynDetailListApiV1LotteryDatabaseBiliGetOthersLotDynDetailListGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetOthersLotDynDetailListApiV1LotteryDatabaseBiliGetOthersLotDynDetailListGetError = GetOthersLotDynDetailListApiV1LotteryDatabaseBiliGetOthersLotDynDetailListGetErrors[keyof GetOthersLotDynDetailListApiV1LotteryDatabaseBiliGetOthersLotDynDetailListGetErrors];
+
+export type GetOthersLotDynDetailListApiV1LotteryDatabaseBiliGetOthersLotDynDetailListGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: StandardResponseOthersLotDynDetailListResp;
+};
+
+export type GetOthersLotDynDetailListApiV1LotteryDatabaseBiliGetOthersLotDynDetailListGetResponse = GetOthersLotDynDetailListApiV1LotteryDatabaseBiliGetOthersLotDynDetailListGetResponses[keyof GetOthersLotDynDetailListApiV1LotteryDatabaseBiliGetOthersLotDynDetailListGetResponses];
 
 export type GetSingleScrapyStatusApiV1LotteryDatabaseBiliGetSingleScrapyStatusGetData = {
     body?: never;

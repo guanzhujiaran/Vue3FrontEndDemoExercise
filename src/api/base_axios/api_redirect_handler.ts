@@ -145,8 +145,16 @@ export function useApiRedirect() {
         redirectPath: '/'
       }),
 
+      /**
+       * 身份验证失败。
+       *
+       * 注意：这里的 `errorCodes` 匹配的是**响应体 `body.code`**，不是 HTTP 状态码。
+       * 按 docs/response-code-design.md §8，未登录/无权限一律 HTTP 200，
+       * 业务结果只由 `code` 表达：未登录为 `-101`（B 站约定）或 `401`（后端 HTTPException），
+       * 无权限为 `403`，三者都要覆盖。
+       */
       authError: (): RedirectOnErrorOptions => ({
-        errorCodes: [401, 403],
+        errorCodes: [-101, 401, 403],
         confirmTitle: '身份验证失败',
         confirmMessage: '您的登录状态已过期，需要重新登录。\n\n是否返回登录页面？',
         showConfirm: true,

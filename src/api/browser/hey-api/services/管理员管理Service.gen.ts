@@ -3,7 +3,7 @@
 import type { RequestResult } from '../client';
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { BanUserApiAdminRpaBanCreatePostData, BanUserApiAdminRpaBanCreatePostErrors, BanUserApiAdminRpaBanCreatePostResponses, CancelApprovalApiAdminRpaApprovalCancelPostData, CancelApprovalApiAdminRpaApprovalCancelPostErrors, CancelApprovalApiAdminRpaApprovalCancelPostResponses, CertifyApiAdminRpaCertificationCertifyPostData, CertifyApiAdminRpaCertificationCertifyPostErrors, CertifyApiAdminRpaCertificationCertifyPostResponses, CreateFeedbackAdminApiAdminRpaFeedbackCreatePostData, CreateFeedbackAdminApiAdminRpaFeedbackCreatePostErrors, CreateFeedbackAdminApiAdminRpaFeedbackCreatePostResponses, DeleteApprovalApiAdminRpaApprovalDeletePostData, DeleteApprovalApiAdminRpaApprovalDeletePostErrors, DeleteApprovalApiAdminRpaApprovalDeletePostResponses, DeleteFeedbackAdminApiAdminRpaFeedbackDeletePostData, DeleteFeedbackAdminApiAdminRpaFeedbackDeletePostErrors, DeleteFeedbackAdminApiAdminRpaFeedbackDeletePostResponses, DeleteTagApiAdminRpaTagDeletePostData, DeleteTagApiAdminRpaTagDeletePostErrors, DeleteTagApiAdminRpaTagDeletePostResponses, DeleteWorkflowAdminApiAdminRpaWorkflowDeletePostData, DeleteWorkflowAdminApiAdminRpaWorkflowDeletePostErrors, DeleteWorkflowAdminApiAdminRpaWorkflowDeletePostResponses, GenerateMembershipCodesApiAdminRpaMembershipCodesGeneratePostData, GenerateMembershipCodesApiAdminRpaMembershipCodesGeneratePostErrors, GenerateMembershipCodesApiAdminRpaMembershipCodesGeneratePostResponses, GetAllSessionsApiAdminRpaSessionsAllPostData, GetAllSessionsApiAdminRpaSessionsAllPostResponses, GetBanStatusApiAdminRpaBanStatusPostData, GetBanStatusApiAdminRpaBanStatusPostErrors, GetBanStatusApiAdminRpaBanStatusPostResponses, GetBrowserMonitorPagesApiAdminRpaBrowserMonitorPagesPostData, GetBrowserMonitorPagesApiAdminRpaBrowserMonitorPagesPostErrors, GetBrowserMonitorPagesApiAdminRpaBrowserMonitorPagesPostResponses, GetBrowserSessionConfigApiAdminRpaConfigBrowserSessionGetData, GetBrowserSessionConfigApiAdminRpaConfigBrowserSessionGetResponses, GetFeedbackAdminApiAdminRpaFeedbackGetPostData, GetFeedbackAdminApiAdminRpaFeedbackGetPostErrors, GetFeedbackAdminApiAdminRpaFeedbackGetPostResponses, GetLaunchQueueStatusApiAdminRpaBrowserLaunchQueueStatusPostData, GetLaunchQueueStatusApiAdminRpaBrowserLaunchQueueStatusPostErrors, GetLaunchQueueStatusApiAdminRpaBrowserLaunchQueueStatusPostResponses, GetSignRewardConfigApiAdminRpaMembershipSignInRewardsGetPostData, GetSignRewardConfigApiAdminRpaMembershipSignInRewardsGetPostErrors, GetSignRewardConfigApiAdminRpaMembershipSignInRewardsGetPostResponses, GetWorkflowAdminApiAdminRpaWorkflowGetPostData, GetWorkflowAdminApiAdminRpaWorkflowGetPostErrors, GetWorkflowAdminApiAdminRpaWorkflowGetPostResponses, LiftUserBanApiAdminRpaBanLiftPostData, LiftUserBanApiAdminRpaBanLiftPostErrors, LiftUserBanApiAdminRpaBanLiftPostResponses, ListApprovalsApiAdminRpaApprovalListPostData, ListApprovalsApiAdminRpaApprovalListPostErrors, ListApprovalsApiAdminRpaApprovalListPostResponses, ListAuditApiAdminRpaAuditListPostData, ListAuditApiAdminRpaAuditListPostErrors, ListAuditApiAdminRpaAuditListPostResponses, ListBansApiAdminRpaBanListPostData, ListBansApiAdminRpaBanListPostErrors, ListBansApiAdminRpaBanListPostResponses, ListBrowserMonitorsApiAdminRpaBrowserMonitorsPostData, ListBrowserMonitorsApiAdminRpaBrowserMonitorsPostErrors, ListBrowserMonitorsApiAdminRpaBrowserMonitorsPostResponses, ListCertificationsApiAdminRpaCertificationListPostData, ListCertificationsApiAdminRpaCertificationListPostErrors, ListCertificationsApiAdminRpaCertificationListPostResponses, ListFeedbacksAdminApiAdminRpaFeedbackListPostData, ListFeedbacksAdminApiAdminRpaFeedbackListPostErrors, ListFeedbacksAdminApiAdminRpaFeedbackListPostResponses, ListMembershipCodesApiAdminRpaMembershipCodesListPostData, ListMembershipCodesApiAdminRpaMembershipCodesListPostErrors, ListMembershipCodesApiAdminRpaMembershipCodesListPostResponses, ListWorkflowRunsAdminApiAdminRpaWorkflowRunsPostData, ListWorkflowRunsAdminApiAdminRpaWorkflowRunsPostErrors, ListWorkflowRunsAdminApiAdminRpaWorkflowRunsPostResponses, ListWorkflowsAdminApiAdminRpaWorkflowListPostData, ListWorkflowsAdminApiAdminRpaWorkflowListPostErrors, ListWorkflowsAdminApiAdminRpaWorkflowListPostResponses, ReadPermissionQuotasApiAdminRpaPermissionLevelsGetData, ReadPermissionQuotasApiAdminRpaPermissionLevelsGetErrors, ReadPermissionQuotasApiAdminRpaPermissionLevelsGetResponses, ResetPermissionQuotasApiAdminRpaPermissionResetPostData, ResetPermissionQuotasApiAdminRpaPermissionResetPostErrors, ResetPermissionQuotasApiAdminRpaPermissionResetPostResponses, ReviewApprovalApiAdminRpaApprovalReviewPostData, ReviewApprovalApiAdminRpaApprovalReviewPostErrors, ReviewApprovalApiAdminRpaApprovalReviewPostResponses, RevokeCertificationApiAdminRpaCertificationRevokePostData, RevokeCertificationApiAdminRpaCertificationRevokePostErrors, RevokeCertificationApiAdminRpaCertificationRevokePostResponses, SearchResourcesApiAdminRpaApprovalResourcesPostData, SearchResourcesApiAdminRpaApprovalResourcesPostErrors, SearchResourcesApiAdminRpaApprovalResourcesPostResponses, SetWorkflowEnabledAdminApiAdminRpaWorkflowSetEnabledPostData, SetWorkflowEnabledAdminApiAdminRpaWorkflowSetEnabledPostErrors, SetWorkflowEnabledAdminApiAdminRpaWorkflowSetEnabledPostResponses, StopBrowserSessionApiAdminRpaBrowserSessionStopPostData, StopBrowserSessionApiAdminRpaBrowserSessionStopPostErrors, StopBrowserSessionApiAdminRpaBrowserSessionStopPostResponses, SubmitApprovalApiAdminRpaApprovalSubmitPostData, SubmitApprovalApiAdminRpaApprovalSubmitPostErrors, SubmitApprovalApiAdminRpaApprovalSubmitPostResponses, UpdateBrowserSessionConfigApiAdminRpaConfigBrowserSessionPostData, UpdateBrowserSessionConfigApiAdminRpaConfigBrowserSessionPostErrors, UpdateBrowserSessionConfigApiAdminRpaConfigBrowserSessionPostResponses, UpdateFeedbackAdminApiAdminRpaFeedbackUpdatePostData, UpdateFeedbackAdminApiAdminRpaFeedbackUpdatePostErrors, UpdateFeedbackAdminApiAdminRpaFeedbackUpdatePostResponses, UpdatePermissionQuotasApiAdminRpaPermissionUpdatePostData, UpdatePermissionQuotasApiAdminRpaPermissionUpdatePostErrors, UpdatePermissionQuotasApiAdminRpaPermissionUpdatePostResponses, UpdateSignRewardConfigApiAdminRpaMembershipSignInRewardsUpdatePostData, UpdateSignRewardConfigApiAdminRpaMembershipSignInRewardsUpdatePostErrors, UpdateSignRewardConfigApiAdminRpaMembershipSignInRewardsUpdatePostResponses, UpdateTagApiAdminRpaTagUpdatePostData, UpdateTagApiAdminRpaTagUpdatePostErrors, UpdateTagApiAdminRpaTagUpdatePostResponses, UpdateWorkflowAdminApiAdminRpaWorkflowUpdatePostData, UpdateWorkflowAdminApiAdminRpaWorkflowUpdatePostErrors, UpdateWorkflowAdminApiAdminRpaWorkflowUpdatePostResponses } from '../types.gen';
+import type { BanActionAdminApiAdminRpaActionBanPostData, BanActionAdminApiAdminRpaActionBanPostErrors, BanActionAdminApiAdminRpaActionBanPostResponses, BanUserApiAdminRpaBanCreatePostData, BanUserApiAdminRpaBanCreatePostErrors, BanUserApiAdminRpaBanCreatePostResponses, BanWorkflowAdminApiAdminRpaWorkflowBanPostData, BanWorkflowAdminApiAdminRpaWorkflowBanPostErrors, BanWorkflowAdminApiAdminRpaWorkflowBanPostResponses, CancelApprovalApiAdminRpaApprovalCancelPostData, CancelApprovalApiAdminRpaApprovalCancelPostErrors, CancelApprovalApiAdminRpaApprovalCancelPostResponses, CertifyApiAdminRpaCertificationCertifyPostData, CertifyApiAdminRpaCertificationCertifyPostErrors, CertifyApiAdminRpaCertificationCertifyPostResponses, CreateFeedbackAdminApiAdminRpaFeedbackCreatePostData, CreateFeedbackAdminApiAdminRpaFeedbackCreatePostErrors, CreateFeedbackAdminApiAdminRpaFeedbackCreatePostResponses, DeleteApprovalApiAdminRpaApprovalDeletePostData, DeleteApprovalApiAdminRpaApprovalDeletePostErrors, DeleteApprovalApiAdminRpaApprovalDeletePostResponses, DeleteFeedbackAdminApiAdminRpaFeedbackDeletePostData, DeleteFeedbackAdminApiAdminRpaFeedbackDeletePostErrors, DeleteFeedbackAdminApiAdminRpaFeedbackDeletePostResponses, DeleteTagApiAdminRpaTagDeletePostData, DeleteTagApiAdminRpaTagDeletePostErrors, DeleteTagApiAdminRpaTagDeletePostResponses, DeleteWorkflowAdminApiAdminRpaWorkflowDeletePostData, DeleteWorkflowAdminApiAdminRpaWorkflowDeletePostErrors, DeleteWorkflowAdminApiAdminRpaWorkflowDeletePostResponses, GenerateMembershipCodesApiAdminRpaMembershipCodesGeneratePostData, GenerateMembershipCodesApiAdminRpaMembershipCodesGeneratePostErrors, GenerateMembershipCodesApiAdminRpaMembershipCodesGeneratePostResponses, GetActionAdminApiAdminRpaActionGetPostData, GetActionAdminApiAdminRpaActionGetPostErrors, GetActionAdminApiAdminRpaActionGetPostResponses, GetAllSessionsApiAdminRpaSessionsAllPostData, GetAllSessionsApiAdminRpaSessionsAllPostResponses, GetBanStatusApiAdminRpaBanStatusPostData, GetBanStatusApiAdminRpaBanStatusPostErrors, GetBanStatusApiAdminRpaBanStatusPostResponses, GetBrowserMonitorPagesApiAdminRpaBrowserMonitorPagesPostData, GetBrowserMonitorPagesApiAdminRpaBrowserMonitorPagesPostErrors, GetBrowserMonitorPagesApiAdminRpaBrowserMonitorPagesPostResponses, GetBrowserSessionConfigApiAdminRpaConfigBrowserSessionGetData, GetBrowserSessionConfigApiAdminRpaConfigBrowserSessionGetResponses, GetFeedbackAdminApiAdminRpaFeedbackGetPostData, GetFeedbackAdminApiAdminRpaFeedbackGetPostErrors, GetFeedbackAdminApiAdminRpaFeedbackGetPostResponses, GetLaunchQueueStatusApiAdminRpaBrowserLaunchQueueStatusPostData, GetLaunchQueueStatusApiAdminRpaBrowserLaunchQueueStatusPostErrors, GetLaunchQueueStatusApiAdminRpaBrowserLaunchQueueStatusPostResponses, GetSignRewardConfigApiAdminRpaMembershipSignInRewardsGetPostData, GetSignRewardConfigApiAdminRpaMembershipSignInRewardsGetPostErrors, GetSignRewardConfigApiAdminRpaMembershipSignInRewardsGetPostResponses, GetWorkflowAdminApiAdminRpaWorkflowGetPostData, GetWorkflowAdminApiAdminRpaWorkflowGetPostErrors, GetWorkflowAdminApiAdminRpaWorkflowGetPostResponses, LiftUserBanApiAdminRpaBanLiftPostData, LiftUserBanApiAdminRpaBanLiftPostErrors, LiftUserBanApiAdminRpaBanLiftPostResponses, ListActionsAdminApiAdminRpaActionListPostData, ListActionsAdminApiAdminRpaActionListPostErrors, ListActionsAdminApiAdminRpaActionListPostResponses, ListApprovalsApiAdminRpaApprovalListPostData, ListApprovalsApiAdminRpaApprovalListPostErrors, ListApprovalsApiAdminRpaApprovalListPostResponses, ListAuditApiAdminRpaAuditListPostData, ListAuditApiAdminRpaAuditListPostErrors, ListAuditApiAdminRpaAuditListPostResponses, ListBansApiAdminRpaBanListPostData, ListBansApiAdminRpaBanListPostErrors, ListBansApiAdminRpaBanListPostResponses, ListBrowserMonitorsApiAdminRpaBrowserMonitorsPostData, ListBrowserMonitorsApiAdminRpaBrowserMonitorsPostErrors, ListBrowserMonitorsApiAdminRpaBrowserMonitorsPostResponses, ListCertificationsApiAdminRpaCertificationListPostData, ListCertificationsApiAdminRpaCertificationListPostErrors, ListCertificationsApiAdminRpaCertificationListPostResponses, ListFeedbacksAdminApiAdminRpaFeedbackListPostData, ListFeedbacksAdminApiAdminRpaFeedbackListPostErrors, ListFeedbacksAdminApiAdminRpaFeedbackListPostResponses, ListMembershipCodesApiAdminRpaMembershipCodesListPostData, ListMembershipCodesApiAdminRpaMembershipCodesListPostErrors, ListMembershipCodesApiAdminRpaMembershipCodesListPostResponses, ListWorkflowRunsAdminApiAdminRpaWorkflowRunsPostData, ListWorkflowRunsAdminApiAdminRpaWorkflowRunsPostErrors, ListWorkflowRunsAdminApiAdminRpaWorkflowRunsPostResponses, ListWorkflowsAdminApiAdminRpaWorkflowListPostData, ListWorkflowsAdminApiAdminRpaWorkflowListPostErrors, ListWorkflowsAdminApiAdminRpaWorkflowListPostResponses, ReadPermissionQuotasApiAdminRpaPermissionLevelsGetData, ReadPermissionQuotasApiAdminRpaPermissionLevelsGetErrors, ReadPermissionQuotasApiAdminRpaPermissionLevelsGetResponses, ResetPermissionQuotasApiAdminRpaPermissionResetPostData, ResetPermissionQuotasApiAdminRpaPermissionResetPostErrors, ResetPermissionQuotasApiAdminRpaPermissionResetPostResponses, ReviewApprovalApiAdminRpaApprovalReviewPostData, ReviewApprovalApiAdminRpaApprovalReviewPostErrors, ReviewApprovalApiAdminRpaApprovalReviewPostResponses, RevokeCertificationApiAdminRpaCertificationRevokePostData, RevokeCertificationApiAdminRpaCertificationRevokePostErrors, RevokeCertificationApiAdminRpaCertificationRevokePostResponses, SearchResourcesApiAdminRpaApprovalResourcesPostData, SearchResourcesApiAdminRpaApprovalResourcesPostErrors, SearchResourcesApiAdminRpaApprovalResourcesPostResponses, SetWorkflowEnabledAdminApiAdminRpaWorkflowSetEnabledPostData, SetWorkflowEnabledAdminApiAdminRpaWorkflowSetEnabledPostErrors, SetWorkflowEnabledAdminApiAdminRpaWorkflowSetEnabledPostResponses, StopBrowserSessionApiAdminRpaBrowserSessionStopPostData, StopBrowserSessionApiAdminRpaBrowserSessionStopPostErrors, StopBrowserSessionApiAdminRpaBrowserSessionStopPostResponses, SubmitApprovalApiAdminRpaApprovalSubmitPostData, SubmitApprovalApiAdminRpaApprovalSubmitPostErrors, SubmitApprovalApiAdminRpaApprovalSubmitPostResponses, UnbanActionAdminApiAdminRpaActionUnbanPostData, UnbanActionAdminApiAdminRpaActionUnbanPostErrors, UnbanActionAdminApiAdminRpaActionUnbanPostResponses, UnbanWorkflowAdminApiAdminRpaWorkflowUnbanPostData, UnbanWorkflowAdminApiAdminRpaWorkflowUnbanPostErrors, UnbanWorkflowAdminApiAdminRpaWorkflowUnbanPostResponses, UpdateBrowserSessionConfigApiAdminRpaConfigBrowserSessionPostData, UpdateBrowserSessionConfigApiAdminRpaConfigBrowserSessionPostErrors, UpdateBrowserSessionConfigApiAdminRpaConfigBrowserSessionPostResponses, UpdateFeedbackAdminApiAdminRpaFeedbackUpdatePostData, UpdateFeedbackAdminApiAdminRpaFeedbackUpdatePostErrors, UpdateFeedbackAdminApiAdminRpaFeedbackUpdatePostResponses, UpdatePermissionQuotasApiAdminRpaPermissionUpdatePostData, UpdatePermissionQuotasApiAdminRpaPermissionUpdatePostErrors, UpdatePermissionQuotasApiAdminRpaPermissionUpdatePostResponses, UpdateSignRewardConfigApiAdminRpaMembershipSignInRewardsUpdatePostData, UpdateSignRewardConfigApiAdminRpaMembershipSignInRewardsUpdatePostErrors, UpdateSignRewardConfigApiAdminRpaMembershipSignInRewardsUpdatePostResponses, UpdateTagApiAdminRpaTagUpdatePostData, UpdateTagApiAdminRpaTagUpdatePostErrors, UpdateTagApiAdminRpaTagUpdatePostResponses, UpdateWorkflowAdminApiAdminRpaWorkflowUpdatePostData, UpdateWorkflowAdminApiAdminRpaWorkflowUpdatePostErrors, UpdateWorkflowAdminApiAdminRpaWorkflowUpdatePostResponses } from '../types.gen';
 
 export class 管理员管理Service {
     /**
@@ -615,6 +615,108 @@ export class 管理员管理Service {
         return (options.client ?? client).post<ListWorkflowRunsAdminApiAdminRpaWorkflowRunsPostResponses, ListWorkflowRunsAdminApiAdminRpaWorkflowRunsPostErrors, ThrowOnError, 'data'>({
             responseStyle: 'data',
             url: '/api/admin/rpa/workflow/runs',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * 下架封禁工作流（管理端）
+     *
+     * 下架并封禁任意工作流（仅 root）：摘除定时任务 + 停用 + 通知作者
+     */
+    public static banWorkflowAdminApiAdminRpaWorkflowBanPost<ThrowOnError extends boolean = false>(options: Options<BanWorkflowAdminApiAdminRpaWorkflowBanPostData, ThrowOnError>): RequestResult<BanWorkflowAdminApiAdminRpaWorkflowBanPostResponses, BanWorkflowAdminApiAdminRpaWorkflowBanPostErrors, ThrowOnError, 'data'> {
+        return (options.client ?? client).post<BanWorkflowAdminApiAdminRpaWorkflowBanPostResponses, BanWorkflowAdminApiAdminRpaWorkflowBanPostErrors, ThrowOnError, 'data'>({
+            responseStyle: 'data',
+            url: '/api/admin/rpa/workflow/ban',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * 解除工作流封禁（管理端）
+     *
+     * 解除任意工作流的封禁（仅 root）：恢复启用 + 按 cron 重新注册 + 通知作者
+     */
+    public static unbanWorkflowAdminApiAdminRpaWorkflowUnbanPost<ThrowOnError extends boolean = false>(options: Options<UnbanWorkflowAdminApiAdminRpaWorkflowUnbanPostData, ThrowOnError>): RequestResult<UnbanWorkflowAdminApiAdminRpaWorkflowUnbanPostResponses, UnbanWorkflowAdminApiAdminRpaWorkflowUnbanPostErrors, ThrowOnError, 'data'> {
+        return (options.client ?? client).post<UnbanWorkflowAdminApiAdminRpaWorkflowUnbanPostResponses, UnbanWorkflowAdminApiAdminRpaWorkflowUnbanPostErrors, ThrowOnError, 'data'>({
+            responseStyle: 'data',
+            url: '/api/admin/rpa/workflow/unban',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * 获取全量动作列表（管理端）
+     *
+     * 跨作者列出全部用户的动作（仅 root），支持名称/作者/公开/启用/封禁筛选与排序
+     */
+    public static listActionsAdminApiAdminRpaActionListPost<ThrowOnError extends boolean = false>(options: Options<ListActionsAdminApiAdminRpaActionListPostData, ThrowOnError>): RequestResult<ListActionsAdminApiAdminRpaActionListPostResponses, ListActionsAdminApiAdminRpaActionListPostErrors, ThrowOnError, 'data'> {
+        return (options.client ?? client).post<ListActionsAdminApiAdminRpaActionListPostResponses, ListActionsAdminApiAdminRpaActionListPostErrors, ThrowOnError, 'data'>({
+            responseStyle: 'data',
+            url: '/api/admin/rpa/action/list',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * 获取任意动作详情（管理端）
+     *
+     * 按雪花 action_id 获取任意用户的动作详情（仅 root，不做归属校验）
+     */
+    public static getActionAdminApiAdminRpaActionGetPost<ThrowOnError extends boolean = false>(options: Options<GetActionAdminApiAdminRpaActionGetPostData, ThrowOnError>): RequestResult<GetActionAdminApiAdminRpaActionGetPostResponses, GetActionAdminApiAdminRpaActionGetPostErrors, ThrowOnError, 'data'> {
+        return (options.client ?? client).post<GetActionAdminApiAdminRpaActionGetPostResponses, GetActionAdminApiAdminRpaActionGetPostErrors, ThrowOnError, 'data'>({
+            responseStyle: 'data',
+            url: '/api/admin/rpa/action/get',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * 下架封禁动作（管理端）
+     *
+     * 下架并封禁任意动作（仅 root），同时向作者发站内通知
+     */
+    public static banActionAdminApiAdminRpaActionBanPost<ThrowOnError extends boolean = false>(options: Options<BanActionAdminApiAdminRpaActionBanPostData, ThrowOnError>): RequestResult<BanActionAdminApiAdminRpaActionBanPostResponses, BanActionAdminApiAdminRpaActionBanPostErrors, ThrowOnError, 'data'> {
+        return (options.client ?? client).post<BanActionAdminApiAdminRpaActionBanPostResponses, BanActionAdminApiAdminRpaActionBanPostErrors, ThrowOnError, 'data'>({
+            responseStyle: 'data',
+            url: '/api/admin/rpa/action/ban',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * 解除动作封禁（管理端）
+     *
+     * 解除任意动作的封禁（仅 root），恢复启用并通知作者
+     */
+    public static unbanActionAdminApiAdminRpaActionUnbanPost<ThrowOnError extends boolean = false>(options: Options<UnbanActionAdminApiAdminRpaActionUnbanPostData, ThrowOnError>): RequestResult<UnbanActionAdminApiAdminRpaActionUnbanPostResponses, UnbanActionAdminApiAdminRpaActionUnbanPostErrors, ThrowOnError, 'data'> {
+        return (options.client ?? client).post<UnbanActionAdminApiAdminRpaActionUnbanPostResponses, UnbanActionAdminApiAdminRpaActionUnbanPostErrors, ThrowOnError, 'data'>({
+            responseStyle: 'data',
+            url: '/api/admin/rpa/action/unban',
             ...options,
             headers: {
                 'Content-Type': 'application/json',

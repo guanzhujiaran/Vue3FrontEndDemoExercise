@@ -65,8 +65,9 @@ const navGroups = computed<NavGroup[]>(() => {
       { name: 'ADMIN_LAUNCH_QUEUE', title: '启动队列', icon: Odometer },
       { name: 'ADMIN_RPA_FEEDBACK', title: '反馈管理', icon: ChatLineSquare }
     ]
-    // root 专属：全量工作流管理（跨作者查看 / 启停 / 运行 / 删除）
+    // root 专属：全量动作 / 工作流管理（跨作者查看、下架封禁 / 解封）
     if (isMessageRoot.value) {
+      rpaItems.push({ name: 'ADMIN_RPA_ACTION', title: '动作管理', icon: CollectionTag })
       rpaItems.push({ name: 'ADMIN_RPA_WORKFLOW', title: '工作流管理', icon: SetUp })
     }
     groups.push({ title: 'RPA 管理', items: rpaItems })

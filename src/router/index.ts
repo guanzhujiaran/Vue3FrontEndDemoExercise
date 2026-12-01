@@ -399,7 +399,9 @@ const routes: CustomRouteRecordRaw[] = [
     path: '/app/rpa-browser',
     name: RouteName.RPA_BROWSER,
     component: () => import('@/views/rpa-browser/RpaBrowserLayout.vue'),
-    redirect: { name: RouteName.RPA_BROWSER_FINGERPRINT_LIST },
+    // 首次进入 / 直接粘贴地址 / 刷新：统一先落到欢迎页（介绍能力与上手路径），
+    // 再由页面顶部按钮或侧边导航进入「工作流管理」「浏览器指纹列表」等具体页面。
+    redirect: { name: RouteName.RPA_BROWSER_WELCOME },
     meta: {
       id: 'rpa-browser',
       title: 'RPA浏览器',
@@ -414,7 +416,23 @@ const routes: CustomRouteRecordRaw[] = [
     },
     children: [
       {
-        path: '',
+        // 欢迎 / 介绍页（父路由 redirect 的落点）：只读静态内容，不调后端接口
+        path: 'welcome',
+        name: RouteName.RPA_BROWSER_WELCOME,
+        component: () => import('@/views/rpa-browser/RpaWelcome.vue'),
+        meta: {
+          title: RouteName.RPA_BROWSER_WELCOME,
+          icon: IconConnection,
+          description: 'RPA 能做什么、能用在哪些场景、如何三步上手',
+          order: 0,
+          showInHome: false,
+          isHeaderShow: false
+        }
+      },
+      {
+        // 指纹列表改为显式路径：空路径会让「列表」与父级 redirect 抢同一个 URL，
+        // 导致刷新 / 后退在欢迎页与列表之间来回弹。
+        path: 'fingerprints',
         name: RouteName.RPA_BROWSER_FINGERPRINT_LIST,
         component: () => import('@/views/rpa-browser/BrowserFingerprintList.vue'),
         meta: {
@@ -921,6 +939,13 @@ const routes: CustomRouteRecordRaw[] = [
         name: 'ADMIN_RPA_WORKFLOW',
         component: () => import('@/views/rpa-browser/admin/WorkflowAdmin.vue'),
         meta: { title: '工作流管理', requiresMessageRoot: true, hidden: true }
+      },
+      {
+        // 全量动作管理（跨作者查看 / 下架封禁 / 解封）：仅消息管理端 root 可见
+        path: 'rpa/action',
+        name: 'ADMIN_RPA_ACTION',
+        component: () => import('@/views/rpa-browser/admin/ActionAdmin.vue'),
+        meta: { title: '动作管理', requiresMessageRoot: true, hidden: true }
       },
       {
         // 报错 / 反馈管理（跨提交者，含未登录游客）：查看 / 补录 / 编辑 / 删除

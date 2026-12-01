@@ -39,6 +39,12 @@ export interface AdminWorkflowItem {
   /** 上次运行资源成功数（= 成功循环轮次） */
   last_run_resource_success?: number
   next_run_at: string | null
+  /** 是否已被管理端下架封禁（作者不可自行恢复） */
+  is_banned?: boolean
+  ban_reason?: string
+  /** 封禁时间（秒级时间戳） */
+  banned_at?: number | null
+  banned_by?: string | null
   created_at: string | null
   updated_at: string | null
 }
@@ -57,8 +63,25 @@ export interface AdminWorkflowListParams {
   mid?: number
   is_public?: boolean
   is_enabled?: boolean
+  is_banned?: boolean
   sort_by?: string
   sort_order?: string
+}
+
+/** 封禁 / 解封结果（与动作管理端共用结构） */
+export interface WorkflowContentBanResult {
+  target_type: 'action' | 'workflow'
+  target_id: number
+  mid: string
+  name: string
+  is_banned: boolean
+  is_enabled: boolean
+  is_public: boolean
+  ban_reason: string
+  banned_at: number | null
+  banned_by: string | null
+  /** 站内通知是否发送成功（RPC 未连接时为 false） */
+  notified: boolean
 }
 
 export interface AdminWorkflowRunItem {
@@ -121,4 +144,30 @@ export function listWorkflowRunsAdmin(
     body: { workflow_id: workflowId, page, per_page: perPage },
     headers: JSON_HEADERS
   }) as unknown as Resp<{ items: AdminWorkflowRunItem[]; total: number }>
+}
+
+/** 下架封禁工作流（原因必填，默认通知作者；会同时摘除定时任务） */
+export function banWorkflowAdmin(
+  workflowId: number,
+  reason: string,
+  notify = true
+): Resp<WorkflowContentBanResult> {
+  return client.post({
+    url: `${BASE}/ban`,
+    body: { workflow_id: workflowId, reason, notify },
+    headers: JSON_HEADERS
+  }) as unknown as Resp<WorkflowContentBanResult>
+}
+
+/** 解除工作流封禁（恢复启用，公开需作者重新申请） */
+export function unbanWorkflowAdmin(
+  workflowId: number,
+  reason = '',
+  notify = true
+): Resp<WorkflowContentBanResult> {
+  return client.post({
+    url: `${BASE}/unban`,
+    body: { workflow_id: workflowId, reason, notify },
+    headers: JSON_HEADERS
+  }) as unknown as Resp<WorkflowContentBanResult>
 }

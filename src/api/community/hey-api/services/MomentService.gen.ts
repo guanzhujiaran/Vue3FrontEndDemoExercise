@@ -218,9 +218,10 @@ export class MomentService {
     }
     
     /**
-     * 热门抽奖榜（本站浏览人数 / B站参与人数 + 抽奖卡片一次返回，匿名可读）
+     * 热门抽奖榜（分页：本站浏览人数 / B站参与人数 + 抽奖卡片一次返回，匿名可读）
      *
-     * 热门抽奖榜（2.64.0 浏览记录口径；2.67.0 一次返回卡片数据；2.71.0 拆第三方榜）。
+     * 热门抽奖榜（2.64.0 浏览记录口径；2.67.0 一次返回卡片数据；2.71.0 拆第三方榜；
+     * 2.72.0 服务端分页）。
      *
      * 口径（``rank_by``）：
      * - ``site``（默认）：窗口内 ``TInteractionViewLog``（bizType=lottery）按资源统计
@@ -232,10 +233,14 @@ export class MomentService {
      * 官方抽奖与第三方动态是**两个独立命名空间**（id 语义、卡片形态都不同），
      * 不聚合、不合榜，前端用三个 Tab 分别展示。
      *
+     * 分页：``page`` / ``page_size`` 只决定返回哪一页，``total`` 是符合口径的全部条数
+     * （``site`` / ``site_third`` 为窗口内有浏览记录的资源数，``bili`` 为进行中抽奖数），
+     * 前端据此渲染页码并在切换口径时回到第 1 页。
+     *
      * 三种口径均附累计浏览 / 点赞 / 收藏与实时评论数；卡片内容经 crawler 只读查询服务
-     * 一次批量回捞（弱依赖，取不到卡片的项由服务层剔除），前端首页因此**不再**二次调用
-     * detail 域接口。纯读接口，不校验资源存在性（抽奖归属 be-bilibili-crawler，
-     * 弱依赖不放大抖动），也不做任何写入。
+     * 一次批量回捞（弱依赖，取不到卡片的项由服务层剔除，当前页条数因此可能少于
+     * ``page_size``），前端首页因此**不再**二次调用 detail 域接口。纯读接口，不校验
+     * 资源存在性（抽奖归属 be-bilibili-crawler，弱依赖不放大抖动），也不做任何写入。
      */
     public static interactionHotLotteriesApiV1CommunityInteractionHotLotteriesGet<ThrowOnError extends boolean = false>(options?: Options<InteractionHotLotteriesApiV1CommunityInteractionHotLotteriesGetData, ThrowOnError>): RequestResult<InteractionHotLotteriesApiV1CommunityInteractionHotLotteriesGetResponses, InteractionHotLotteriesApiV1CommunityInteractionHotLotteriesGetErrors, ThrowOnError, 'data'> {
         return (options?.client ?? client).get<InteractionHotLotteriesApiV1CommunityInteractionHotLotteriesGetResponses, InteractionHotLotteriesApiV1CommunityInteractionHotLotteriesGetErrors, ThrowOnError, 'data'>({

@@ -61,6 +61,8 @@ export enum RouteName {
   LOTTERY_DATA = '抽奖数据',
   SAMSCLUB = '山姆会员店数据',
   RPA_BROWSER = 'RPA浏览器',
+  // RPA 欢迎 / 介绍页：/app/rpa-browser 的默认落地页（侧边导航「介绍」）
+  RPA_BROWSER_WELCOME = 'RPA 浏览器 · 快速上手',
   RPA_BROWSER_FINGERPRINT_LIST = '浏览器指纹列表',
   RPA_BROWSER_STREAM = '浏览器Stream',
   RPA_BROWSER_CREATE = '创建指纹',

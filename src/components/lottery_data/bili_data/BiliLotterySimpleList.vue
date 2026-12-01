@@ -1,7 +1,9 @@
 <template>
   <div class="bili-lottery-simple-list">
+    <!-- 占位卡存在时行高统一为 1fr：占位卡会被拉伸到与真实卡片同高，整页高度不随卡片数变化 -->
     <div
       class="grid gap-3 grid-cols-[repeat(auto-fill,minmax(220px,1fr))]"
+      :class="{ 'auto-rows-[1fr]': placeholderCount > 0 }"
     >
       <div
         v-for="(item, idx) in parsedData"
@@ -12,6 +14,13 @@
       >
         <!-- 类型 + 状态 小标识 -->
         <div class="mb-2 flex flex-wrap items-center gap-2">
+          <!-- 榜单排名：仅热门榜传 rankOffset（= (页码-1)*每页条数），序号 = rankOffset + 本页下标 + 1 -->
+          <span
+            v-if="rankOffset !== null"
+            class="lottery-simple-card__rank inline-flex h-5 min-w-5 items-center justify-center rounded-full border px-1 font-semibold text-xs"
+            :class="rankClass(rankOf(idx))"
+            :title="`第 ${rankOf(idx)} 名`"
+          >{{ rankOf(idx) }}</span>
           <span class="inline-flex items-center gap-1 bg-fill-lighter px-2 py-0.5 border border-border-light rounded-full font-medium text-text-secondary text-xs">
             <BiliStatusIcon :icon="item.normalized.statusType ?? 'info'" :popover_text="item.normalized.statusText" />
             {{ item.normalized.displayType }}
@@ -148,6 +157,14 @@
           </el-dropdown>
         </div>
       </div>
+
+      <!-- 占位卡：不足一页时补空槽（不可见、不可点），保持整页高度，翻到末页容器不会变矮 -->
+      <div
+        v-for="i in placeholderCount"
+        :key="`placeholder-${i}`"
+        class="lottery-simple-card__placeholder min-h-[110px] rounded-lg border border-border-light bg-bg-page p-3 invisible"
+        aria-hidden="true"
+      ></div>
     </div>
 
     <el-dialog
@@ -224,9 +241,38 @@ const props = withDefaults(
     recentViewerMap?: Record<string, number> | null
     /** 是否展示抓取时参与人数（热门榜 B站口径） */
     showParticipants?: boolean
+    /**
+     * 排名偏移（= `(页码 - 1) * 每页条数`）：`null` 不展示排名（默认，普通列表）；
+     * 热门榜传数值后，卡片序号 = `rankOffset + 本页下标 + 1`。
+     */
+    rankOffset?: number | null
+    /**
+     * 占位卡数量：不足一页时补空槽（不可见、不可点），配合网格
+     * `grid-auto-rows:1fr` 把列表高度固定为整页，翻到末页时容器不会变矮。
+     * 默认 0 = 不占位（普通列表行为不变）。
+     */
+    placeholderCount?: number
   }>(),
-  { data: () => [], recentViewerMap: null, showParticipants: false }
+  {
+    data: () => [],
+    recentViewerMap: null,
+    showParticipants: false,
+    rankOffset: null,
+    placeholderCount: 0,
+  }
 )
+
+/** 卡片排名（1 起）：榜单接口按排名升序返回当前页，因此页码偏移 + 本页下标即名次 */
+function rankOf(index: number): number {
+  return (props.rankOffset ?? 0) + index + 1
+}
+
+/** 前三名高亮，其余用普通灰色徽标（只影响配色，不改变数值） */
+function rankClass(rank: number): string {
+  return rank <= 3
+    ? 'border-warning-light-7 bg-warning-light-9 text-warning'
+    : 'border-border-light bg-fill-lighter text-text-secondary'
+}
 
 const parsedData = computed<SimpleListItem[]>(() =>
   props.data.map((el) => {

@@ -56,7 +56,8 @@ import {
   Coin,
   Document,
   Connection,
-  ChatDotRound
+  ChatDotRound,
+  Guide
 } from '@element-plus/icons-vue'
 import { useInject, KeysEnum } from '@/models/base/provide_model.ts'
 import type { UserNavModel } from '@/models/user/user_model.ts'
@@ -105,6 +106,17 @@ watch(
 // 不再渲染右下角悬浮按钮。
 
 const navGroups = computed<BiliSideNavGroup[]>(() => [
+  {
+    // 欢迎 / 介绍页置顶：已进过模块的用户也能随时回看「能做什么、怎么上手」
+    title: '开始',
+    items: [
+      {
+        name: RouteName.RPA_BROWSER_WELCOME,
+        title: '介绍',
+        icon: Guide as Component
+      }
+    ]
+  },
   {
     title: '浏览器',
     items: [

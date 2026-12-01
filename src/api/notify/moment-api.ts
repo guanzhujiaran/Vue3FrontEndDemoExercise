@@ -355,6 +355,9 @@ export async function fetchInteractionStatusOne(
  * **不再**二次调用抽奖 detail 域接口：`site` / `bili` 是 `{raw, extra_info}`，
  * `site_third` 是第三方动态 item（`dynId` / `dynamicUrl` 等，`normalizeLotteryData`
  * 会识别为 `THIRD_PARTY`）。
+ *
+ * 2.72.0 起**服务端分页**：`page` / `pageSize` 决定返回哪一页，响应带 `total`
+ * （符合口径的全部条数，不是当前页条数），前端据此渲染页码；`pageSize` 上限 50。
  */
 export type HotLotteryRankBy = 'site' | 'site_third' | 'bili'
 
@@ -364,7 +367,8 @@ export type HotLotteryCard = LotteryCard | OthersLotDynCard
 export async function fetchHotLotteries(
   params: {
     windowDays?: number
-    limit?: number
+    page?: number
+    pageSize?: number
     rankBy?: HotLotteryRankBy
   } = {}
 ): Promise<HotLotteryResp | null> {
@@ -373,7 +377,8 @@ export async function fetchHotLotteries(
       MomentService.interactionHotLotteriesApiV1CommunityInteractionHotLotteriesGet({
         query: {
           window_days: params.windowDays ?? 7,
-          limit: params.limit ?? 10,
+          page: params.page ?? 1,
+          page_size: params.pageSize ?? 10,
           rank_by: params.rankBy ?? 'site'
         },
       }),

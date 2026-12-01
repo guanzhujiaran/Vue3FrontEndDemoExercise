@@ -12,7 +12,12 @@ import {
   GPU_OVERRIDE_LAST_SUPPORTED_MAJOR,
   supportsGpuOverride,
 } from '@/models/rpa_browser'
-import { resolveProxyMode, type ProxyMode } from '@/utils/rpa/proxy'
+import {
+  DIRECT_PROXY_VALUE,
+  POOL_PROXY_VALUE,
+  resolveProxyMode,
+  type ProxyMode,
+} from '@/utils/rpa/proxy'
 import type { BrowserFingerprintUpsertParams, BrowserExecVersionInfo } from '@/api/browser/hey-api'
 
 const router = useRouter()
@@ -273,7 +278,7 @@ const handleSubmit = async () => {
   if (proxyMode.value === 'pool') {
     formData.value.proxy_server = POOL_PROXY_VALUE
   } else if (proxyMode.value === 'none') {
-    formData.value.proxy_server = 'none'
+    formData.value.proxy_server = DIRECT_PROXY_VALUE
   } else {
     const custom = proxyCustomValue.value.trim()
     if (!custom) {

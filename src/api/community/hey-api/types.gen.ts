@@ -4974,15 +4974,38 @@ export type HotLotteryItem = {
 /**
  * HotLotteryResp
  *
- * 热门抽奖榜响应。
+ * 热门抽奖榜响应（2.72.0 起服务端分页）。
+ *
+ * ``items`` 只含**当前页**；``total`` 是符合口径的全部条数，前端据此渲染页码。
+ * ``site`` / ``site_third`` 的 total 为窗口内有浏览记录的资源数；``bili`` 为
+ * 进行中且未过开奖时间的抽奖总数。卡片回捞失败（弱依赖降级）时 items 会少于
+ * ``pageSize``，但 total 仍按库内口径返回。
  */
 export type HotLotteryResp = {
     /**
      * Items
      *
-     * 热门榜（site / site_third 按窗口内浏览人数，bili 按抓取时参与人数降序）
+     * 当前页热门榜（site / site_third 按窗口内浏览人数，bili 按抓取时参与人数降序）
      */
     items?: Array<HotLotteryItem>;
+    /**
+     * Total
+     *
+     * 符合口径的全部条数（分页总数）
+     */
+    total?: number;
+    /**
+     * Page
+     *
+     * 当前页码（从 1 开始）
+     */
+    page?: number;
+    /**
+     * Pagesize
+     *
+     * 每页条数
+     */
+    pageSize?: number;
     /**
      * Windowdays
      *
@@ -21065,11 +21088,17 @@ export type InteractionHotLotteriesApiV1CommunityInteractionHotLotteriesGetData 
          */
         window_days?: number;
         /**
-         * Limit
+         * Page
          *
-         * 返回条数上限
+         * 页码（从 1 开始）
          */
-        limit?: number;
+        page?: number;
+        /**
+         * Page Size
+         *
+         * 每页条数上限
+         */
+        page_size?: number;
         /**
          * Rank By
          *

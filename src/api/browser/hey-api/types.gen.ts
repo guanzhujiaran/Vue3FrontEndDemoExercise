@@ -5,6 +5,204 @@ export type ClientOptions = {
 };
 
 /**
+ * ActionAdminListItemResponse
+ *
+ * 管理端动作列表项（附带作者 mid 与封禁状态）
+ */
+export type ActionAdminListItemResponse = {
+    /**
+     * Id
+     *
+     * 表主键
+     */
+    id: number;
+    /**
+     * Action Id
+     *
+     * 动作业务主键（雪花 int）
+     */
+    action_id: number;
+    /**
+     * Mid
+     *
+     * 作者 mid
+     */
+    mid?: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Version
+     */
+    version?: string;
+    /**
+     * Content Hash
+     */
+    content_hash?: string;
+    /**
+     * Action Type
+     */
+    action_type: string;
+    /**
+     * Description
+     */
+    description?: string;
+    /**
+     * Icon Series
+     */
+    icon_series?: number;
+    /**
+     * Icon Id
+     */
+    icon_id?: number;
+    /**
+     * Steps Count
+     */
+    steps_count?: number;
+    /**
+     * Tags
+     */
+    tags?: Array<string>;
+    /**
+     * Is Enabled
+     */
+    is_enabled?: boolean;
+    /**
+     * Is Public
+     */
+    is_public?: boolean;
+    /**
+     * Is Banned
+     */
+    is_banned?: boolean;
+    /**
+     * Ban Reason
+     */
+    ban_reason?: string;
+    /**
+     * Banned At
+     */
+    banned_at?: number | null;
+    /**
+     * Banned By
+     */
+    banned_by?: string | null;
+    /**
+     * Likes Count
+     */
+    likes_count?: number;
+    /**
+     * Reports Count
+     */
+    reports_count?: number;
+    /**
+     * Is Verified
+     */
+    is_verified?: boolean;
+    /**
+     * Forks Count
+     */
+    forks_count?: number;
+    /**
+     * Forked From Id
+     */
+    forked_from_id?: number | null;
+    /**
+     * Created At
+     */
+    created_at?: number | null;
+    /**
+     * Updated At
+     */
+    updated_at?: number | null;
+};
+
+/**
+ * ActionAdminListRequest
+ *
+ * 管理端动作列表请求（root 全量视图）
+ */
+export type ActionAdminListRequest = {
+    /**
+     * Page
+     *
+     * 页码，从 1 开始
+     */
+    page?: number;
+    /**
+     * Per Page
+     *
+     * 每页数量
+     */
+    per_page?: number;
+    /**
+     * Name
+     *
+     * 按名称模糊搜索
+     */
+    name?: string | null;
+    /**
+     * Mid
+     *
+     * 按作者 mid 过滤
+     */
+    mid?: number | null;
+    /**
+     * Is Public
+     *
+     * 按公开状态过滤
+     */
+    is_public?: boolean | null;
+    /**
+     * Is Enabled
+     *
+     * 按启用状态过滤
+     */
+    is_enabled?: boolean | null;
+    /**
+     * Is Banned
+     *
+     * 按封禁状态过滤
+     */
+    is_banned?: boolean | null;
+    /**
+     * 排序字段
+     */
+    sort_by?: SortBy;
+    /**
+     * 排序方向
+     */
+    sort_order?: SortOrder;
+};
+
+/**
+ * ActionBanRequest
+ *
+ * 管理端封禁动作请求
+ */
+export type ActionBanRequest = {
+    /**
+     * Action Id
+     *
+     * 动作业务主键（雪花 int）
+     */
+    action_id: number;
+    /**
+     * Reason
+     *
+     * 封禁原因（必填：会随下架通知发给作者）
+     */
+    reason: string;
+    /**
+     * Notify
+     *
+     * 是否向作者发送站内通知
+     */
+    notify?: boolean;
+};
+
+/**
  * ActionExecuteRequest
  *
  * 执行操作请求
@@ -900,6 +1098,32 @@ export type ActionSyncResponse = {
 };
 
 /**
+ * ActionUnbanRequest
+ *
+ * 管理端解除动作封禁请求
+ */
+export type ActionUnbanRequest = {
+    /**
+     * Action Id
+     *
+     * 动作业务主键（雪花 int）
+     */
+    action_id: number;
+    /**
+     * Reason
+     *
+     * 解封说明（可选，会随通知发给作者）
+     */
+    reason?: string;
+    /**
+     * Notify
+     *
+     * 是否向作者发送站内通知
+     */
+    notify?: boolean;
+};
+
+/**
  * ActionValidateRequest
  *
  * 验证参数请求
@@ -1549,6 +1773,56 @@ export type BaseFingerprintBrowserInitParams = {
      * 屏幕大小
      */
     readonly screen: ViewportSize;
+};
+
+/**
+ * BasePaginationResp[ActionAdminListItemResponse]
+ */
+export type BasePaginationRespActionAdminListItemResponse = {
+    /**
+     * Page
+     *
+     * 页码
+     */
+    page?: number;
+    /**
+     * Per Page
+     *
+     * 每页数量
+     */
+    per_page?: number;
+    /**
+     * Total
+     *
+     * 总记录数
+     */
+    total?: number;
+    /**
+     * Items
+     *
+     * 当前页数据
+     */
+    items?: Array<ActionAdminListItemResponse>;
+    /**
+     * Pages
+     */
+    readonly pages: number;
+    /**
+     * Has Next
+     */
+    readonly has_next: boolean;
+    /**
+     * Has Prev
+     */
+    readonly has_prev: boolean;
+    /**
+     * Next Page
+     */
+    readonly next_page: number;
+    /**
+     * Prev Page
+     */
+    readonly prev_page: number;
 };
 
 /**
@@ -4167,6 +4441,30 @@ export type CompositeActionDetailResponse = {
      */
     forked_from_id?: number | null;
     /**
+     * Is Banned
+     *
+     * 是否已被管理端下架封禁（作者不可自行恢复）
+     */
+    is_banned?: boolean;
+    /**
+     * Ban Reason
+     *
+     * 封禁原因
+     */
+    ban_reason?: string;
+    /**
+     * Banned At
+     *
+     * 封禁时间
+     */
+    banned_at?: number | null;
+    /**
+     * Banned By
+     *
+     * 执行封禁的管理员 mid
+     */
+    banned_by?: string | null;
+    /**
      * Created At
      */
     created_at?: string | null;
@@ -4322,6 +4620,30 @@ export type CompositeActionListItemResponse = {
      * Forked From Id
      */
     forked_from_id?: number | null;
+    /**
+     * Is Banned
+     *
+     * 是否已被管理端下架封禁（作者不可自行恢复）
+     */
+    is_banned?: boolean;
+    /**
+     * Ban Reason
+     *
+     * 封禁原因
+     */
+    ban_reason?: string;
+    /**
+     * Banned At
+     *
+     * 封禁时间
+     */
+    banned_at?: number | null;
+    /**
+     * Banned By
+     *
+     * 执行封禁的管理员 mid
+     */
+    banned_by?: string | null;
     /**
      * Created At
      */
@@ -4654,6 +4976,85 @@ export const ConditionValueType = {
  * - STRING: STRING
  */
 export type ConditionValueType = typeof ConditionValueType[keyof typeof ConditionValueType];
+
+/**
+ * ContentBanResultResponse
+ *
+ * 封禁 / 解封结果（动作与工作流共用）
+ */
+export type ContentBanResultResponse = {
+    target_type: ContentBanTargetType;
+    /**
+     * Target Id
+     *
+     * 资源业务主键（雪花 int）
+     */
+    target_id: number;
+    /**
+     * Mid
+     *
+     * 资源作者 mid
+     */
+    mid?: string;
+    /**
+     * Name
+     */
+    name?: string;
+    /**
+     * Is Banned
+     */
+    is_banned: boolean;
+    /**
+     * Is Enabled
+     */
+    is_enabled: boolean;
+    /**
+     * Is Public
+     */
+    is_public: boolean;
+    /**
+     * Ban Reason
+     */
+    ban_reason?: string;
+    /**
+     * Banned At
+     */
+    banned_at?: number | null;
+    /**
+     * Banned By
+     */
+    banned_by?: string | null;
+    /**
+     * Notified
+     *
+     * 站内通知是否发送成功
+     */
+    notified?: boolean;
+};
+
+/**
+ * ContentBanTargetType
+ *
+ * 枚举选项：
+ * - ACTION: action
+ * - WORKFLOW: workflow
+ */
+export const ContentBanTargetType = { /**
+     * ACTION
+     */
+    ACTION: 'action', /**
+     * WORKFLOW
+     */
+    WORKFLOW: 'workflow' } as const;
+
+/**
+ * ContentBanTargetType
+ *
+ * 枚举选项：
+ * - ACTION: action
+ * - WORKFLOW: workflow
+ */
+export type ContentBanTargetType = typeof ContentBanTargetType[keyof typeof ContentBanTargetType];
 
 /**
  * CookieData
@@ -9624,6 +10025,21 @@ export type StandardResponseBaseFingerprintBrowserInitParams = {
 };
 
 /**
+ * StandardResponse[BasePaginationResp[ActionAdminListItemResponse]]
+ */
+export type StandardResponseBasePaginationRespActionAdminListItemResponse = {
+    /**
+     * Code
+     */
+    code?: number;
+    /**
+     * Msg
+     */
+    msg?: string;
+    data?: BasePaginationRespActionAdminListItemResponse | null;
+};
+
+/**
  * StandardResponse[BasePaginationResp[ActionLogItemResponse]]
  */
 export type StandardResponseBasePaginationRespActionLogItemResponse = {
@@ -10041,6 +10457,21 @@ export type StandardResponseCompositeActionDetailResponse = {
      */
     msg?: string;
     data?: CompositeActionDetailResponse | null;
+};
+
+/**
+ * StandardResponse[ContentBanResultResponse]
+ */
+export type StandardResponseContentBanResultResponse = {
+    /**
+     * Code
+     */
+    code?: number;
+    /**
+     * Msg
+     */
+    msg?: string;
+    data?: ContentBanResultResponse | null;
 };
 
 /**
@@ -12310,6 +12741,30 @@ export type WorkflowAdminListItemResponse = {
      */
     concurrent_exec?: boolean;
     /**
+     * Is Banned
+     *
+     * 是否已被管理端下架封禁（作者不可自行恢复）
+     */
+    is_banned?: boolean;
+    /**
+     * Ban Reason
+     *
+     * 封禁原因
+     */
+    ban_reason?: string;
+    /**
+     * Banned At
+     *
+     * 封禁时间
+     */
+    banned_at?: number | null;
+    /**
+     * Banned By
+     *
+     * 执行封禁的管理员 mid
+     */
+    banned_by?: string | null;
+    /**
      * Created At
      */
     created_at?: string | null;
@@ -12362,6 +12817,12 @@ export type WorkflowAdminListRequest = {
      */
     is_enabled?: boolean | null;
     /**
+     * Is Banned
+     *
+     * 按封禁状态过滤（内容治理）
+     */
+    is_banned?: boolean | null;
+    /**
      * 排序字段
      */
     sort_by?: SortBy;
@@ -12389,6 +12850,32 @@ export type WorkflowAdminSetEnabledRequest = {
      * 目标启用状态
      */
     is_enabled: boolean;
+};
+
+/**
+ * WorkflowBanRequest
+ *
+ * 管理端封禁工作流请求
+ */
+export type WorkflowBanRequest = {
+    /**
+     * Workflow Id
+     *
+     * 工作流业务主键（雪花 int）
+     */
+    workflow_id: number;
+    /**
+     * Reason
+     *
+     * 封禁原因（必填：会随下架通知发给作者）
+     */
+    reason: string;
+    /**
+     * Notify
+     *
+     * 是否向作者发送站内通知
+     */
+    notify?: boolean;
 };
 
 /**
@@ -12747,6 +13234,30 @@ export type WorkflowDetailResponse = {
     variables?: {
         [key: string]: unknown;
     };
+    /**
+     * Is Banned
+     *
+     * 是否已被管理端下架封禁（作者不可自行恢复）
+     */
+    is_banned?: boolean;
+    /**
+     * Ban Reason
+     *
+     * 封禁原因
+     */
+    ban_reason?: string;
+    /**
+     * Banned At
+     *
+     * 封禁时间
+     */
+    banned_at?: number | null;
+    /**
+     * Banned By
+     *
+     * 执行封禁的管理员 mid
+     */
+    banned_by?: string | null;
     /**
      * Created At
      */
@@ -13192,6 +13703,30 @@ export type WorkflowListItemResponse = {
      * 多浏览器时是否并发执行
      */
     concurrent_exec?: boolean;
+    /**
+     * Is Banned
+     *
+     * 是否已被管理端下架封禁（作者不可自行恢复）
+     */
+    is_banned?: boolean;
+    /**
+     * Ban Reason
+     *
+     * 封禁原因
+     */
+    ban_reason?: string;
+    /**
+     * Banned At
+     *
+     * 封禁时间
+     */
+    banned_at?: number | null;
+    /**
+     * Banned By
+     *
+     * 执行封禁的管理员 mid
+     */
+    banned_by?: string | null;
     /**
      * Created At
      */
@@ -14194,6 +14729,32 @@ export type WorkflowSyncResponse = {
 };
 
 /**
+ * WorkflowUnbanRequest
+ *
+ * 管理端解除工作流封禁请求
+ */
+export type WorkflowUnbanRequest = {
+    /**
+     * Workflow Id
+     *
+     * 工作流业务主键（雪花 int）
+     */
+    workflow_id: number;
+    /**
+     * Reason
+     *
+     * 解封说明（可选，会随通知发给作者）
+     */
+    reason?: string;
+    /**
+     * Notify
+     *
+     * 是否向作者发送站内通知
+     */
+    notify?: boolean;
+};
+
+/**
  * WorkflowUpdateRequest
  *
  * 更新工作流请求
@@ -14515,6 +15076,36 @@ export type BaseFingerprintBrowserInitParamsWritable = {
      * Patchright Browser Ua
      */
     patchright_browser_ua?: string | null;
+};
+
+/**
+ * BasePaginationResp[ActionAdminListItemResponse]
+ */
+export type BasePaginationRespActionAdminListItemResponseWritable = {
+    /**
+     * Page
+     *
+     * 页码
+     */
+    page?: number;
+    /**
+     * Per Page
+     *
+     * 每页数量
+     */
+    per_page?: number;
+    /**
+     * Total
+     *
+     * 总记录数
+     */
+    total?: number;
+    /**
+     * Items
+     *
+     * 当前页数据
+     */
+    items?: Array<ActionAdminListItemResponse>;
 };
 
 /**
@@ -15164,6 +15755,21 @@ export type StandardResponseBaseFingerprintBrowserInitParamsWritable = {
      */
     msg?: string;
     data?: BaseFingerprintBrowserInitParamsWritable | null;
+};
+
+/**
+ * StandardResponse[BasePaginationResp[ActionAdminListItemResponse]]
+ */
+export type StandardResponseBasePaginationRespActionAdminListItemResponseWritable = {
+    /**
+     * Code
+     */
+    code?: number;
+    /**
+     * Msg
+     */
+    msg?: string;
+    data?: BasePaginationRespActionAdminListItemResponseWritable | null;
 };
 
 /**
@@ -26246,6 +26852,432 @@ export type ListWorkflowRunsAdminApiAdminRpaWorkflowRunsPostResponses = {
 };
 
 export type ListWorkflowRunsAdminApiAdminRpaWorkflowRunsPostResponse = ListWorkflowRunsAdminApiAdminRpaWorkflowRunsPostResponses[keyof ListWorkflowRunsAdminApiAdminRpaWorkflowRunsPostResponses];
+
+export type BanWorkflowAdminApiAdminRpaWorkflowBanPostData = {
+    body: WorkflowBanRequest;
+    headers?: {
+        /**
+         * X-Bili-Mid
+         */
+        'x-bili-mid'?: string | null;
+        /**
+         * X-Bili-Level
+         */
+        'x-bili-level'?: string | null;
+        /**
+         * X-Bili-Role
+         */
+        'x-bili-role'?: string;
+        /**
+         * X-Bili-Permissions
+         */
+        'x-bili-permissions'?: string | null;
+        /**
+         * X-Bili-User-Name
+         */
+        'x-bili-user-name'?: string;
+        /**
+         * X-Bili-Uname
+         */
+        'x-bili-uname'?: string;
+        /**
+         * X-Bili-Sign
+         */
+        'x-bili-sign'?: string;
+        /**
+         * X-Bili-Sex
+         */
+        'x-bili-sex'?: string;
+        /**
+         * X-Bili-Email
+         */
+        'x-bili-email'?: string;
+        /**
+         * X-Bili-Vip-Status
+         */
+        'x-bili-vip-status'?: string;
+        /**
+         * X-Bili-Vip-Type
+         */
+        'x-bili-vip-type'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/admin/rpa/workflow/ban';
+};
+
+export type BanWorkflowAdminApiAdminRpaWorkflowBanPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type BanWorkflowAdminApiAdminRpaWorkflowBanPostError = BanWorkflowAdminApiAdminRpaWorkflowBanPostErrors[keyof BanWorkflowAdminApiAdminRpaWorkflowBanPostErrors];
+
+export type BanWorkflowAdminApiAdminRpaWorkflowBanPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: StandardResponseContentBanResultResponse;
+};
+
+export type BanWorkflowAdminApiAdminRpaWorkflowBanPostResponse = BanWorkflowAdminApiAdminRpaWorkflowBanPostResponses[keyof BanWorkflowAdminApiAdminRpaWorkflowBanPostResponses];
+
+export type UnbanWorkflowAdminApiAdminRpaWorkflowUnbanPostData = {
+    body: WorkflowUnbanRequest;
+    headers?: {
+        /**
+         * X-Bili-Mid
+         */
+        'x-bili-mid'?: string | null;
+        /**
+         * X-Bili-Level
+         */
+        'x-bili-level'?: string | null;
+        /**
+         * X-Bili-Role
+         */
+        'x-bili-role'?: string;
+        /**
+         * X-Bili-Permissions
+         */
+        'x-bili-permissions'?: string | null;
+        /**
+         * X-Bili-User-Name
+         */
+        'x-bili-user-name'?: string;
+        /**
+         * X-Bili-Uname
+         */
+        'x-bili-uname'?: string;
+        /**
+         * X-Bili-Sign
+         */
+        'x-bili-sign'?: string;
+        /**
+         * X-Bili-Sex
+         */
+        'x-bili-sex'?: string;
+        /**
+         * X-Bili-Email
+         */
+        'x-bili-email'?: string;
+        /**
+         * X-Bili-Vip-Status
+         */
+        'x-bili-vip-status'?: string;
+        /**
+         * X-Bili-Vip-Type
+         */
+        'x-bili-vip-type'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/admin/rpa/workflow/unban';
+};
+
+export type UnbanWorkflowAdminApiAdminRpaWorkflowUnbanPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UnbanWorkflowAdminApiAdminRpaWorkflowUnbanPostError = UnbanWorkflowAdminApiAdminRpaWorkflowUnbanPostErrors[keyof UnbanWorkflowAdminApiAdminRpaWorkflowUnbanPostErrors];
+
+export type UnbanWorkflowAdminApiAdminRpaWorkflowUnbanPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: StandardResponseContentBanResultResponse;
+};
+
+export type UnbanWorkflowAdminApiAdminRpaWorkflowUnbanPostResponse = UnbanWorkflowAdminApiAdminRpaWorkflowUnbanPostResponses[keyof UnbanWorkflowAdminApiAdminRpaWorkflowUnbanPostResponses];
+
+export type ListActionsAdminApiAdminRpaActionListPostData = {
+    body: ActionAdminListRequest;
+    headers?: {
+        /**
+         * X-Bili-Mid
+         */
+        'x-bili-mid'?: string | null;
+        /**
+         * X-Bili-Level
+         */
+        'x-bili-level'?: string | null;
+        /**
+         * X-Bili-Role
+         */
+        'x-bili-role'?: string;
+        /**
+         * X-Bili-Permissions
+         */
+        'x-bili-permissions'?: string | null;
+        /**
+         * X-Bili-User-Name
+         */
+        'x-bili-user-name'?: string;
+        /**
+         * X-Bili-Uname
+         */
+        'x-bili-uname'?: string;
+        /**
+         * X-Bili-Sign
+         */
+        'x-bili-sign'?: string;
+        /**
+         * X-Bili-Sex
+         */
+        'x-bili-sex'?: string;
+        /**
+         * X-Bili-Email
+         */
+        'x-bili-email'?: string;
+        /**
+         * X-Bili-Vip-Status
+         */
+        'x-bili-vip-status'?: string;
+        /**
+         * X-Bili-Vip-Type
+         */
+        'x-bili-vip-type'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/admin/rpa/action/list';
+};
+
+export type ListActionsAdminApiAdminRpaActionListPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListActionsAdminApiAdminRpaActionListPostError = ListActionsAdminApiAdminRpaActionListPostErrors[keyof ListActionsAdminApiAdminRpaActionListPostErrors];
+
+export type ListActionsAdminApiAdminRpaActionListPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: StandardResponseBasePaginationRespActionAdminListItemResponse;
+};
+
+export type ListActionsAdminApiAdminRpaActionListPostResponse = ListActionsAdminApiAdminRpaActionListPostResponses[keyof ListActionsAdminApiAdminRpaActionListPostResponses];
+
+export type GetActionAdminApiAdminRpaActionGetPostData = {
+    body: CompositeActionGetRequest;
+    headers?: {
+        /**
+         * X-Bili-Mid
+         */
+        'x-bili-mid'?: string | null;
+        /**
+         * X-Bili-Level
+         */
+        'x-bili-level'?: string | null;
+        /**
+         * X-Bili-Role
+         */
+        'x-bili-role'?: string;
+        /**
+         * X-Bili-Permissions
+         */
+        'x-bili-permissions'?: string | null;
+        /**
+         * X-Bili-User-Name
+         */
+        'x-bili-user-name'?: string;
+        /**
+         * X-Bili-Uname
+         */
+        'x-bili-uname'?: string;
+        /**
+         * X-Bili-Sign
+         */
+        'x-bili-sign'?: string;
+        /**
+         * X-Bili-Sex
+         */
+        'x-bili-sex'?: string;
+        /**
+         * X-Bili-Email
+         */
+        'x-bili-email'?: string;
+        /**
+         * X-Bili-Vip-Status
+         */
+        'x-bili-vip-status'?: string;
+        /**
+         * X-Bili-Vip-Type
+         */
+        'x-bili-vip-type'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/admin/rpa/action/get';
+};
+
+export type GetActionAdminApiAdminRpaActionGetPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetActionAdminApiAdminRpaActionGetPostError = GetActionAdminApiAdminRpaActionGetPostErrors[keyof GetActionAdminApiAdminRpaActionGetPostErrors];
+
+export type GetActionAdminApiAdminRpaActionGetPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: StandardResponseCompositeActionDetailResponse;
+};
+
+export type GetActionAdminApiAdminRpaActionGetPostResponse = GetActionAdminApiAdminRpaActionGetPostResponses[keyof GetActionAdminApiAdminRpaActionGetPostResponses];
+
+export type BanActionAdminApiAdminRpaActionBanPostData = {
+    body: ActionBanRequest;
+    headers?: {
+        /**
+         * X-Bili-Mid
+         */
+        'x-bili-mid'?: string | null;
+        /**
+         * X-Bili-Level
+         */
+        'x-bili-level'?: string | null;
+        /**
+         * X-Bili-Role
+         */
+        'x-bili-role'?: string;
+        /**
+         * X-Bili-Permissions
+         */
+        'x-bili-permissions'?: string | null;
+        /**
+         * X-Bili-User-Name
+         */
+        'x-bili-user-name'?: string;
+        /**
+         * X-Bili-Uname
+         */
+        'x-bili-uname'?: string;
+        /**
+         * X-Bili-Sign
+         */
+        'x-bili-sign'?: string;
+        /**
+         * X-Bili-Sex
+         */
+        'x-bili-sex'?: string;
+        /**
+         * X-Bili-Email
+         */
+        'x-bili-email'?: string;
+        /**
+         * X-Bili-Vip-Status
+         */
+        'x-bili-vip-status'?: string;
+        /**
+         * X-Bili-Vip-Type
+         */
+        'x-bili-vip-type'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/admin/rpa/action/ban';
+};
+
+export type BanActionAdminApiAdminRpaActionBanPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type BanActionAdminApiAdminRpaActionBanPostError = BanActionAdminApiAdminRpaActionBanPostErrors[keyof BanActionAdminApiAdminRpaActionBanPostErrors];
+
+export type BanActionAdminApiAdminRpaActionBanPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: StandardResponseContentBanResultResponse;
+};
+
+export type BanActionAdminApiAdminRpaActionBanPostResponse = BanActionAdminApiAdminRpaActionBanPostResponses[keyof BanActionAdminApiAdminRpaActionBanPostResponses];
+
+export type UnbanActionAdminApiAdminRpaActionUnbanPostData = {
+    body: ActionUnbanRequest;
+    headers?: {
+        /**
+         * X-Bili-Mid
+         */
+        'x-bili-mid'?: string | null;
+        /**
+         * X-Bili-Level
+         */
+        'x-bili-level'?: string | null;
+        /**
+         * X-Bili-Role
+         */
+        'x-bili-role'?: string;
+        /**
+         * X-Bili-Permissions
+         */
+        'x-bili-permissions'?: string | null;
+        /**
+         * X-Bili-User-Name
+         */
+        'x-bili-user-name'?: string;
+        /**
+         * X-Bili-Uname
+         */
+        'x-bili-uname'?: string;
+        /**
+         * X-Bili-Sign
+         */
+        'x-bili-sign'?: string;
+        /**
+         * X-Bili-Sex
+         */
+        'x-bili-sex'?: string;
+        /**
+         * X-Bili-Email
+         */
+        'x-bili-email'?: string;
+        /**
+         * X-Bili-Vip-Status
+         */
+        'x-bili-vip-status'?: string;
+        /**
+         * X-Bili-Vip-Type
+         */
+        'x-bili-vip-type'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/admin/rpa/action/unban';
+};
+
+export type UnbanActionAdminApiAdminRpaActionUnbanPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UnbanActionAdminApiAdminRpaActionUnbanPostError = UnbanActionAdminApiAdminRpaActionUnbanPostErrors[keyof UnbanActionAdminApiAdminRpaActionUnbanPostErrors];
+
+export type UnbanActionAdminApiAdminRpaActionUnbanPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: StandardResponseContentBanResultResponse;
+};
+
+export type UnbanActionAdminApiAdminRpaActionUnbanPostResponse = UnbanActionAdminApiAdminRpaActionUnbanPostResponses[keyof UnbanActionAdminApiAdminRpaActionUnbanPostResponses];
 
 export type ListFeedbacksAdminApiAdminRpaFeedbackListPostData = {
     body: FeedbackAdminListRequest;

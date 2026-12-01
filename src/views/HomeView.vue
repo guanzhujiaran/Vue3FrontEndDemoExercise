@@ -156,7 +156,7 @@ const handleLogoutClick = () => {
         <UpcomingLotteryMarquee />
       </div>
       <div class="home-lottery-panels__hot rounded-lg border border-border-light bg-bg p-4">
-        <HotLotteryList :limit="6" />
+        <HotLotteryList :page-size="6" />
       </div>
     </section>
 
