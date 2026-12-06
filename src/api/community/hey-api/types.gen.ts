@@ -5133,6 +5133,7 @@ export type InteractionActionTypeEnum = typeof InteractionActionTypeEnum[keyof t
  * - USER: 8
  * - RPA_TAG: 14
  * - OTHERS_LOT_DYN: 15
+ * - USER_PROFILE: 16
  * - TOPIC: 9
  * - DM: 10
  * - AVATAR: 11
@@ -5181,6 +5182,10 @@ export const InteractionBizTypeEnum = {
      */
     OTHERS_LOT_DYN: 15,
     /**
+     * USER_PROFILE
+     */
+    USER_PROFILE: 16,
+    /**
      * TOPIC
      */
     TOPIC: 9,
@@ -5216,6 +5221,7 @@ export const InteractionBizTypeEnum = {
  * - USER: 8
  * - RPA_TAG: 14
  * - OTHERS_LOT_DYN: 15
+ * - USER_PROFILE: 16
  * - TOPIC: 9
  * - DM: 10
  * - AVATAR: 11
@@ -6084,7 +6090,7 @@ export type MomentAuditLogItem = {
     /**
      * Actiontype
      *
-     * 操作类型枚举值（MomentAuditLogActionEnum：create/edit/approve/reject/resubmit/delete）
+     * 操作类型枚举值（MomentAuditLogActionEnum：create/edit/approve/reject/resubmit/delete/hide）
      */
     actionType: number;
     /**
@@ -12038,6 +12044,21 @@ export type StandardResponseUserExpRecordListResp = {
 };
 
 /**
+ * StandardResponse[UserProfileAuditListResp]
+ */
+export type StandardResponseUserProfileAuditListResp = {
+    /**
+     * Code
+     */
+    code?: number;
+    /**
+     * Msg
+     */
+    msg?: string;
+    data?: UserProfileAuditListResp | null;
+};
+
+/**
  * StandardResponse[_BanRes]
  */
 export type StandardResponseBanRes = {
@@ -12757,6 +12778,118 @@ export type UserExpRecordListResp = {
      * 是否还有下一页
      */
     has_more?: boolean;
+};
+
+/**
+ * UserProfileAuditItem
+ *
+ * 管理端资料审核队列中的单条单据（含作者昵称，来自 pptr 回查）。
+ */
+export type UserProfileAuditItem = {
+    /**
+     * Pk
+     *
+     * 审核单据主键（= bizId）
+     */
+    pk: number;
+    /**
+     * Midstr
+     *
+     * 资料所属用户 UID（字符串，避免前端精度丢失）
+     */
+    midStr: string;
+    /**
+     * Field
+     *
+     * 字段：uname（昵称）/ sign（个性签名）
+     */
+    field: string;
+    /**
+     * Fieldlabel
+     *
+     * 字段中文名（昵称 / 个性签名）
+     */
+    fieldLabel: string;
+    /**
+     * Value
+     *
+     * 当前生效值
+     */
+    value?: string | null;
+    /**
+     * Fallbackvalue
+     *
+     * 变更前值（处置时回滚到它）
+     */
+    fallbackValue?: string | null;
+    /**
+     * Authorname
+     *
+     * 用户昵称（pptr 回查）
+     */
+    authorName?: string | null;
+    /**
+     * Authoravatar
+     *
+     * 用户头像（pptr 回查）
+     */
+    authorAvatar?: string | null;
+    /**
+     * Auditstatus
+     *
+     * 审核状态（统一枚举 .name）：NORMAL=已通过 / REJECTED=已驳回 / HIDDEN=已下架
+     */
+    auditStatus: string;
+    /**
+     * Auditreason
+     *
+     * 最近一次处置原因
+     */
+    auditReason?: string | null;
+    /**
+     * Auditoperatormidstr
+     *
+     * 处置人 UID（字符串，可空）
+     */
+    auditOperatorMidStr?: string | null;
+    /**
+     * Auditedat
+     *
+     * 处置时间（秒级时间戳）
+     */
+    auditedAt?: number | null;
+    /**
+     * Createdat
+     *
+     * 创建时间（秒级时间戳）
+     */
+    createdAt?: number | null;
+};
+
+/**
+ * UserProfileAuditListResp
+ *
+ * 管理端资料审核列表响应。
+ */
+export type UserProfileAuditListResp = {
+    /**
+     * Items
+     */
+    items?: Array<UserProfileAuditItem>;
+    /**
+     * Total
+     *
+     * 符合条件的总数
+     */
+    total?: number;
+    /**
+     * Page Num
+     */
+    page_num?: number;
+    /**
+     * Page Size
+     */
+    page_size?: number;
 };
 
 /**
@@ -15440,7 +15573,7 @@ export type MomentAuditLogItemWritable = {
     /**
      * Actiontype
      *
-     * 操作类型枚举值（MomentAuditLogActionEnum：create/edit/approve/reject/resubmit/delete）
+     * 操作类型枚举值（MomentAuditLogActionEnum：create/edit/approve/reject/resubmit/delete/hide）
      */
     actionType: number;
     /**
@@ -22690,7 +22823,7 @@ export type AuditStatisticsApiV1CommunityAuditStatisticsGetData = {
     path?: never;
     query?: {
         /**
-         * 统计业务域（InteractionBizTypeEnum 值：1=dynamic … 13=report），缺省 dynamic（向后兼容）
+         * 统计业务域（InteractionBizTypeEnum 值：1=dynamic … 13=report，16=user_profile），缺省 dynamic（向后兼容）
          */
         bizType?: InteractionBizTypeEnum;
     };
@@ -32126,6 +32259,171 @@ export type FolderCoverAuditRejectApiV1FavoriteFolderCoverAuditRejectPostRespons
 };
 
 export type FolderCoverAuditRejectApiV1FavoriteFolderCoverAuditRejectPostResponse = FolderCoverAuditRejectApiV1FavoriteFolderCoverAuditRejectPostResponses[keyof FolderCoverAuditRejectApiV1FavoriteFolderCoverAuditRejectPostResponses];
+
+export type UserProfileAuditListApiV1UserProfileAuditListGetData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Bili-Mid
+         */
+        'x-bili-mid'?: string | null;
+        /**
+         * X-Bili-Jwt
+         */
+        'x-bili-jwt'?: string | null;
+        /**
+         * X-Bili-Level
+         */
+        'x-bili-level'?: string | null;
+        /**
+         * X-Bili-Role
+         */
+        'x-bili-role'?: string;
+        /**
+         * X-Bili-Permissions
+         */
+        'x-bili-permissions'?: string | null;
+        /**
+         * X-Bili-User-Name
+         */
+        'x-bili-user-name'?: string | null;
+        /**
+         * X-Bili-Uname
+         */
+        'x-bili-uname'?: string | null;
+        /**
+         * X-Bili-Sign
+         */
+        'x-bili-sign'?: string | null;
+        /**
+         * X-Bili-Sex
+         */
+        'x-bili-sex'?: string | null;
+        /**
+         * X-Bili-Email
+         */
+        'x-bili-email'?: string | null;
+        /**
+         * X-Bili-Vip-Status
+         */
+        'x-bili-vip-status'?: string | null;
+        /**
+         * X-Bili-Vip-Type
+         */
+        'x-bili-vip-type'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Auditstatus
+         *
+         * 审核状态筛选：normal（已通过，默认全部）/rejected/hidden
+         */
+        auditStatus?: ResourceAuditStatusEnum | null;
+        /**
+         * Page Num
+         */
+        page_num?: number;
+        /**
+         * Page Size
+         */
+        page_size?: number;
+    };
+    url: '/api/v1/user/profile/audit/list';
+};
+
+export type UserProfileAuditListApiV1UserProfileAuditListGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UserProfileAuditListApiV1UserProfileAuditListGetError = UserProfileAuditListApiV1UserProfileAuditListGetErrors[keyof UserProfileAuditListApiV1UserProfileAuditListGetErrors];
+
+export type UserProfileAuditListApiV1UserProfileAuditListGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: StandardResponseUserProfileAuditListResp;
+};
+
+export type UserProfileAuditListApiV1UserProfileAuditListGetResponse = UserProfileAuditListApiV1UserProfileAuditListGetResponses[keyof UserProfileAuditListApiV1UserProfileAuditListGetResponses];
+
+export type UserProfileAuditStatisticsApiV1UserProfileAuditStatisticsGetData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Bili-Mid
+         */
+        'x-bili-mid'?: string | null;
+        /**
+         * X-Bili-Jwt
+         */
+        'x-bili-jwt'?: string | null;
+        /**
+         * X-Bili-Level
+         */
+        'x-bili-level'?: string | null;
+        /**
+         * X-Bili-Role
+         */
+        'x-bili-role'?: string;
+        /**
+         * X-Bili-Permissions
+         */
+        'x-bili-permissions'?: string | null;
+        /**
+         * X-Bili-User-Name
+         */
+        'x-bili-user-name'?: string | null;
+        /**
+         * X-Bili-Uname
+         */
+        'x-bili-uname'?: string | null;
+        /**
+         * X-Bili-Sign
+         */
+        'x-bili-sign'?: string | null;
+        /**
+         * X-Bili-Sex
+         */
+        'x-bili-sex'?: string | null;
+        /**
+         * X-Bili-Email
+         */
+        'x-bili-email'?: string | null;
+        /**
+         * X-Bili-Vip-Status
+         */
+        'x-bili-vip-status'?: string | null;
+        /**
+         * X-Bili-Vip-Type
+         */
+        'x-bili-vip-type'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/user/profile/audit/statistics';
+};
+
+export type UserProfileAuditStatisticsApiV1UserProfileAuditStatisticsGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UserProfileAuditStatisticsApiV1UserProfileAuditStatisticsGetError = UserProfileAuditStatisticsApiV1UserProfileAuditStatisticsGetErrors[keyof UserProfileAuditStatisticsApiV1UserProfileAuditStatisticsGetErrors];
+
+export type UserProfileAuditStatisticsApiV1UserProfileAuditStatisticsGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: StandardResponseAuditStatisticsResp;
+};
+
+export type UserProfileAuditStatisticsApiV1UserProfileAuditStatisticsGetResponse = UserProfileAuditStatisticsApiV1UserProfileAuditStatisticsGetResponses[keyof UserProfileAuditStatisticsApiV1UserProfileAuditStatisticsGetResponses];
 
 export type ResetLlmConfigApiV1CrawlerAdminLlmConfigDeleteData = {
     body?: never;

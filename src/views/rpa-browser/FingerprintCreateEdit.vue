@@ -310,7 +310,8 @@ const handleSubmit = async () => {
 
     if (response?.code === 0) {
       biliMessage.success(isEdit ? '更新成功' : '创建成功')
-      router.push('/app/rpa-browser')
+      // 父路由 /app/rpa-browser 会 redirect 到欢迎页，必须显式跳到指纹列表
+      router.push({ name: RouteName.RPA_BROWSER_FINGERPRINT_LIST })
     } else {
       biliMessage.error(response?.msg || (isEdit ? '更新失败' : '创建失败'))
     }

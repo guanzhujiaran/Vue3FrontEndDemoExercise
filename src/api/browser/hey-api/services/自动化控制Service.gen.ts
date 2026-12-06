@@ -3,77 +3,9 @@
 import type { RequestResult } from '../client';
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { ClearLoginStateApiV1RpaBrowserControlOperationClearLoginStatePostData, ClearLoginStateApiV1RpaBrowserControlOperationClearLoginStatePostErrors, ClearLoginStateApiV1RpaBrowserControlOperationClearLoginStatePostResponses, ClearLoginStateBatchApiV1RpaBrowserControlOperationClearLoginStateBatchPostData, ClearLoginStateBatchApiV1RpaBrowserControlOperationClearLoginStateBatchPostErrors, ClearLoginStateBatchApiV1RpaBrowserControlOperationClearLoginStateBatchPostResponses, ClosePageApiV1RpaBrowserControlOperationClosePagePostData, ClosePageApiV1RpaBrowserControlOperationClosePagePostErrors, ClosePageApiV1RpaBrowserControlOperationClosePagePostResponses, ExportCookiesApiV1RpaBrowserControlOperationExportCookiesPostData, ExportCookiesApiV1RpaBrowserControlOperationExportCookiesPostErrors, ExportCookiesApiV1RpaBrowserControlOperationExportCookiesPostResponses, ExportCookiesBatchApiV1RpaBrowserControlOperationExportCookiesBatchPostData, ExportCookiesBatchApiV1RpaBrowserControlOperationExportCookiesBatchPostErrors, ExportCookiesBatchApiV1RpaBrowserControlOperationExportCookiesBatchPostResponses, GetBrowserInfoApiV1RpaBrowserControlBrowserInfoPostData, GetBrowserInfoApiV1RpaBrowserControlBrowserInfoPostErrors, GetBrowserInfoApiV1RpaBrowserControlBrowserInfoPostResponses, GetOperationTaskStatusApiV1RpaBrowserControlOperationTasksStatusPostData, GetOperationTaskStatusApiV1RpaBrowserControlOperationTasksStatusPostErrors, GetOperationTaskStatusApiV1RpaBrowserControlOperationTasksStatusPostResponses, GetPageInfoApiV1RpaBrowserControlOperationGetPageInfoPostData, GetPageInfoApiV1RpaBrowserControlOperationGetPageInfoPostErrors, GetPageInfoApiV1RpaBrowserControlOperationGetPageInfoPostResponses, ImportCookiesApiV1RpaBrowserControlOperationImportCookiesPostData, ImportCookiesApiV1RpaBrowserControlOperationImportCookiesPostErrors, ImportCookiesApiV1RpaBrowserControlOperationImportCookiesPostResponses, ImportCookiesBatchApiV1RpaBrowserControlOperationImportCookiesBatchPostData, ImportCookiesBatchApiV1RpaBrowserControlOperationImportCookiesBatchPostErrors, ImportCookiesBatchApiV1RpaBrowserControlOperationImportCookiesBatchPostResponses, OpenPageApiV1RpaBrowserControlOperationOpenPagePostData, OpenPageApiV1RpaBrowserControlOperationOpenPagePostErrors, OpenPageApiV1RpaBrowserControlOperationOpenPagePostResponses, SubmitClearLoginStateTaskApiV1RpaBrowserControlOperationTasksClearLoginStatePostData, SubmitClearLoginStateTaskApiV1RpaBrowserControlOperationTasksClearLoginStatePostErrors, SubmitClearLoginStateTaskApiV1RpaBrowserControlOperationTasksClearLoginStatePostResponses, SubmitImportCookiesTaskApiV1RpaBrowserControlOperationTasksImportCookiesPostData, SubmitImportCookiesTaskApiV1RpaBrowserControlOperationTasksImportCookiesPostErrors, SubmitImportCookiesTaskApiV1RpaBrowserControlOperationTasksImportCookiesPostResponses, SwitchPageApiV1RpaBrowserControlOperationSwitchPagePostData, SwitchPageApiV1RpaBrowserControlOperationSwitchPagePostErrors, SwitchPageApiV1RpaBrowserControlOperationSwitchPagePostResponses } from '../types.gen';
+import type { ClearLoginStateApiV1RpaBrowserControlOperationClearLoginStatePostData, ClearLoginStateApiV1RpaBrowserControlOperationClearLoginStatePostErrors, ClearLoginStateApiV1RpaBrowserControlOperationClearLoginStatePostResponses, ClearLoginStateBatchApiV1RpaBrowserControlOperationClearLoginStateBatchPostData, ClearLoginStateBatchApiV1RpaBrowserControlOperationClearLoginStateBatchPostErrors, ClearLoginStateBatchApiV1RpaBrowserControlOperationClearLoginStateBatchPostResponses, ExportCookiesApiV1RpaBrowserControlOperationExportCookiesPostData, ExportCookiesApiV1RpaBrowserControlOperationExportCookiesPostErrors, ExportCookiesApiV1RpaBrowserControlOperationExportCookiesPostResponses, ExportCookiesBatchApiV1RpaBrowserControlOperationExportCookiesBatchPostData, ExportCookiesBatchApiV1RpaBrowserControlOperationExportCookiesBatchPostErrors, ExportCookiesBatchApiV1RpaBrowserControlOperationExportCookiesBatchPostResponses, GetBrowserInfoApiV1RpaBrowserControlBrowserInfoPostData, GetBrowserInfoApiV1RpaBrowserControlBrowserInfoPostErrors, GetBrowserInfoApiV1RpaBrowserControlBrowserInfoPostResponses, GetOperationTaskStatusApiV1RpaBrowserControlOperationTasksStatusPostData, GetOperationTaskStatusApiV1RpaBrowserControlOperationTasksStatusPostErrors, GetOperationTaskStatusApiV1RpaBrowserControlOperationTasksStatusPostResponses, ImportCookiesApiV1RpaBrowserControlOperationImportCookiesPostData, ImportCookiesApiV1RpaBrowserControlOperationImportCookiesPostErrors, ImportCookiesApiV1RpaBrowserControlOperationImportCookiesPostResponses, ImportCookiesBatchApiV1RpaBrowserControlOperationImportCookiesBatchPostData, ImportCookiesBatchApiV1RpaBrowserControlOperationImportCookiesBatchPostErrors, ImportCookiesBatchApiV1RpaBrowserControlOperationImportCookiesBatchPostResponses, SubmitClearLoginStateTaskApiV1RpaBrowserControlOperationTasksClearLoginStatePostData, SubmitClearLoginStateTaskApiV1RpaBrowserControlOperationTasksClearLoginStatePostErrors, SubmitClearLoginStateTaskApiV1RpaBrowserControlOperationTasksClearLoginStatePostResponses, SubmitImportCookiesTaskApiV1RpaBrowserControlOperationTasksImportCookiesPostData, SubmitImportCookiesTaskApiV1RpaBrowserControlOperationTasksImportCookiesPostErrors, SubmitImportCookiesTaskApiV1RpaBrowserControlOperationTasksImportCookiesPostResponses } from '../types.gen';
 
 export class 自动化控制Service {
-    /**
-     * 打开页面
-     *
-     * 在浏览器中打开指定URL
-     */
-    public static openPageApiV1RpaBrowserControlOperationOpenPagePost<ThrowOnError extends boolean = false>(options: Options<OpenPageApiV1RpaBrowserControlOperationOpenPagePostData, ThrowOnError>): RequestResult<OpenPageApiV1RpaBrowserControlOperationOpenPagePostResponses, OpenPageApiV1RpaBrowserControlOperationOpenPagePostErrors, ThrowOnError, 'data'> {
-        return (options.client ?? client).post<OpenPageApiV1RpaBrowserControlOperationOpenPagePostResponses, OpenPageApiV1RpaBrowserControlOperationOpenPagePostErrors, ThrowOnError, 'data'>({
-            responseStyle: 'data',
-            url: '/api/v1/rpa/browser/control/operation/open_page',
-            ...options,
-            headers: {
-                'Content-Type': 'application/json',
-                ...options.headers
-            }
-        });
-    }
-    
-    /**
-     * 关闭页面
-     *
-     * 关闭指定页面（被工作流引用的页面不允许关闭）
-     */
-    public static closePageApiV1RpaBrowserControlOperationClosePagePost<ThrowOnError extends boolean = false>(options: Options<ClosePageApiV1RpaBrowserControlOperationClosePagePostData, ThrowOnError>): RequestResult<ClosePageApiV1RpaBrowserControlOperationClosePagePostResponses, ClosePageApiV1RpaBrowserControlOperationClosePagePostErrors, ThrowOnError, 'data'> {
-        return (options.client ?? client).post<ClosePageApiV1RpaBrowserControlOperationClosePagePostResponses, ClosePageApiV1RpaBrowserControlOperationClosePagePostErrors, ThrowOnError, 'data'>({
-            responseStyle: 'data',
-            url: '/api/v1/rpa/browser/control/operation/close_page',
-            ...options,
-            headers: {
-                'Content-Type': 'application/json',
-                ...options.headers
-            }
-        });
-    }
-    
-    /**
-     * 切换页面
-     *
-     * 切换到指定页面
-     */
-    public static switchPageApiV1RpaBrowserControlOperationSwitchPagePost<ThrowOnError extends boolean = false>(options: Options<SwitchPageApiV1RpaBrowserControlOperationSwitchPagePostData, ThrowOnError>): RequestResult<SwitchPageApiV1RpaBrowserControlOperationSwitchPagePostResponses, SwitchPageApiV1RpaBrowserControlOperationSwitchPagePostErrors, ThrowOnError, 'data'> {
-        return (options.client ?? client).post<SwitchPageApiV1RpaBrowserControlOperationSwitchPagePostResponses, SwitchPageApiV1RpaBrowserControlOperationSwitchPagePostErrors, ThrowOnError, 'data'>({
-            responseStyle: 'data',
-            url: '/api/v1/rpa/browser/control/operation/switch_page',
-            ...options,
-            headers: {
-                'Content-Type': 'application/json',
-                ...options.headers
-            }
-        });
-    }
-    
-    /**
-     * 获取页面信息
-     *
-     * 获取指定页面的信息
-     */
-    public static getPageInfoApiV1RpaBrowserControlOperationGetPageInfoPost<ThrowOnError extends boolean = false>(options: Options<GetPageInfoApiV1RpaBrowserControlOperationGetPageInfoPostData, ThrowOnError>): RequestResult<GetPageInfoApiV1RpaBrowserControlOperationGetPageInfoPostResponses, GetPageInfoApiV1RpaBrowserControlOperationGetPageInfoPostErrors, ThrowOnError, 'data'> {
-        return (options.client ?? client).post<GetPageInfoApiV1RpaBrowserControlOperationGetPageInfoPostResponses, GetPageInfoApiV1RpaBrowserControlOperationGetPageInfoPostErrors, ThrowOnError, 'data'>({
-            responseStyle: 'data',
-            url: '/api/v1/rpa/browser/control/operation/get_page_info',
-            ...options,
-            headers: {
-                'Content-Type': 'application/json',
-                ...options.headers
-            }
-        });
-    }
-    
     /**
      * 清空登录态（换号）
      *

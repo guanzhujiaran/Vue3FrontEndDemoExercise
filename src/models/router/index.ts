@@ -121,6 +121,8 @@ export enum RouteName {
   ADMIN_MOMENT_TOPIC_AUDIT = '话题审核',
   // 头像更换审核（管理端）
   ADMIN_USER_AVATAR_AUDIT = '头像审核',
+  // 用户资料（昵称 / 个性签名）审核（管理端，先发后审）
+  ADMIN_USER_PROFILE_AUDIT = '资料审核',
 
   // 404 页面
   NOT_FOUND = 'NotFound',

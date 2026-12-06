@@ -122,10 +122,12 @@
 
 | 接口路径 | 说明 |
 |----------|------|
-| POST `/api/v1/rpa/browser/control/operation/open_page` | 打开指定 URL，`page_index=-1` 表示新建页面 |
-| POST `/api/v1/rpa/browser/control/operation/close_page` | 关闭指定索引的页面 |
-| POST `/api/v1/rpa/browser/control/operation/switch_page` | 切换到指定索引的页面 |
-| POST `/api/v1/rpa/browser/control/operation/get_page_info` | 获取指定页面的信息（标题、URL） |
+| POST `/api/v1/rpa/browser/control/actions/execute` | 页面操作统一入口：内置动作 `new_page` / `close_page`（`name` 或 `page_index`）/ `switch_page`（`page_index`） |
+| POST `/api/v1/rpa/browser/control/pages/list` | 获取页面列表（只读，标签条渲染用） |
+
+> 页面专用路由（`/operation/open_page`、`/operation/close_page`、`/operation/switch_page`、
+> `/operation/get_page_info`、`/pages/switch`、`/pages/close`）已下线，新建 / 关闭 / 切换页面
+> 全部走执行接口的内置动作，避免同一能力维护两套入口。
 | POST `/api/v1/rpa/browser/control/browser/info` | 获取浏览器整体信息 |
 
 #### WebRTC 视频流
@@ -296,7 +298,7 @@ WebRTC流量监控指标采用前端计算，分开显示上下行，KB/s为单�
 
 - **2.2.1** 需要以 `browser_id` 为参数，每一个 `browser_id` 对应一个页面，如果后端查询的时候报错，需要返回到模块一的`浏览器指纹列表`页面
 - **2.2.2** 顶部状态栏需要有一个截图按钮，可以查看历史截图。历史截图不需要持久化保存，只需要保存当前会话的内容，可以查看缩略图、点击放大、删除
-- **2.2.3** WebRTC 的直播盒子上面参照 Edge，有标签栏，可以通过标签栏切换直播流/关闭页面/新建页面。页面切换通过 `/operation/switch_page`、`/operation/close_page`、`/operation/open_page` 实现
+- **2.2.3** WebRTC 的直播盒子上面参照 Edge，有标签栏，可以通过标签栏切换直播流/关闭页面/新建页面。页面操作统一通过 `/actions/execute` 发送内置动作 `switch_page` / `close_page` / `new_page`（页面列表读 `/pages/list`）
 - **2.2.4** 每次执行操作完成之后刷新浏览器状态和浏览器页面列表，方便用户查看变化
 - **2.2.5** 启动直播时需要跳出确认窗口，提示流量消耗，是否启动
 - **2.2.6** 直播流是标准的 WebRTC 协议，使用标准的 `RTCPeerConnection` API，前端直接处理 SDP 交换和 ICE 候选，通过 `/webrtc/offer`、`/webrtc/answer`、`/webrtc/ice-candidate` 与后端交互。切换页面的时候直接断开旧页面的直播流，然后重新启动一个新的直播流

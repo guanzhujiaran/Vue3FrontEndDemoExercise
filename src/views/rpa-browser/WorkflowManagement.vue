@@ -265,22 +265,57 @@ const handleTogglePublic = async (item: WorkflowItem, next: boolean) => {
   }
 }
 
+// ── 启用状态 / 定时控制（暂停 - 恢复）────────────────────
+const enabledLoadingId = ref<number | null>(null)
+
+/** 恢复定时前的前置校验：后端按 cron + 目标浏览器决定是否注册调度任务 */
+const validateScheduleConfig = (item: WorkflowItem): boolean => {
+  const cron = item.trigger_config?.cron
+  if (typeof cron !== 'string' || !cron.trim()) {
+    ElMessage.warning('该工作流未配置 cron 表达式，请先编辑工作流补全定时配置')
+    return false
+  }
+  const hasBrowser =
+    (item.browser_id !== null && item.browser_id !== undefined) ||
+    (item.browser_ids?.length ?? 0) > 0
+  if (!hasBrowser) {
+    ElMessage.warning('定时运行必须指定目标浏览器，请先编辑工作流选择浏览器')
+    return false
+  }
+  return true
+}
+
 const handleToggleEnabled = async (item: WorkflowItem, next: boolean) => {
+  if (enabledLoadingId.value !== null) return
+  const isScheduled = item.trigger_type === 'cron'
+  if (next && isScheduled && !validateScheduleConfig(item)) return
+
   // 卡片开关只透传变更意图，这里先本地落值，失败再回弹
   item.is_enabled = next
-  const result = await businessHandler(
-    工作流管理Service.updateWorkflowApiV1RpaBrowserControlWorkflowsUpdatePost({
-      body: { id: item.id, is_enabled: next },
-      // 失败走非 2xx 响应，开启 throwOnError 让 businessHandler 直接展示后端 msg
-      throwOnError: true,
-    }) as any,
-    {
-      successMessage: next ? '已启用' : '已禁用',
-      errorMessage: '修改状态失败',
+  enabledLoadingId.value = item.id
+  try {
+    const result = await businessHandler<WorkflowDetailResponse>(
+      工作流管理Service.updateWorkflowApiV1RpaBrowserControlWorkflowsUpdatePost({
+        body: { id: item.id, is_enabled: next },
+        // 失败走非 2xx 响应，开启 throwOnError 让 businessHandler 直接展示后端 msg
+        throwOnError: true,
+      }) as any,
+      {
+        successMessage: isScheduled
+          ? (next ? '定时已恢复，将按 cron 自动运行' : '定时已暂停，不会再自动运行')
+          : (next ? '已启用' : '已停用'),
+        errorMessage: isScheduled ? '修改定时状态失败' : '修改状态失败',
+      }
+    )
+    if (!result.success) {
+      item.is_enabled = !next
+    } else if (result.data) {
+      // 后端按 cron 重新推导了 next_run_at：直接回填，避免卡片停在旧的「下次：-」
+      item.is_enabled = result.data.is_enabled
+      item.next_run_at = result.data.next_run_at ?? null
     }
-  )
-  if (!result.success) {
-    item.is_enabled = !next
+  } finally {
+    enabledLoadingId.value = null
   }
 }
 
@@ -844,6 +879,7 @@ onBeforeUnmount(closeAllCardSubscriptions)
             :resuming="resumingId === item.id"
             :sync-loading="syncLoadingId === item.id"
             :auto-sync-loading="autoSyncLoadingId === item.id"
+            :enabled-loading="enabledLoadingId === item.id"
             @toggle-public="(v: boolean) => handleTogglePublic(item, v)"
             @toggle-enabled="(v: boolean) => handleToggleEnabled(item, v)"
             @toggle-auto-sync="(v: boolean) => handleToggleAutoSync(item, v)"

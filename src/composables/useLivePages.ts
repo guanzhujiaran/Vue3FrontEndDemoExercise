@@ -1,6 +1,11 @@
 import { ref, watch, type Ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { 自动化控制Service } from '@/api/browser/hey-api'
+import {
+  WebRtc视频流Service,
+  执行引擎Service,
+  type ActionResultResponse,
+  type PagesListResponse
+} from '@/api/browser/hey-api'
 import { useUserNavStore } from '@/stores/user_nav'
 import biliMessage from '@/utils/message'
 import type { LivePageTab } from '@/models/rpa_browser/live_stream'
@@ -11,15 +16,17 @@ import type { LivePageTab } from '@/models/rpa_browser/live_stream'
  * 注意作用域：**切页 / 新建页 / 关闭页都是会话级操作**（改的是浏览器本身，
  * 物理上无法按观看者隔离）—— 一端切页，其余观看者跟随；因此切页成功后
  * 需要由调用方决定是否重建自己的流。
+ *
+ * 页面操作不再走专用路由（`/operation/open_page` 等已下线），统一通过执行接口
+ * `/actions/execute` 发送内置动作：`new_page` / `close_page` / `switch_page`，
+ * 页面列表仍读只读接口 `/pages/list`。
  */
+
+/** 页面操作对应的内置动作 */
+type PageActionId = 'new_page' | 'close_page' | 'switch_page'
 
 /** 切页后重建流的间隔（给后端留出切页落地时间） */
 const RECONNECT_DELAY_MS = 500
-
-interface PageInfo {
-  pages?: Array<{ index?: number; title?: string; url?: string }>
-  [key: string]: unknown
-}
 
 /** 1007 BROWSER_NOT_STARTED：会话不存在 / 浏览器尚未启动，属正常态，不提示 */
 const CODE_BROWSER_NOT_STARTED = 1007
@@ -28,7 +35,7 @@ export interface UseLivePagesOptions {
   browserId: () => string
   /** 当前观看的页面索引（外部持有：建流时要把它上报给后端） */
   pageIndex: Ref<number>
-  /** 监管只读模式：标签页由监管接口下发，绝不调用 owner 校验的 /operation/get_page_info */
+  /** 监管只读模式：标签页由监管接口下发，绝不调用 owner 校验的 /pages/list */
   readonly: () => boolean
   /** 只读模式下的标签页数据 */
   readonlyPages: () => Array<{ index: number; title?: string; url?: string }> | undefined
@@ -71,31 +78,82 @@ export function useLivePages(options: UseLivePagesOptions) {
 
     isLoadingPages.value = true
     try {
-      const response = await 自动化控制Service.getPageInfoApiV1RpaBrowserControlOperationGetPageInfoPost({
-        query: { browser_id: options.browserId() },
-        body: {}
+      // 必须用 /pages/list：`/operation/get_page_info` 只返回**单个**页面的
+      // url/title（没有 pages 数组），拿它当列表会让标签条永远为空。
+      const response = await WebRtc视频流Service.getPagesListApiV1RpaBrowserControlPagesListPost({
+        query: { browser_id: options.browserId() }
       })
 
       if (response?.code !== 0) {
         if (response?.code !== CODE_BROWSER_NOT_STARTED) {
-          console.warn('[useLivePages] 获取页面信息失败:', response?.msg)
+          console.warn('[useLivePages] 获取页面列表失败:', response?.msg)
         }
         return
       }
 
-      const pages = (response?.data as PageInfo | null)?.pages ?? []
+      const pages = (response?.data as PagesListResponse | null)?.pages ?? []
       pageTabs.value = pages.map((page, idx) => ({
-        index: idx,
-        title: typeof page.title === 'string' ? page.title : `页面 ${idx + 1}`,
+        // 索引以后端下发的 index 为准（页面关闭后索引会前移）
+        index: typeof page.index === 'number' ? page.index : idx,
+        title: typeof page.title === 'string' && page.title ? page.title : `页面 ${idx + 1}`,
         url: typeof page.url === 'string' ? page.url : undefined
       }))
+      // 当前页越界（原页面被关闭 / 列表变短）时退回第一页，避免切页模型值悬空
       if (currentPageIndex.value >= pageTabs.value.length) {
         currentPageIndex.value = 0
       }
     } catch (error) {
-      console.error('[useLivePages] 获取页面信息异常:', error)
+      console.error('[useLivePages] 获取页面列表异常:', error)
     } finally {
       isLoadingPages.value = false
+    }
+  }
+
+  /** 切页 / 建页 / 关页后重建本端流（只有正在直播时才需要） */
+  const reconnectIfStreaming = async (wasStreaming: boolean) => {
+    if (!wasStreaming) return
+    await options.stopStream(true)
+    // 用裸 setTimeout 而非 window.setTimeout：SSR / 单测环境可能没有 window
+    setTimeout(() => {
+      void options.restartStream()
+    }, RECONNECT_DELAY_MS)
+  }
+
+  /**
+   * 通过执行接口发送页面内置动作
+   *
+   * 统一出口：失败提示在此处收敛（业务码 / 动作 success=false / 网络异常），
+   * 调用方只在拿到结果后处理「成功之后的连带动作」（重建流、刷新列表等）。
+   */
+  const runPageAction = async (
+    actionId: PageActionId,
+    params: Record<string, unknown>,
+    fallbackError: string
+  ): Promise<ActionResultResponse | null> => {
+    try {
+      const response = await 执行引擎Service.executeActionApiV1RpaBrowserControlActionsExecutePost({
+        query: { browser_id: options.browserId() },
+        body: { action_id: actionId, params },
+        headers: userNavStore.user_header,
+        // 失败走非 2xx 响应（如审批拒绝 403），开启 throwOnError 以便 catch 拿到后端 msg
+        throwOnError: true
+      })
+
+      if (response?.code !== 0) {
+        biliMessage.error(response?.msg || fallbackError)
+        return null
+      }
+
+      const result = response.data as ActionResultResponse | undefined
+      if (!result?.success) {
+        biliMessage.error(result?.error || fallbackError)
+        return null
+      }
+      return result
+    } catch (error) {
+      console.error(`[useLivePages] 页面动作 ${actionId} 执行失败:`, error)
+      biliMessage.error(t('rpa.networkError'))
+      return null
     }
   }
 
@@ -107,22 +165,26 @@ export function useLivePages(options: UseLivePagesOptions) {
       return
     }
 
-    try {
-      const response = await 自动化控制Service.openPageApiV1RpaBrowserControlOperationOpenPagePost({
-        query: { browser_id: options.browserId() },
-        body: { url: 'about:blank', page_index: -1 }
-      })
+    // 新建后后端会把新页置前，画面要跟着换页 —— 与切页同样需要重建本端流
+    const wasStreaming = options.isStreaming.value
 
-      if (response?.code === 0) {
-        biliMessage.success(t('rpa.newPageSuccess'))
-        await loadPagesList()
-      } else {
-        biliMessage.error(response?.msg || t('rpa.newPageFailed'))
-      }
-    } catch (error) {
-      console.error('[useLivePages] 新建页面失败:', error)
-      biliMessage.error(t('rpa.networkError'))
+    const result = await runPageAction(
+      'new_page',
+      {},
+      t('rpa.newPageFailed')
+    )
+    if (!result) return
+
+    biliMessage.success(t('rpa.newPageSuccess'))
+
+    // 动作结果回传新页索引：用它同步当前页，避免列表刷新后仍停在旧页
+    const createdIndex = (result.data as { page_index?: number } | undefined)?.page_index
+    if (typeof createdIndex === 'number') {
+      currentPageIndex.value = createdIndex
     }
+    await loadPagesList()
+
+    await reconnectIfStreaming(wasStreaming)
   }
 
   const handleClosePage = async (index: number) => {
@@ -138,22 +200,24 @@ export function useLivePages(options: UseLivePagesOptions) {
       return
     }
 
-    try {
-      const response = await 自动化控制Service.closePageApiV1RpaBrowserControlOperationClosePagePost({
-        query: { browser_id: options.browserId() },
-        body: { page_index: index }
-      })
+    const wasStreaming = options.isStreaming.value
+    // 关掉当前页 → 必须换页；关掉当前页之前的页 → 后续索引整体前移，同样要重建
+    const closingCurrent = currentPageIndex.value === index
+    const shiftsCurrent = index < currentPageIndex.value
 
-      if (response?.code === 0) {
-        biliMessage.success(t('rpa.closePageSuccess'))
-        await loadPagesList()
-      } else {
-        biliMessage.error(response?.msg || t('rpa.closePageFailed'))
-      }
-    } catch (error) {
-      console.error('[useLivePages] 关闭页面失败:', error)
-      biliMessage.error(t('rpa.networkError'))
-    }
+    const result = await runPageAction(
+      'close_page',
+      { page_index: index },
+      t('rpa.closePageFailed')
+    )
+    if (!result) return
+
+    biliMessage.success(t('rpa.closePageSuccess'))
+    // 前面少了一页：观看中的那页索引同步 -1，避免重建流时取到隔壁页
+    if (shiftsCurrent) currentPageIndex.value -= 1
+    await loadPagesList()
+
+    await reconnectIfStreaming(wasStreaming && (closingCurrent || shiftsCurrent))
   }
 
   const handleSwitchPage = async (index: number) => {
@@ -167,31 +231,18 @@ export function useLivePages(options: UseLivePagesOptions) {
 
     const wasStreaming = options.isStreaming.value
 
-    try {
-      const response = await 自动化控制Service.switchPageApiV1RpaBrowserControlOperationSwitchPagePost({
-        query: { browser_id: options.browserId() },
-        body: { page_index: index }
-      })
+    const result = await runPageAction(
+      'switch_page',
+      { page_index: index },
+      t('rpa.switchPageFailed')
+    )
+    if (!result) return
 
-      if (response?.code !== 0) {
-        biliMessage.error(response?.msg || t('rpa.switchPageFailed'))
-        return
-      }
+    currentPageIndex.value = index
+    await loadPagesList()
 
-      currentPageIndex.value = index
-      await loadPagesList()
-
-      // 正在直播：切页的连带动作 —— 不弹确认框、关旧流静默，只有重连失败才提示
-      if (wasStreaming) {
-        await options.stopStream(true)
-        window.setTimeout(() => {
-          void options.restartStream()
-        }, RECONNECT_DELAY_MS)
-      }
-    } catch (error) {
-      console.error('[useLivePages] 切换页面失败:', error)
-      biliMessage.error(t('rpa.networkError'))
-    }
+    // 正在直播：切页的连带动作 —— 不弹确认框、关旧流静默，只有重连失败才提示
+    await reconnectIfStreaming(wasStreaming)
   }
 
   /**

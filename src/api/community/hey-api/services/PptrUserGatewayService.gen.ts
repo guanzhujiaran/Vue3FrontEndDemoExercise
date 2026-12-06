@@ -93,6 +93,10 @@ export class PptrUserGatewayService {
      * 校验通过后**不即时生效**，而是提交头像更换审核（`TUserAvatarAudit` 待审核），
      * `avatar_status=pending`，公开头像保持不变，审核通过后才对外展示。
      * 空串表示不修改头像。
+     *
+     * 昵称 / 签名是**先发后审**（2.72.0）：写入前先过同步文本审核（命中即 422），
+     * 写入成功后落一张 `normal` 的资料审核单（`TUserProfileAudit`），管理端事后可
+     * 驳回 / 下架并回滚公开值。
      */
     public static updateUserInfoApiV1UserUserInfoUpdatePost<ThrowOnError extends boolean = false>(options: Options<UpdateUserInfoApiV1UserUserInfoUpdatePostData, ThrowOnError>): RequestResult<UpdateUserInfoApiV1UserUserInfoUpdatePostResponses, UpdateUserInfoApiV1UserUserInfoUpdatePostErrors, ThrowOnError, 'data'> {
         return (options.client ?? client).post<UpdateUserInfoApiV1UserUserInfoUpdatePostResponses, UpdateUserInfoApiV1UserUserInfoUpdatePostErrors, ThrowOnError, 'data'>({

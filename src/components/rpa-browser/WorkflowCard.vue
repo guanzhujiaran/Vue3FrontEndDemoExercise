@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Clock, List, RefreshRight, VideoPause, VideoPlay } from '@element-plus/icons-vue'
+import { Clock, List, RefreshRight, Timer, VideoPause, VideoPlay } from '@element-plus/icons-vue'
 import type { WorkflowRunProgress } from '@/api/browser/workflow_run_api'
 import type { WorkflowItem } from '@/models/rpa_browser'
 import { runStatusTagType, runStatusText } from '@/utils/rpa/runDisplay'
@@ -35,6 +35,8 @@ interface Props {
   syncLoading?: boolean
   /** 上游自动同步开关请求进行中 */
   autoSyncLoading?: boolean
+  /** 启用状态 / 定时开关请求进行中 */
+  enabledLoading?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -47,6 +49,7 @@ const props = withDefaults(defineProps<Props>(), {
   resuming: false,
   syncLoading: false,
   autoSyncLoading: false,
+  enabledLoading: false,
 })
 
 /** 社区只读模式：不展示作者侧操作 */
@@ -88,6 +91,79 @@ const cronOf = (item: WorkflowItem) => {
 
 const triggerText = (item: WorkflowItem) =>
   item.trigger_type === 'cron' ? `定时（${cronOf(item) || '未配置'}）` : '手动'
+
+const formatTime = (t: string | null) => {
+  if (!t) return '-'
+  return new Date(t).toLocaleString('zh-CN')
+}
+
+// ── 定时调度状态：由 is_enabled + cron + 目标浏览器推导，与后端 is_schedulable 对齐 ──
+type ScheduleState = 'manual' | 'active' | 'paused' | 'incomplete'
+
+/** 工作流是否配置了可执行的浏览器（多浏览器列表优先，回落到单浏览器） */
+const hasTargetBrowser = (item: WorkflowItem): boolean =>
+  item.browser_id !== null && item.browser_id !== undefined
+    ? true
+    : (item.browser_ids?.length ?? 0) > 0
+
+const scheduleState = computed<ScheduleState>(() => {
+  const item = props.item
+  if (item.trigger_type !== 'cron') return 'manual'
+  if (!item.is_enabled) return 'paused'
+  // 启用但 cron 为空 / 无目标浏览器：后端 is_schedulable=false，不会注册定时任务
+  if (!cronOf(item) || !hasTargetBrowser(item)) return 'incomplete'
+  return 'active'
+})
+
+/** 定时状态标签：paused / incomplete 也需要展示，用户才知道为什么没跑 */
+const scheduleTag = computed<{ text: string; type: 'success' | 'info' | 'danger'; tip: string } | null>(() => {
+  switch (scheduleState.value) {
+    case 'active':
+      return {
+        text: '定时已启用',
+        type: 'success',
+        tip: '后端调度器已注册该工作流，到达 cron 触发点会自动运行',
+      }
+    case 'paused':
+      return {
+        text: '定时已暂停',
+        type: 'info',
+        tip: '已从调度器移除，不会再自动运行；可点「恢复定时」继续，或「立即运行」手动跑一次',
+      }
+    case 'incomplete':
+      return {
+        text: '定时未生效',
+        type: 'danger',
+        tip: '缺少 cron 表达式或目标浏览器，后端不会注册定时任务；请先编辑配置',
+      }
+    default:
+      // 手动工作流没有定时状态：只表达资源启用状态，避免卡片上看不出是否停用
+      return {
+        text: props.item.is_enabled ? '已启用' : '已停用',
+        type: props.item.is_enabled ? 'success' : 'info',
+        tip: props.item.is_enabled
+          ? '手动触发工作流：点「立即运行」执行'
+          : '已停用：后台不会自动拉起该工作流，仍可手动「立即运行」',
+      }
+  }
+})
+
+/** 定时工作流才提供暂停 / 恢复入口（手动工作流由启用开关控制资源可用性） */
+const isScheduled = computed(() => props.item.trigger_type === 'cron')
+
+/** 时间行：定时生效看下次时间，暂停 / 未生效给出原因，避免「下次：-」的误解 */
+const scheduleTimeText = computed(() => {
+  switch (scheduleState.value) {
+    case 'active':
+      return `下次：${formatTime(props.item.next_run_at)}`
+    case 'paused':
+      return '定时已暂停'
+    case 'incomplete':
+      return '定时未生效'
+    default:
+      return ''
+  }
+})
 
 // ── 执行日志状态（三态开关：true=显式开 / false=显式关 / null=跟随动作级/项目级） ──
 type LogState = 'on' | 'off' | 'inherit'
@@ -149,16 +225,12 @@ const syncIconTip = (item: WorkflowItem) => {
   }
   return item.local_steps_modified ? '已是最新版本（有本地修改）' : '已是最新版本'
 }
-
-const formatTime = (t: string | null) => {
-  if (!t) return '-'
-  return new Date(t).toLocaleString('zh-CN')
-}
 </script>
 
 <template>
   <div
-    class="workflow-card min-w-0 rounded-xl p-3 border border-border-light hover:border-primary transition-colors flex flex-col gap-3 overflow-hidden">
+    class="workflow-card min-w-0 rounded-xl p-3 border border-border-light hover:border-primary transition-colors flex flex-col gap-3 overflow-hidden"
+    :class="item.is_enabled ? '' : 'workflow-card--disabled opacity-70'">
     <!-- 名称行 -->
     <div class="flex items-start justify-between gap-2">
       <div class="flex-1 min-w-0">
@@ -188,10 +260,25 @@ const formatTime = (t: string | null) => {
         </el-tooltip>
 
         <el-tooltip :content="item.is_public ? '公开' : '私有'" placement="top">
-          <el-switch v-model="publicSwitch" size="small" inline-prompt active-text="公开" inactive-text="私有" />
+          <el-switch v-model="publicSwitch" inline-prompt active-text="公开" inactive-text="私有" />
         </el-tooltip>
-        <el-tooltip :content="item.is_enabled ? '启用' : '禁用'" placement="top">
-          <el-switch v-model="enabledSwitch" size="small" inline-prompt active-text="启用" inactive-text="禁用" />
+        <!-- 启用开关：定时工作流语义是「定时开 / 定时关」，手动工作流是资源启停 -->
+        <el-tooltip
+          :content="isScheduled
+            ? (item.is_enabled
+              ? '定时已开启，到达 cron 触发点会自动运行；关闭 = 暂停定时'
+              : '定时已暂停，不会自动运行；打开 = 恢复定时')
+            : (item.is_enabled ? '已启用：可被恢复 / 重排任务拉起' : '已停用：后台不会自动拉起该工作流')"
+          placement="top"
+        >
+          <el-switch
+            v-model="enabledSwitch"
+            class="workflow-card__enabled-switch"
+            :loading="enabledLoading"
+            inline-prompt
+            :active-text="isScheduled ? '定时开' : '启用'"
+            :inactive-text="isScheduled ? '定时关' : '停用'"
+          />
         </el-tooltip>
       </div>
     </div>
@@ -209,6 +296,16 @@ const formatTime = (t: string | null) => {
         <el-tag :type="item.trigger_type === 'cron' ? 'warning' : 'info'" effect="plain">
           {{ triggerText(item) }}
         </el-tag>
+        <!-- 定时状态：一眼区分「生效 / 已暂停 / 配置不完整」，避免只看开关猜 -->
+        <el-tag
+          v-if="scheduleTag"
+          class="workflow-card__schedule-state"
+          :type="scheduleTag.type"
+          effect="light"
+          :title="scheduleTag.tip"
+        >
+          {{ scheduleTag.text }}
+        </el-tag>
         <el-tag v-if="running" type="warning" effect="plain">
           正在运行
         </el-tag>
@@ -218,7 +315,7 @@ const formatTime = (t: string | null) => {
         <el-tag
           v-if="isOwnerView"
           class="workflow-card__browser cursor-pointer"
-          :type="item.browser_id === null ? 'danger' : 'info'"
+          :type="hasTargetBrowser(item) ? 'info' : 'danger'"
           effect="plain"
           @click="emit('open-browser-detail')"
         >
@@ -255,7 +352,13 @@ const formatTime = (t: string | null) => {
       </div>
       <div class="text-gray-400 flex items-center gap-3 flex-wrap">
         <span>上次：{{ formatTime(item.last_run_at) }}</span>
-        <span v-if="item.trigger_type === 'cron'">下次：{{ formatTime(item.next_run_at) }}</span>
+        <span
+          v-if="isScheduled"
+          class="workflow-card__schedule-time"
+          :class="scheduleState === 'active' ? '' : 'text-warning'"
+        >
+          {{ scheduleTimeText }}
+        </span>
       </div>
 
       <!-- 运行进度：循环体内按轮次，否则按步骤；运行时长本地每秒自增 -->
@@ -281,22 +384,47 @@ const formatTime = (t: string | null) => {
       v-if="isOwnerView || $slots.actions"
       class="workflow-card__actions flex items-center flex-wrap gap-2 pt-3 border-t border-border-lighter [&_.el-button]:ml-0">
       <template v-if="isOwnerView">
-        <el-button v-if="running" size="small" type="danger" :icon="VideoPause"
+        <el-button v-if="running" type="danger" :icon="VideoPause"
           :loading="stopping" @click="emit('stop-run')">停止</el-button>
         <template v-else>
-          <el-button size="small" type="primary" :loading="runLoading" :icon="VideoPlay"
+          <el-button type="primary" :loading="runLoading" :icon="VideoPlay"
             @click="emit('run')">立即运行</el-button>
           <el-tooltip
             v-if="item.last_run_status === 'interrupted'"
             content="从上次中断的检查点继续执行：当前步骤会重跑，循环内已处理的资源自动跳过"
             placement="top"
           >
-            <el-button size="small" type="warning" plain :icon="RefreshRight"
+            <el-button type="warning" plain :icon="RefreshRight"
               :loading="resuming" @click="emit('resume-run')">继续运行</el-button>
           </el-tooltip>
         </template>
-        <el-button size="small" :icon="Clock" @click="emit('open-run-log')">运行记录</el-button>
-        <el-button size="small" :icon="List" @click="emit('open-resource-records')">已处理数据</el-button>
+        <!-- 定时控制：暂停 / 恢复直接对应 is_enabled，不影响当前这次运行 -->
+        <el-button
+          v-if="isScheduled && scheduleState === 'active'"
+          class="workflow-card__pause-schedule"
+          type="warning"
+          plain
+          :icon="Timer"
+          :loading="enabledLoading"
+          title="暂停后不再按 cron 自动运行；当前正在进行的运行不受影响"
+          @click="emit('toggle-enabled', false)"
+        >
+          暂停定时
+        </el-button>
+        <el-button
+          v-else-if="isScheduled"
+          class="workflow-card__resume-schedule"
+          type="success"
+          plain
+          :icon="Timer"
+          :loading="enabledLoading"
+          title="按 cron 表达式恢复自动运行"
+          @click="emit('toggle-enabled', true)"
+        >
+          恢复定时
+        </el-button>
+        <el-button :icon="Clock" @click="emit('open-run-log')">运行记录</el-button>
+        <el-button :icon="List" @click="emit('open-resource-records')">已处理数据</el-button>
 
         <!-- 上游自动同步开关（仅 Fork 副本） -->
         <el-tooltip v-if="item.forked_from_id"

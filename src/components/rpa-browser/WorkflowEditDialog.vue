@@ -15,6 +15,7 @@ import { runStatusTagType, runStatusText } from '@/utils/rpa/runDisplay'
 import biliMessage from '@/utils/message'
 import ActionCard from './ActionCard.vue'
 import ActionPickerDialog from './ActionPickerDialog.vue'
+import CronScheduleEditor from './CronScheduleEditor.vue'
 import MinimizeBar from './MinimizeBar.vue'
 import { useThemeStore } from '@/stores/theme'
 import { RouteName } from '@/models/router/index.ts'
@@ -36,6 +37,7 @@ import {
   validateVarValue,
   varTypeLabel,
 } from '@/utils/workflowVarFields'
+import { validateCronExpression } from '@/utils/rpa/cron'
 
 /**
  * 工作流编辑弹窗（调度外壳配置面板）
@@ -93,6 +95,13 @@ const logDebug = ref(false)
 // 关闭调试不影响记录开关（用户可能只想关调试、保留常规记录）
 watch(logDebug, (v) => {
   if (v) logEnabled.value = true
+})
+// 切到定时触发时给一个可直接保存的默认节奏（每天 09:00），
+// 避免图形化面板显示「每天 09:00」而表达式为空
+watch(triggerType, (type) => {
+  if (type === 'cron' && !cronExpression.value.trim()) {
+    cronExpression.value = '0 9 * * *'
+  }
 })
 // 断点恢复：服务重启/异常退出后是否自动从检查点继续（默认关闭，避免非幂等步骤被重跑）
 const resumeOnRestart = ref(false)
@@ -826,16 +835,14 @@ function formatTime(t: string | null) {
             <el-radio value="manual">手动运行</el-radio>
             <el-radio value="cron">定时运行</el-radio>
           </el-radio-group>
-          <template v-if="triggerType === 'cron'">
-            <el-input
-              v-model="cronExpression"
-              placeholder="Cron 表达式，例如 */5 * * * *"
-              class="workflow-trigger-section__cron w-70"
-            />
-            <span class="text-xs text-color-secondary">5 段：分 时 日 月 周（保存后由服务端计算下次运行时间）</span>
-          </template>
         </div>
-        <div v-if="cronError" class="text-xs text-danger">{{ cronError }}</div>
+        <!-- 定时配置：图形化设置为主，cron 表达式为辅助输入，并预览接下来 N 次运行时间 -->
+        <CronScheduleEditor
+          v-if="triggerType === 'cron'"
+          v-model="cronExpression"
+          :disabled="saving"
+          class="workflow-trigger-section__cron w-full"
+        />
 
         <div class="workflow-trigger-section__browser flex items-center gap-3 flex-wrap">
           <label class="text-xs text-color-secondary whitespace-nowrap">

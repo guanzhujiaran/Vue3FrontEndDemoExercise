@@ -32,6 +32,7 @@ import {
   Mouse,
   Operation,
   Printer,
+  Rank,
   RefreshRight,
   SetUp,
   Sort,
@@ -80,7 +81,7 @@ export const ACTION_CATEGORY_LABEL: Readonly<Record<ActionCategoryId, string>> =
     {} as Record<ActionCategoryId, string>,
   )
 
-// ── 30 个内置动作：显示名 + 分类 + 兜底图标 ────────────
+// ── 31 个内置动作：显示名 + 分类 + 兜底图标 ────────────
 
 export type BuiltinActionId =
   | 'click'
@@ -93,6 +94,7 @@ export type BuiltinActionId =
   | 'new_page'
   | 'open_page'
   | 'close_page'
+  | 'switch_page'
   | 'wait_for_url'
   | 'wait'
   | 'wait_for_response'
@@ -126,6 +128,7 @@ export const ACTION_DISPLAY_NAME: Record<BuiltinActionId, string> = {
   new_page: '新建页面',
   open_page: '打开页面',
   close_page: '关闭页面',
+  switch_page: '切换页面',
   wait_for_url: '等待 URL',
   wait: '等待',
   wait_for_response: '等待响应',
@@ -161,6 +164,7 @@ export const ACTION_CATEGORY_MAP: Record<BuiltinActionId, ActionCategoryId> = {
   new_page: 'navigation',
   open_page: 'navigation',
   close_page: 'navigation',
+  switch_page: 'navigation',
   wait_for_url: 'navigation',
 
   wait: 'probe',
@@ -188,7 +192,7 @@ export const ACTION_CATEGORY_MAP: Record<BuiltinActionId, ActionCategoryId> = {
   llm: 'media',
 }
 
-/** 兜底图标：图库无素材时按 action_id 取（覆盖全部 30 个，避免出现问号） */
+/** 兜底图标：图库无素材时按 action_id 取（覆盖全部 31 个，避免出现问号） */
 export const ACTION_TYPE_ICONS: Record<BuiltinActionId, Component> = {
   click: Mouse,
   input: Edit,
@@ -201,6 +205,7 @@ export const ACTION_TYPE_ICONS: Record<BuiltinActionId, Component> = {
   new_page: Top,
   open_page: FolderOpened,
   close_page: CircleClose,
+  switch_page: Rank,
   wait_for_url: Link,
 
   wait: Timer,

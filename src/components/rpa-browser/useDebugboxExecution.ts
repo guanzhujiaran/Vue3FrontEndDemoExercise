@@ -1,6 +1,6 @@
 import { ref, type Ref } from 'vue'
 import { 执行引擎Service } from '@/api/browser/hey-api'
-import type { ActionPreviewResponse, WorkflowStepRequest } from '@/api/browser/hey-api'
+import type { ActionPreviewResponse } from '@/api/browser/hey-api'
 import { useUserNavStore } from '@/stores/user_nav'
 import biliMessage from '@/utils/message'
 import { pickBackendMsg } from '@/utils/backendErrorMsg'
@@ -213,7 +213,84 @@ export function useDebugboxExecution(
     }
   }
 
-  // ── 工作流批量执行 ──────────────────────────────────
+  // ── 批量执行（快捷发送 execute） ─────────────────────
+  /**
+   * 批量执行的单个步骤参数
+   *
+   * 分支 / 循环体的子步骤跟着 params 一起发给执行接口（后端动作模型认
+   * `TrueBranch` / `FalseBranch` / `loopBranch`），不再把整批步骤拼成
+   * 一次工作流执行请求。
+   */
+  function buildBatchParams(item: DroppedItem): Record<string, unknown> {
+    const params = withStepChildren(item)
+    if (item.trueBranch?.length) params.TrueBranch = serializeBranchSteps(item.trueBranch)
+    if (item.falseBranch?.length) params.FalseBranch = serializeBranchSteps(item.falseBranch)
+    if (item.loopBody?.length) params.loopBranch = serializeBranchSteps(item.loopBody)
+    return params
+  }
+
+  /** 快捷执行单个动作，返回统一的成功 / 失败结果（不弹提示，由批量汇总） */
+  async function runSingleAction(
+    item: DroppedItem,
+    variables: Record<string, unknown> = {},
+  ): Promise<{ ok: boolean; result?: ActionResultResponse; error: string }> {
+    try {
+      const response = await 执行引擎Service.executeActionApiV1RpaBrowserControlActionsExecutePost({
+        query: { browser_id: browserId },
+        body: {
+          action_id: item.action_id,
+          params: buildBatchParams(item),
+          variables,
+          input_vars: getInputVars(item),
+          output_vars: getOutputVars(item),
+        },
+        headers: userNavStore.user_header,
+        // 失败走非 2xx 响应（如 execute 审批拒绝 403），开启 throwOnError 以便 catch 拿到后端 msg
+        throwOnError: true,
+      })
+      if (response?.code !== 0) {
+        return { ok: false, error: formatApiError(response, '执行失败') }
+      }
+      const result = response.data as ActionResultResponse | undefined
+      if (!result?.success) {
+        return { ok: false, result, error: result?.error || '执行失败' }
+      }
+      return { ok: true, result, error: '' }
+    } catch (error: unknown) {
+      return { ok: false, error: formatCatchError(error, '网络异常，执行失败') }
+    }
+  }
+
+  /**
+   * 顺序执行一批动作（逐个发送 `/actions/execute`）
+   *
+   * 语义与工作流执行对齐：
+   * - 上一步的变量快照会带入下一步（`variables`），保证「获取文本 → 使用变量」这类串联；
+   * - 任一步失败即停止后续步骤，已执行的步骤保留各自反馈。
+   */
+  async function executeBatch(items: DroppedItem[]): Promise<{ success: number; failed: number }> {
+    let success = 0
+    let failed = 0
+    let carriedVariables: Record<string, unknown> = {}
+    for (const item of items) {
+      const outcome = await runSingleAction(item, carriedVariables)
+      if (outcome.ok) {
+        success += 1
+        carriedVariables = { ...carriedVariables, ...(outcome.result?.variables ?? {}) }
+        const time = outcome.result?.execution_time
+        setOperationFeedback(item.id, 'execute', true,
+          `执行成功${time != null ? `（${time.toFixed(2)}s）` : ''}`, outcome.result ?? {})
+        continue
+      }
+
+      failed += 1
+      setOperationFeedback(item.id, 'execute', false, outcome.error,
+        outcome.result ?? { error: outcome.error })
+      break
+    }
+    return { success, failed }
+  }
+
   async function handleExecuteSelected() {
     // 以 item.id 为准：按 droppedItems 中的当前顺序解析选中项
     const selectedSet = selectedIds?.value
@@ -224,57 +301,12 @@ export function useDebugboxExecution(
 
     executingSelected.value = true
     try {
-      const steps: WorkflowStepRequest[] = selectedItems.map(item => {
-        const step: WorkflowStepRequest = {
-          action_id: item.action_id, action_type: item.action_type || item.action_id,
-          params: withStepChildren(item), input_vars: getInputVars(item), output_vars: getOutputVars(item),
-        }
-        if (item.trueBranch?.length) (step.params as Record<string, unknown>).TrueBranch = serializeBranchSteps(item.trueBranch)
-        if (item.falseBranch?.length) (step.params as Record<string, unknown>).FalseBranch = serializeBranchSteps(item.falseBranch)
-        if (item.loopBody?.length) (step.params as Record<string, unknown>).loopBranch = serializeBranchSteps(item.loopBody)
-        return step
-      })
-
-      const response = await 执行引擎Service.executeWorkflowApiV1RpaBrowserControlWorkflowsExecutePost({
-        query: { browser_id: browserId }, body: { steps, variables: {}, input_data: {}, output_vars: [] }, headers: userNavStore.user_header,
-        // 失败走非 2xx 响应（如 execute 审批拒绝 403），开启 throwOnError 以便 catch 拿到后端 msg
-        throwOnError: true,
-      })
-
-      if (response?.code === 0) {
-        const result = response.data as { results?: Array<{ success: boolean; data?: unknown; action_id: string; action_name?: string; error?: string | null; execution_time?: number; variables?: Record<string, unknown>; replaced_params?: Record<string, unknown> }>; summary?: { total: number; success: number; failed: number } } | undefined
-        const stepResults = result?.results ?? []
-        const summary = result?.summary
-
-        for (let i = 0; i < selectedItems.length && i < stepResults.length; i++) {
-          const item = selectedItems[i]
-          const sr = stepResults[i]
-          if (sr?.success) {
-            setOperationFeedback(item.id, 'execute', true,
-              `执行成功${sr.execution_time != null ? `（${sr.execution_time.toFixed(2)}s）` : ''}`,
-              { action_id: sr.action_id, action_name: sr.action_name, success: true, data: sr.data, variables: sr.variables ?? {}, replaced_params: sr.replaced_params ?? {} })
-          } else {
-            const errMsg = sr?.error || '步骤执行失败'
-            setOperationFeedback(item.id, 'execute', false, errMsg,
-              { action_id: sr?.action_id ?? '', action_name: sr?.action_name, success: false, error: errMsg, data: sr.data, variables: sr.variables ?? {}, replaced_params: sr.replaced_params ?? {} })
-          }
-        }
-
-        if (summary) {
-          if (summary.failed === 0) biliMessage.success(`工作流全部执行成功（${summary.success} 个动作）`)
-          else biliMessage.warning(`工作流执行完成：成功 ${summary.success}，失败 ${summary.failed}`)
-          setOperationFeedback('__batch__', 'execute', summary.failed === 0,
-            `成功 ${summary.success} / 失败 ${summary.failed}（共 ${summary.total} 个）`, { summary })
-        }
-      } else {
-        const msg = formatApiError(response, '工作流执行失败')
-        biliMessage.error(msg)
-        for (const item of selectedItems) setOperationFeedback(item.id, 'execute', false, msg, { error: msg })
-      }
-    } catch (e) {
-      const msg = formatCatchError(e, '网络异常')
-      biliMessage.error(msg)
-      for (const item of selectedItems) setOperationFeedback(item.id, 'execute', false, msg, { error: msg })
+      const { success, failed } = await executeBatch(selectedItems)
+      const total = success + failed
+      if (failed === 0) biliMessage.success(`全部执行成功（${success} 个动作）`)
+      else biliMessage.warning(`执行中止：成功 ${success}，失败 ${failed}（共 ${total} 个）`)
+      setOperationFeedback('__batch__', 'execute', failed === 0,
+        `成功 ${success} / 失败 ${failed}（已执行 ${total} 个）`, { summary: { total, success, failed } })
     } finally {
       executingSelected.value = false
     }
@@ -287,43 +319,12 @@ export function useDebugboxExecution(
     const items = branch === 'true' ? item.trueBranch : branch === 'false' ? item.falseBranch : item.loopBody
     if (!items || items.length === 0) { biliMessage.warning('该分支没有要执行的动作'); return }
 
-    const branchKey = `${parentIndex}-${branch}`; branchOperating.value[branchKey] = true
+    const branchKey = `${parentIndex}-${branch}`
+    branchOperating.value[branchKey] = true
     try {
-      const steps: WorkflowStepRequest[] = items.map(child => ({
-        action_id: child.action_id, action_type: child.action_type || child.action_id,
-        params: withStepChildren(child), input_vars: getInputVars(child), output_vars: getOutputVars(child),
-      }))
-      const response = await 执行引擎Service.executeWorkflowApiV1RpaBrowserControlWorkflowsExecutePost({
-        query: { browser_id: browserId }, body: { steps, variables: {}, input_data: {}, output_vars: [] }, headers: userNavStore.user_header,
-        // 失败走非 2xx 响应（如 execute 审批拒绝 403），开启 throwOnError 以便 catch 拿到后端 msg
-        throwOnError: true,
-      })
-      if (response?.code === 0) {
-        const result = response.data as { results?: Array<{ success: boolean; data?: unknown; action_id: string; action_name?: string; error?: string | null; execution_time?: number; variables?: Record<string, unknown>; replaced_params?: Record<string, unknown> }>; summary?: { total: number; success: number; failed: number } } | undefined
-        const stepResults = result?.results ?? []
-        for (let i = 0; i < items.length && i < stepResults.length; i++) {
-          const child = items[i]
-          const sr = stepResults[i]
-          if (sr?.success) {
-            setOperationFeedback(child.id, 'execute', true,
-              `执行成功${sr.execution_time != null ? `（${sr.execution_time.toFixed(2)}s）` : ''}`,
-              { action_id: sr.action_id, action_name: sr.action_name, success: true, data: sr.data, variables: sr.variables ?? {}, replaced_params: sr.replaced_params ?? {} })
-          } else {
-            const errMsg = sr?.error || '步骤执行失败'
-            setOperationFeedback(child.id, 'execute', false, errMsg,
-              { action_id: sr?.action_id ?? '', action_name: sr?.action_name, success: false, error: errMsg, data: sr.data, variables: sr.variables ?? {}, replaced_params: sr.replaced_params ?? {} })
-          }
-        }
-        const summary = result?.summary
-        if (summary) {
-          if (summary.failed === 0) biliMessage.success(`分支全部执行成功（${summary.success} 个动作）`)
-          else biliMessage.warning(`分支执行完成：成功 ${summary.success}，失败 ${summary.failed}`)
-        }
-      } else {
-        biliMessage.error(formatApiError(response, '分支执行失败'))
-      }
-    } catch (e) {
-      biliMessage.error(formatCatchError(e, '网络异常'))
+      const { success, failed } = await executeBatch(items)
+      if (failed === 0) biliMessage.success(`分支全部执行成功（${success} 个动作）`)
+      else biliMessage.warning(`分支执行中止：成功 ${success}，失败 ${failed}`)
     } finally {
       branchOperating.value[branchKey] = false
     }

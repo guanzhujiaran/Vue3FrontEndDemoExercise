@@ -3,7 +3,7 @@
  *
  * 仅在此处调用 hey-api 生成的 SDK，业务视图/组件统一调用本文件的封装函数。
  */
-import { AuditService, AvatarAuditService, CommunitySpaceService, FavoriteService, FolderCoverAuditService, InteractionBizTypeEnum, MessageFollowService, MomentAuditService, ResourceAuditStatusEnum, MomentFeedService, MomentService, MomentTopicAuditService, PptrUserGatewayService, ReportService } from '@/api/community/hey-api'
+import { AuditService, AvatarAuditService, CommunitySpaceService, FavoriteService, FolderCoverAuditService, InteractionBizTypeEnum, MessageFollowService, MomentAuditService, ResourceAuditStatusEnum, MomentFeedService, MomentService, MomentTopicAuditService, PptrUserGatewayService, ReportService, UserProfileAuditService } from '@/api/community/hey-api'
 import { request, requestOk, authHeaders, type RequestOptions } from '@/api/http'
 
 import type {
@@ -49,6 +49,7 @@ import type {
   AvatarAuditListResp,
   AvatarAuditApproveReq,
   AvatarAuditRejectReq,
+  UserProfileAuditListResp,
   MomentLikerListResp,
   MomentForwardListResp,
   FollowRelationResp,
@@ -1200,6 +1201,30 @@ export async function avatarAuditReject(
   )
 }
 
+// ---- User Profile Audit（昵称 / 签名「先发后审」，2.72.0）----
+// 语义与头像/封面相反：改资料即时生效，单据以「已通过」起点落库，管理端只做事后处置，
+// 因此列表默认不筛状态（全部），处置 / 恢复统一走 auditApproveByBiz / auditRejectByBiz
+// （bizType=USER_PROFILE，bizId=单据 pk）。
+
+/** 管理端资料审核列表（RootUser；auditStatus 不传 = 全部） */
+export async function fetchUserProfileAuditList(params: {
+  auditStatus?: ResourceAuditStatusEnum
+  page_num?: number
+  page_size?: number
+} = {}): Promise<UserProfileAuditListResp> {
+  return request<UserProfileAuditListResp>(
+    () =>
+      UserProfileAuditService.userProfileAuditListApiV1UserProfileAuditListGet({
+        query: {
+          ...(params.auditStatus != null ? { auditStatus: params.auditStatus } : {}),
+          page_num: params.page_num ?? 1,
+          page_size: params.page_size ?? 20,
+        } as never,
+      }),
+    { items: [], total: 0, page_num: 1, page_size: params.page_size ?? 20 }
+  )
+}
+
 // ---- Folder Cover Audit（收藏夹封面审核）----
 
 /** 管理端待审核收藏夹封面列表（RootUser） */
@@ -1469,6 +1494,7 @@ export const AuditBizType = {
   AVATAR: 11,
   FOLDER_COVER: 12,
   REPORT: 13,
+  USER_PROFILE: 16,
 } as const
 
 /** 通用审核统计（按 bizType 业务域，传 InteractionBizTypeEnum 数值；SDK 类型待同步先断言透传） */
@@ -1548,6 +1574,8 @@ export type {
   FolderCoverAuditItem,
   FolderCoverAuditApproveReq,
   FolderCoverAuditRejectReq,
+  UserProfileAuditListResp,
+  UserProfileAuditItem,
   AuditApproveReq,
   AuditRejectReq,
   AuditActionResp,

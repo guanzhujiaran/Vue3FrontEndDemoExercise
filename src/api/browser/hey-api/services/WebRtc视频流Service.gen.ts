@@ -3,7 +3,7 @@
 import type { RequestResult } from '../client';
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AddIceCandidateApiV1RpaBrowserControlWebrtcIceCandidatePostData, AddIceCandidateApiV1RpaBrowserControlWebrtcIceCandidatePostErrors, AddIceCandidateApiV1RpaBrowserControlWebrtcIceCandidatePostResponses, AddIceCandidatesApiV1RpaBrowserControlWebrtcIceCandidatesPostData, AddIceCandidatesApiV1RpaBrowserControlWebrtcIceCandidatesPostErrors, AddIceCandidatesApiV1RpaBrowserControlWebrtcIceCandidatesPostResponses, ClosePageApiV1RpaBrowserControlPagesClosePostData, ClosePageApiV1RpaBrowserControlPagesClosePostErrors, ClosePageApiV1RpaBrowserControlPagesClosePostResponses, CloseWebrtcStreamApiV1RpaBrowserControlWebrtcClosePostData, CloseWebrtcStreamApiV1RpaBrowserControlWebrtcClosePostErrors, CloseWebrtcStreamApiV1RpaBrowserControlWebrtcClosePostResponses, CreateWebrtcOfferApiV1RpaBrowserControlWebrtcOfferPostData, CreateWebrtcOfferApiV1RpaBrowserControlWebrtcOfferPostErrors, CreateWebrtcOfferApiV1RpaBrowserControlWebrtcOfferPostResponses, GetPagesListApiV1RpaBrowserControlPagesListPostData, GetPagesListApiV1RpaBrowserControlPagesListPostErrors, GetPagesListApiV1RpaBrowserControlPagesListPostResponses, GetWebrtcStatusApiV1RpaBrowserControlWebrtcStatusPostData, GetWebrtcStatusApiV1RpaBrowserControlWebrtcStatusPostErrors, GetWebrtcStatusApiV1RpaBrowserControlWebrtcStatusPostResponses, HandleWebrtcAnswerApiV1RpaBrowserControlWebrtcAnswerPostData, HandleWebrtcAnswerApiV1RpaBrowserControlWebrtcAnswerPostErrors, HandleWebrtcAnswerApiV1RpaBrowserControlWebrtcAnswerPostResponses, ReportWebrtcVisibilityApiV1RpaBrowserControlWebrtcVisibilityPostData, ReportWebrtcVisibilityApiV1RpaBrowserControlWebrtcVisibilityPostErrors, ReportWebrtcVisibilityApiV1RpaBrowserControlWebrtcVisibilityPostResponses, SetWebrtcPausedApiV1RpaBrowserControlWebrtcPausePostData, SetWebrtcPausedApiV1RpaBrowserControlWebrtcPausePostErrors, SetWebrtcPausedApiV1RpaBrowserControlWebrtcPausePostResponses, SetWebrtcQualityApiV1RpaBrowserControlWebrtcQualityPostData, SetWebrtcQualityApiV1RpaBrowserControlWebrtcQualityPostErrors, SetWebrtcQualityApiV1RpaBrowserControlWebrtcQualityPostResponses, SwitchPageApiV1RpaBrowserControlPagesSwitchPostData, SwitchPageApiV1RpaBrowserControlPagesSwitchPostErrors, SwitchPageApiV1RpaBrowserControlPagesSwitchPostResponses, WebrtcViewerHeartbeatApiV1RpaBrowserControlWebrtcHeartbeatPostData, WebrtcViewerHeartbeatApiV1RpaBrowserControlWebrtcHeartbeatPostErrors, WebrtcViewerHeartbeatApiV1RpaBrowserControlWebrtcHeartbeatPostResponses } from '../types.gen';
+import type { AddIceCandidateApiV1RpaBrowserControlWebrtcIceCandidatePostData, AddIceCandidateApiV1RpaBrowserControlWebrtcIceCandidatePostErrors, AddIceCandidateApiV1RpaBrowserControlWebrtcIceCandidatePostResponses, AddIceCandidatesApiV1RpaBrowserControlWebrtcIceCandidatesPostData, AddIceCandidatesApiV1RpaBrowserControlWebrtcIceCandidatesPostErrors, AddIceCandidatesApiV1RpaBrowserControlWebrtcIceCandidatesPostResponses, CloseWebrtcStreamApiV1RpaBrowserControlWebrtcClosePostData, CloseWebrtcStreamApiV1RpaBrowserControlWebrtcClosePostErrors, CloseWebrtcStreamApiV1RpaBrowserControlWebrtcClosePostResponses, CreateWebrtcOfferApiV1RpaBrowserControlWebrtcOfferPostData, CreateWebrtcOfferApiV1RpaBrowserControlWebrtcOfferPostErrors, CreateWebrtcOfferApiV1RpaBrowserControlWebrtcOfferPostResponses, GetPagesListApiV1RpaBrowserControlPagesListPostData, GetPagesListApiV1RpaBrowserControlPagesListPostErrors, GetPagesListApiV1RpaBrowserControlPagesListPostResponses, GetWebrtcStatusApiV1RpaBrowserControlWebrtcStatusPostData, GetWebrtcStatusApiV1RpaBrowserControlWebrtcStatusPostErrors, GetWebrtcStatusApiV1RpaBrowserControlWebrtcStatusPostResponses, HandleWebrtcAnswerApiV1RpaBrowserControlWebrtcAnswerPostData, HandleWebrtcAnswerApiV1RpaBrowserControlWebrtcAnswerPostErrors, HandleWebrtcAnswerApiV1RpaBrowserControlWebrtcAnswerPostResponses, ReportWebrtcVisibilityApiV1RpaBrowserControlWebrtcVisibilityPostData, ReportWebrtcVisibilityApiV1RpaBrowserControlWebrtcVisibilityPostErrors, ReportWebrtcVisibilityApiV1RpaBrowserControlWebrtcVisibilityPostResponses, SetWebrtcPausedApiV1RpaBrowserControlWebrtcPausePostData, SetWebrtcPausedApiV1RpaBrowserControlWebrtcPausePostErrors, SetWebrtcPausedApiV1RpaBrowserControlWebrtcPausePostResponses, SetWebrtcQualityApiV1RpaBrowserControlWebrtcQualityPostData, SetWebrtcQualityApiV1RpaBrowserControlWebrtcQualityPostErrors, SetWebrtcQualityApiV1RpaBrowserControlWebrtcQualityPostResponses, WebrtcViewerHeartbeatApiV1RpaBrowserControlWebrtcHeartbeatPostData, WebrtcViewerHeartbeatApiV1RpaBrowserControlWebrtcHeartbeatPostErrors, WebrtcViewerHeartbeatApiV1RpaBrowserControlWebrtcHeartbeatPostResponses } from '../types.gen';
 
 export class WebRtc视频流Service {
     /**
@@ -25,64 +25,6 @@ export class WebRtc视频流Service {
             responseStyle: 'data',
             url: '/api/v1/rpa/browser/control/pages/list',
             ...options
-        });
-    }
-    
-    /**
-     * 切换页面
-     *
-     * 切换到指定索引的页面
-     *
-     * 把 `page_index` 指向的页面置为前台（bring_to_front）；索引越界或目标页已关闭时
-     * 返回 PAGE_NAVIGATION_FAILED，不做静默兜底。
-     * 与 `rpa_operation_switch_page` 语义相同（后者参数模型更宽松），二者任一皆可。
-     *
-     * Args:
-     * request: {"page_index": <页面索引，0 基>}
-     * browser_info: 浏览器认证信息（query browser_id）
-     *
-     * Returns:
-     * dict: 切换结果（含 page_index）
-     */
-    public static switchPageApiV1RpaBrowserControlPagesSwitchPost<ThrowOnError extends boolean = false>(options: Options<SwitchPageApiV1RpaBrowserControlPagesSwitchPostData, ThrowOnError>): RequestResult<SwitchPageApiV1RpaBrowserControlPagesSwitchPostResponses, SwitchPageApiV1RpaBrowserControlPagesSwitchPostErrors, ThrowOnError, 'data'> {
-        return (options.client ?? client).post<SwitchPageApiV1RpaBrowserControlPagesSwitchPostResponses, SwitchPageApiV1RpaBrowserControlPagesSwitchPostErrors, ThrowOnError, 'data'>({
-            responseStyle: 'data',
-            url: '/api/v1/rpa/browser/control/pages/switch',
-            ...options,
-            headers: {
-                'Content-Type': 'application/json',
-                ...options.headers
-            }
-        });
-    }
-    
-    /**
-     * 关闭页面
-     *
-     * 关闭指定索引的页面
-     *
-     * 两种情形会被拒绝（返回 PAGE_CLOSED），**不会**自动补建空白页：
-     * - 该页正被工作流占用（别名页 / open_page 创建）；
-     * - 它是最后一个页面（关掉后浏览器就没有页面可用了）。
-     *
-     * 与 `rpa_operation_close_page` 语义相同，二者任一皆可。
-     *
-     * Args:
-     * request: {"page_index": <页面索引，0 基>}
-     * browser_info: 浏览器认证信息（query browser_id）
-     *
-     * Returns:
-     * dict: 关闭结果（含 page_index）
-     */
-    public static closePageApiV1RpaBrowserControlPagesClosePost<ThrowOnError extends boolean = false>(options: Options<ClosePageApiV1RpaBrowserControlPagesClosePostData, ThrowOnError>): RequestResult<ClosePageApiV1RpaBrowserControlPagesClosePostResponses, ClosePageApiV1RpaBrowserControlPagesClosePostErrors, ThrowOnError, 'data'> {
-        return (options.client ?? client).post<ClosePageApiV1RpaBrowserControlPagesClosePostResponses, ClosePageApiV1RpaBrowserControlPagesClosePostErrors, ThrowOnError, 'data'>({
-            responseStyle: 'data',
-            url: '/api/v1/rpa/browser/control/pages/close',
-            ...options,
-            headers: {
-                'Content-Type': 'application/json',
-                ...options.headers
-            }
         });
     }
     

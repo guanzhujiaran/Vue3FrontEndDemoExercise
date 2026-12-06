@@ -28,9 +28,9 @@ import type { StreamQualityLevelEnum } from '@/api/browser/hey-api'
 interface Props {
   browserId: string
   isStreaming: boolean
-  /** 监管只读模式：只观看直播流，禁止一切写操作（不调用 /operation/*、不新建/关闭/切换页面） */
+  /** 监管只读模式：只观看直播流，禁止一切写操作（不发送页面 execute 动作、不新建/关闭/切换页面） */
   readonly?: boolean
-  /** 只读模式下的标签页数据（监管接口提供，避免调用 owner 校验的 /operation/get_page_info） */
+  /** 只读模式下的标签页数据（监管接口提供，避免调用 owner 校验的页面列表/执行接口） */
   readonlyPages?: Array<{ index: number; title?: string; url?: string }>
 }
 

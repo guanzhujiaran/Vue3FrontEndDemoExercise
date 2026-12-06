@@ -1045,6 +1045,17 @@ const routes: CustomRouteRecordRaw[] = [
         }
       },
       {
+        // 用户资料（昵称 / 个性签名）审核：先发后审，管理端只做事后处置与恢复
+        path: 'user-profile-audit',
+        name: 'ADMIN_USER_PROFILE_AUDIT',
+        component: () => import('@/views/admin/UserProfileAuditView.vue'),
+        meta: {
+          title: '资料审核',
+          requiresAdmin: true,
+          hidden: true
+        }
+      },
+      {
         // 运行时配置热更新（msg_sys_config）：仅消息管理端 root 可见
         path: 'sys-config',
         name: 'ADMIN_SYS_CONFIG',

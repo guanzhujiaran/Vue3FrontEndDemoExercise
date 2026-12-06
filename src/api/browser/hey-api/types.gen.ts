@@ -3521,6 +3521,7 @@ export type BrowserSessionStatus = {
  * - WAIT_FOR_URL: wait_for_url
  * - OPEN_PAGE: open_page
  * - CLOSE_PAGE: close_page
+ * - SWITCH_PAGE: switch_page
  * - LOOP: loop
  * - COMPOSITE: composite
  * - IF_ELSE: if_else
@@ -3632,6 +3633,10 @@ export const BuiltinActionType = {
      */
     CLOSE_PAGE: 'close_page',
     /**
+     * SWITCH_PAGE
+     */
+    SWITCH_PAGE: 'switch_page',
+    /**
      * LOOP
      */
     LOOP: 'loop',
@@ -3679,6 +3684,7 @@ export const BuiltinActionType = {
  * - WAIT_FOR_URL: wait_for_url
  * - OPEN_PAGE: open_page
  * - CLOSE_PAGE: close_page
+ * - SWITCH_PAGE: switch_page
  * - LOOP: loop
  * - COMPOSITE: composite
  * - IF_ELSE: if_else
@@ -4014,20 +4020,6 @@ export type ClearLoginStateResponse = {
      * 结果说明
      */
     message?: string;
-};
-
-/**
- * ClosePageRequest
- *
- * 关闭页面请求
- */
-export type ClosePageRequest = {
-    /**
-     * Page Index
-     *
-     * 要关闭的页面索引
-     */
-    page_index?: number;
 };
 
 /**
@@ -6699,20 +6691,6 @@ export type GetActionRequest = {
 };
 
 /**
- * GetPageInfoRequest
- *
- * 获取页面信息请求
- */
-export type GetPageInfoRequest = {
-    /**
-     * Page Index
-     *
-     * 页面索引
-     */
-    page_index?: number;
-};
-
-/**
  * GetSettingsRequest
  *
  * 获取默认设置请求（占位符）
@@ -8084,26 +8062,6 @@ export type NotifyConfigReadRequest = {
      * 浏览器实例ID
      */
     browser_id?: string | null;
-};
-
-/**
- * OpenPageRequest
- *
- * 打开页面请求
- */
-export type OpenPageRequest = {
-    /**
-     * Url
-     *
-     * 要打开的URL
-     */
-    url: string;
-    /**
-     * Page Index
-     *
-     * 页面索引，-1表示新建页面
-     */
-    page_index?: number;
 };
 
 /**
@@ -11698,20 +11656,6 @@ export type SubmitApprovalRequest = {
      * 申请说明
      */
     description?: string;
-};
-
-/**
- * SwitchPageRequest
- *
- * 切换页面请求
- */
-export type SwitchPageRequest = {
-    /**
-     * Page Index
-     *
-     * 目标页面索引
-     */
-    page_index?: number;
 };
 
 /**
@@ -21998,318 +21942,6 @@ export type RpaDebugRunLogsResponses = {
 
 export type RpaDebugRunLogsResponse = RpaDebugRunLogsResponses[keyof RpaDebugRunLogsResponses];
 
-export type OpenPageApiV1RpaBrowserControlOperationOpenPagePostData = {
-    body: OpenPageRequest;
-    headers?: {
-        /**
-         * X-Bili-Mid
-         */
-        'x-bili-mid'?: string | null;
-        /**
-         * X-Bili-Level
-         */
-        'x-bili-level'?: string | null;
-        /**
-         * X-Bili-Role
-         */
-        'x-bili-role'?: string;
-        /**
-         * X-Bili-Permissions
-         */
-        'x-bili-permissions'?: string | null;
-        /**
-         * X-Bili-User-Name
-         */
-        'x-bili-user-name'?: string;
-        /**
-         * X-Bili-Uname
-         */
-        'x-bili-uname'?: string;
-        /**
-         * X-Bili-Sign
-         */
-        'x-bili-sign'?: string;
-        /**
-         * X-Bili-Sex
-         */
-        'x-bili-sex'?: string;
-        /**
-         * X-Bili-Email
-         */
-        'x-bili-email'?: string;
-        /**
-         * X-Bili-Vip-Status
-         */
-        'x-bili-vip-status'?: string;
-        /**
-         * X-Bili-Vip-Type
-         */
-        'x-bili-vip-type'?: string;
-    };
-    path?: never;
-    query: {
-        /**
-         * Browser Id
-         *
-         * 目标浏览器 id（雪花 id，纯数字；字符串形式也接受）。必须是当前用户自己的浏览器，否则报「浏览器不属于该用户」。
-         */
-        browser_id: number | string;
-    };
-    url: '/api/v1/rpa/browser/control/operation/open_page';
-};
-
-export type OpenPageApiV1RpaBrowserControlOperationOpenPagePostErrors = {
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type OpenPageApiV1RpaBrowserControlOperationOpenPagePostError = OpenPageApiV1RpaBrowserControlOperationOpenPagePostErrors[keyof OpenPageApiV1RpaBrowserControlOperationOpenPagePostErrors];
-
-export type OpenPageApiV1RpaBrowserControlOperationOpenPagePostResponses = {
-    /**
-     * Successful Response
-     */
-    200: StandardResponseDict;
-};
-
-export type OpenPageApiV1RpaBrowserControlOperationOpenPagePostResponse = OpenPageApiV1RpaBrowserControlOperationOpenPagePostResponses[keyof OpenPageApiV1RpaBrowserControlOperationOpenPagePostResponses];
-
-export type ClosePageApiV1RpaBrowserControlOperationClosePagePostData = {
-    body: ClosePageRequest;
-    headers?: {
-        /**
-         * X-Bili-Mid
-         */
-        'x-bili-mid'?: string | null;
-        /**
-         * X-Bili-Level
-         */
-        'x-bili-level'?: string | null;
-        /**
-         * X-Bili-Role
-         */
-        'x-bili-role'?: string;
-        /**
-         * X-Bili-Permissions
-         */
-        'x-bili-permissions'?: string | null;
-        /**
-         * X-Bili-User-Name
-         */
-        'x-bili-user-name'?: string;
-        /**
-         * X-Bili-Uname
-         */
-        'x-bili-uname'?: string;
-        /**
-         * X-Bili-Sign
-         */
-        'x-bili-sign'?: string;
-        /**
-         * X-Bili-Sex
-         */
-        'x-bili-sex'?: string;
-        /**
-         * X-Bili-Email
-         */
-        'x-bili-email'?: string;
-        /**
-         * X-Bili-Vip-Status
-         */
-        'x-bili-vip-status'?: string;
-        /**
-         * X-Bili-Vip-Type
-         */
-        'x-bili-vip-type'?: string;
-    };
-    path?: never;
-    query: {
-        /**
-         * Browser Id
-         *
-         * 目标浏览器 id（雪花 id，纯数字；字符串形式也接受）。必须是当前用户自己的浏览器，否则报「浏览器不属于该用户」。
-         */
-        browser_id: number | string;
-    };
-    url: '/api/v1/rpa/browser/control/operation/close_page';
-};
-
-export type ClosePageApiV1RpaBrowserControlOperationClosePagePostErrors = {
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type ClosePageApiV1RpaBrowserControlOperationClosePagePostError = ClosePageApiV1RpaBrowserControlOperationClosePagePostErrors[keyof ClosePageApiV1RpaBrowserControlOperationClosePagePostErrors];
-
-export type ClosePageApiV1RpaBrowserControlOperationClosePagePostResponses = {
-    /**
-     * Successful Response
-     */
-    200: StandardResponseDict;
-};
-
-export type ClosePageApiV1RpaBrowserControlOperationClosePagePostResponse = ClosePageApiV1RpaBrowserControlOperationClosePagePostResponses[keyof ClosePageApiV1RpaBrowserControlOperationClosePagePostResponses];
-
-export type SwitchPageApiV1RpaBrowserControlOperationSwitchPagePostData = {
-    body: SwitchPageRequest;
-    headers?: {
-        /**
-         * X-Bili-Mid
-         */
-        'x-bili-mid'?: string | null;
-        /**
-         * X-Bili-Level
-         */
-        'x-bili-level'?: string | null;
-        /**
-         * X-Bili-Role
-         */
-        'x-bili-role'?: string;
-        /**
-         * X-Bili-Permissions
-         */
-        'x-bili-permissions'?: string | null;
-        /**
-         * X-Bili-User-Name
-         */
-        'x-bili-user-name'?: string;
-        /**
-         * X-Bili-Uname
-         */
-        'x-bili-uname'?: string;
-        /**
-         * X-Bili-Sign
-         */
-        'x-bili-sign'?: string;
-        /**
-         * X-Bili-Sex
-         */
-        'x-bili-sex'?: string;
-        /**
-         * X-Bili-Email
-         */
-        'x-bili-email'?: string;
-        /**
-         * X-Bili-Vip-Status
-         */
-        'x-bili-vip-status'?: string;
-        /**
-         * X-Bili-Vip-Type
-         */
-        'x-bili-vip-type'?: string;
-    };
-    path?: never;
-    query: {
-        /**
-         * Browser Id
-         *
-         * 目标浏览器 id（雪花 id，纯数字；字符串形式也接受）。必须是当前用户自己的浏览器，否则报「浏览器不属于该用户」。
-         */
-        browser_id: number | string;
-    };
-    url: '/api/v1/rpa/browser/control/operation/switch_page';
-};
-
-export type SwitchPageApiV1RpaBrowserControlOperationSwitchPagePostErrors = {
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type SwitchPageApiV1RpaBrowserControlOperationSwitchPagePostError = SwitchPageApiV1RpaBrowserControlOperationSwitchPagePostErrors[keyof SwitchPageApiV1RpaBrowserControlOperationSwitchPagePostErrors];
-
-export type SwitchPageApiV1RpaBrowserControlOperationSwitchPagePostResponses = {
-    /**
-     * Successful Response
-     */
-    200: StandardResponseDict;
-};
-
-export type SwitchPageApiV1RpaBrowserControlOperationSwitchPagePostResponse = SwitchPageApiV1RpaBrowserControlOperationSwitchPagePostResponses[keyof SwitchPageApiV1RpaBrowserControlOperationSwitchPagePostResponses];
-
-export type GetPageInfoApiV1RpaBrowserControlOperationGetPageInfoPostData = {
-    body: GetPageInfoRequest;
-    headers?: {
-        /**
-         * X-Bili-Mid
-         */
-        'x-bili-mid'?: string | null;
-        /**
-         * X-Bili-Level
-         */
-        'x-bili-level'?: string | null;
-        /**
-         * X-Bili-Role
-         */
-        'x-bili-role'?: string;
-        /**
-         * X-Bili-Permissions
-         */
-        'x-bili-permissions'?: string | null;
-        /**
-         * X-Bili-User-Name
-         */
-        'x-bili-user-name'?: string;
-        /**
-         * X-Bili-Uname
-         */
-        'x-bili-uname'?: string;
-        /**
-         * X-Bili-Sign
-         */
-        'x-bili-sign'?: string;
-        /**
-         * X-Bili-Sex
-         */
-        'x-bili-sex'?: string;
-        /**
-         * X-Bili-Email
-         */
-        'x-bili-email'?: string;
-        /**
-         * X-Bili-Vip-Status
-         */
-        'x-bili-vip-status'?: string;
-        /**
-         * X-Bili-Vip-Type
-         */
-        'x-bili-vip-type'?: string;
-    };
-    path?: never;
-    query: {
-        /**
-         * Browser Id
-         *
-         * 目标浏览器 id（雪花 id，纯数字；字符串形式也接受）。必须是当前用户自己的浏览器，否则报「浏览器不属于该用户」。
-         */
-        browser_id: number | string;
-    };
-    url: '/api/v1/rpa/browser/control/operation/get_page_info';
-};
-
-export type GetPageInfoApiV1RpaBrowserControlOperationGetPageInfoPostErrors = {
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type GetPageInfoApiV1RpaBrowserControlOperationGetPageInfoPostError = GetPageInfoApiV1RpaBrowserControlOperationGetPageInfoPostErrors[keyof GetPageInfoApiV1RpaBrowserControlOperationGetPageInfoPostErrors];
-
-export type GetPageInfoApiV1RpaBrowserControlOperationGetPageInfoPostResponses = {
-    /**
-     * Successful Response
-     */
-    200: StandardResponseDict;
-};
-
-export type GetPageInfoApiV1RpaBrowserControlOperationGetPageInfoPostResponse = GetPageInfoApiV1RpaBrowserControlOperationGetPageInfoPostResponses[keyof GetPageInfoApiV1RpaBrowserControlOperationGetPageInfoPostResponses];
-
 export type ClearLoginStateApiV1RpaBrowserControlOperationClearLoginStatePostData = {
     body: ClearLoginStateRequest;
     headers?: {
@@ -23513,162 +23145,6 @@ export type GetPagesListApiV1RpaBrowserControlPagesListPostResponses = {
 };
 
 export type GetPagesListApiV1RpaBrowserControlPagesListPostResponse = GetPagesListApiV1RpaBrowserControlPagesListPostResponses[keyof GetPagesListApiV1RpaBrowserControlPagesListPostResponses];
-
-export type SwitchPageApiV1RpaBrowserControlPagesSwitchPostData = {
-    body: SwitchPageRequest;
-    headers?: {
-        /**
-         * X-Bili-Mid
-         */
-        'x-bili-mid'?: string | null;
-        /**
-         * X-Bili-Level
-         */
-        'x-bili-level'?: string | null;
-        /**
-         * X-Bili-Role
-         */
-        'x-bili-role'?: string;
-        /**
-         * X-Bili-Permissions
-         */
-        'x-bili-permissions'?: string | null;
-        /**
-         * X-Bili-User-Name
-         */
-        'x-bili-user-name'?: string;
-        /**
-         * X-Bili-Uname
-         */
-        'x-bili-uname'?: string;
-        /**
-         * X-Bili-Sign
-         */
-        'x-bili-sign'?: string;
-        /**
-         * X-Bili-Sex
-         */
-        'x-bili-sex'?: string;
-        /**
-         * X-Bili-Email
-         */
-        'x-bili-email'?: string;
-        /**
-         * X-Bili-Vip-Status
-         */
-        'x-bili-vip-status'?: string;
-        /**
-         * X-Bili-Vip-Type
-         */
-        'x-bili-vip-type'?: string;
-    };
-    path?: never;
-    query: {
-        /**
-         * Browser Id
-         *
-         * 目标浏览器 id（雪花 id，纯数字；字符串形式也接受）。必须是当前用户自己的浏览器，否则报「浏览器不属于该用户」。
-         */
-        browser_id: number | string;
-    };
-    url: '/api/v1/rpa/browser/control/pages/switch';
-};
-
-export type SwitchPageApiV1RpaBrowserControlPagesSwitchPostErrors = {
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type SwitchPageApiV1RpaBrowserControlPagesSwitchPostError = SwitchPageApiV1RpaBrowserControlPagesSwitchPostErrors[keyof SwitchPageApiV1RpaBrowserControlPagesSwitchPostErrors];
-
-export type SwitchPageApiV1RpaBrowserControlPagesSwitchPostResponses = {
-    /**
-     * Successful Response
-     */
-    200: StandardResponseDict;
-};
-
-export type SwitchPageApiV1RpaBrowserControlPagesSwitchPostResponse = SwitchPageApiV1RpaBrowserControlPagesSwitchPostResponses[keyof SwitchPageApiV1RpaBrowserControlPagesSwitchPostResponses];
-
-export type ClosePageApiV1RpaBrowserControlPagesClosePostData = {
-    body: ClosePageRequest;
-    headers?: {
-        /**
-         * X-Bili-Mid
-         */
-        'x-bili-mid'?: string | null;
-        /**
-         * X-Bili-Level
-         */
-        'x-bili-level'?: string | null;
-        /**
-         * X-Bili-Role
-         */
-        'x-bili-role'?: string;
-        /**
-         * X-Bili-Permissions
-         */
-        'x-bili-permissions'?: string | null;
-        /**
-         * X-Bili-User-Name
-         */
-        'x-bili-user-name'?: string;
-        /**
-         * X-Bili-Uname
-         */
-        'x-bili-uname'?: string;
-        /**
-         * X-Bili-Sign
-         */
-        'x-bili-sign'?: string;
-        /**
-         * X-Bili-Sex
-         */
-        'x-bili-sex'?: string;
-        /**
-         * X-Bili-Email
-         */
-        'x-bili-email'?: string;
-        /**
-         * X-Bili-Vip-Status
-         */
-        'x-bili-vip-status'?: string;
-        /**
-         * X-Bili-Vip-Type
-         */
-        'x-bili-vip-type'?: string;
-    };
-    path?: never;
-    query: {
-        /**
-         * Browser Id
-         *
-         * 目标浏览器 id（雪花 id，纯数字；字符串形式也接受）。必须是当前用户自己的浏览器，否则报「浏览器不属于该用户」。
-         */
-        browser_id: number | string;
-    };
-    url: '/api/v1/rpa/browser/control/pages/close';
-};
-
-export type ClosePageApiV1RpaBrowserControlPagesClosePostErrors = {
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type ClosePageApiV1RpaBrowserControlPagesClosePostError = ClosePageApiV1RpaBrowserControlPagesClosePostErrors[keyof ClosePageApiV1RpaBrowserControlPagesClosePostErrors];
-
-export type ClosePageApiV1RpaBrowserControlPagesClosePostResponses = {
-    /**
-     * Successful Response
-     */
-    200: StandardResponseDict;
-};
-
-export type ClosePageApiV1RpaBrowserControlPagesClosePostResponse = ClosePageApiV1RpaBrowserControlPagesClosePostResponses[keyof ClosePageApiV1RpaBrowserControlPagesClosePostResponses];
 
 export type CreateWebrtcOfferApiV1RpaBrowserControlWebrtcOfferPostData = {
     body: WebRtcOfferRequest;

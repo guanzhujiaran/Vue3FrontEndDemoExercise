@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { Plus, Close } from '@element-plus/icons-vue'
 import { useI18n } from 'vue-i18n'
 import type { LivePageTab } from '@/models/rpa_browser/live_stream'
@@ -30,6 +31,11 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 
+// ⚠️ el-tabs 的激活态是 `currentName === pane.name` **严格相等**比较，
+// 而 pane 的 :name 是字符串（String(tab.index)）：这里必须同步传字符串，
+// 否则当前标签永远不会高亮，切换在界面上「没反应」。
+const activeTabName = computed(() => String(props.currentIndex))
+
 // el-tabs 的 tab-click 回调参数是 TabsPaneContext，用其 paneName（即 :name）还原页面索引
 const handleTabClick = (pane: { paneName?: string | number }) => {
   const index = Number(pane?.paneName)
@@ -46,9 +52,9 @@ const handleTabClick = (pane: { paneName?: string | number }) => {
       class="live-page-tabs__scroller min-w-40 flex-1 scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-transparent overflow-x-auto overflow-y-hidden"
     >
       <el-tabs
-        :model-value="props.currentIndex"
+        :model-value="activeTabName"
         type="card"
-        class="w-max min-w-full"
+        class="w-max min-w-full live-page-tabs__tabs"
         @tab-click="handleTabClick"
       >
         <el-tab-pane
