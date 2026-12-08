@@ -396,8 +396,12 @@ class MembershipApi {
   GetSignRewardConfig(): Promise<BusinessHandlerResult<SignRewardConfigResponse>> {
     return businessHandler<SignRewardConfigResponse>(
       adapt<SignRewardConfigResponse>(
-        // 该只读接口后端不接收请求体（SDK 类型为 `body?: never`）
-        管理员管理Service.getSignRewardConfigApiAdminRpaMembershipSignInRewardsGetPost() as unknown as Promise<{
+        // 该只读接口后端不接收请求体（SDK 类型为 `body?: never`）；
+        // throwOnError：5xx 时把后端响应体抛给 businessHandler，否则 responseStyle='data'
+        // 会把响应体丢成 undefined，只剩兜底文案（配置落盘失败等真实原因看不到）
+        管理员管理Service.getSignRewardConfigApiAdminRpaMembershipSignInRewardsGetPost({
+          throwOnError: true
+        }) as unknown as Promise<{
           data?: unknown
           error?: unknown
         }>,
@@ -419,7 +423,10 @@ class MembershipApi {
     return businessHandler<SignRewardConfigResponse>(
       adapt<SignRewardConfigResponse>(
         管理员管理Service.updateSignRewardConfigApiAdminRpaMembershipSignInRewardsUpdatePost({
-          body: payload
+          body: payload,
+          // 同 GET：5xx（如配置文件不可写）时抛出后端响应体，让 businessHandler
+          // 直接展示「签到奖励配置保存失败: <路径> 写入失败: <原因>」而不是兜底文案
+          throwOnError: true
         }) as unknown as Promise<{ data?: unknown; error?: unknown }>,
         '保存签到奖励配置失败'
       ),

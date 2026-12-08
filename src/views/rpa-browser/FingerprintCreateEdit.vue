@@ -12,6 +12,7 @@ import {
   GPU_OVERRIDE_LAST_SUPPORTED_MAJOR,
   supportsGpuOverride,
 } from '@/models/rpa_browser'
+import { RouteName } from '@/models/router'
 import {
   DIRECT_PROXY_VALUE,
   POOL_PROXY_VALUE,
