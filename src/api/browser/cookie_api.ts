@@ -22,8 +22,14 @@ import type {
  * 接口函数取自生成的 `services/自动化控制Service.gen.ts`，不手改生成产物。
  */
 
-/** 与 `useUserNavStore().user_header` 同构的身份头 */
-export interface CookieRequestHeaders {
+/**
+ * 与 `useUserNavStore().user_header` 同构的身份头。
+ *
+ * 用 type 而不是 interface：生成的 SDK 把 headers 声明为
+ * `(Record<string, unknown> | HeadersInit) & {...}`，interface 没有隐式索引签名，
+ * 无法赋给 `Record<string, unknown>`；对象字面量 type alias 可以。
+ */
+export type CookieRequestHeaders = {
   'x-bili-mid'?: string
   'x-bili-level'?: string
   'x-bili-role'?: string

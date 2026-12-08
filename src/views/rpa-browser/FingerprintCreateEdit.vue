@@ -10,6 +10,10 @@ import { useUserNavStore } from '@/stores/user_nav'
 import biliMessage from '@/utils/message'
 import {
   GPU_OVERRIDE_LAST_SUPPORTED_MAJOR,
+  SCREEN_SIZE_LIMITS,
+  VIEWPORT_SIZE_LIMITS,
+  WINDOW_FRAME_HEIGHT,
+  WINDOW_FRAME_WIDTH,
   supportsGpuOverride,
 } from '@/models/rpa_browser'
 import { RouteName } from '@/models/router'
@@ -28,6 +32,12 @@ const userNavStore = useUserNavStore()
 const browserId = route.params.browserId as string | undefined
 const isEdit = !!browserId
 
+/**
+ * 屏幕 / 视口尺寸：
+ * - 留空（null）= 交给后端指纹生成器随机分配；
+ * - 编辑态回显库里已有的值；
+ * - 屏幕必须能容纳「视口 + 浏览器窗口外框」，提交前会做一次校验。
+ */
 const formData = ref<BrowserFingerprintUpsertParams>({
   browser_id: browserId,
   custom_name: '',
@@ -44,7 +54,11 @@ const formData = ref<BrowserFingerprintUpsertParams>({
   accept_lang: '',
   timezone: '',
   proxy_server: '',
-  proxy_bypass: ''
+  proxy_bypass: '',
+  patchright_screen_width: null,
+  patchright_screen_height: null,
+  patchright_viewport_width: null,
+  patchright_viewport_height: null
 })
 
 /**
@@ -161,6 +175,15 @@ const gpuOverrideTip = computed(() =>
 )
 
 /**
+ * 屏幕分辨率 vs 窗口大小：
+ * 真实浏览器里 screen >= window.outer >= window.inner(视口)，
+ * headful Chromium 的窗口外框固定占 8×131，所以视口必须比屏幕至少小这么多。
+ */
+const screenTip = `操作系统报告的屏幕分辨率（screen.width/height）。它必须能容纳整个浏览器窗口：宽度 ≥ 视口 + ${WINDOW_FRAME_WIDTH}px，高度 ≥ 视口 + ${WINDOW_FRAME_HEIGHT}px。留空则由指纹生成器随机分配。`
+
+const viewportTip = `页面可见区域（window.innerWidth/Height），也是自动化操作与直播画面采集的尺寸。必须小于屏幕分辨率：宽度最多比屏幕小 ${WINDOW_FRAME_WIDTH}px，高度最多小 ${WINDOW_FRAME_HEIGHT}px；填得超出时后端会自动收敛到上限。`
+
+/**
  * 模拟版本默认跟随真实版本，但允许同主版本内改 patch。
  * 换真实版本时：模拟版本为空、或主版本已不匹配 → 跟随覆盖；同主版本则保留用户的 patch。
  */
@@ -195,6 +218,10 @@ const loadFingerprintData = async () => {
         fingerprint_hardware_concurrency: data.fingerprint_hardware_concurrency || null,
         fingerprint_gpu_vendor: data.fingerprint_gpu_vendor || '',
         fingerprint_gpu_renderer: data.fingerprint_gpu_renderer || '',
+        patchright_screen_width: data.patchright_screen_width ?? null,
+        patchright_screen_height: data.patchright_screen_height ?? null,
+        patchright_viewport_width: data.patchright_viewport_width ?? null,
+        patchright_viewport_height: data.patchright_viewport_height ?? null,
         lang: data.lang || '',
         accept_lang: data.accept_lang || '',
         timezone: data.timezone || '',
@@ -234,6 +261,10 @@ const handleGenerateRandom = async () => {
         fingerprint_hardware_concurrency: data.fingerprint_hardware_concurrency || null,
         fingerprint_gpu_vendor: data.fingerprint_gpu_vendor || '',
         fingerprint_gpu_renderer: data.fingerprint_gpu_renderer || '',
+        patchright_screen_width: data.patchright_screen_width ?? null,
+        patchright_screen_height: data.patchright_screen_height ?? null,
+        patchright_viewport_width: data.patchright_viewport_width ?? null,
+        patchright_viewport_height: data.patchright_viewport_height ?? null,
         lang: data.lang || '',
         accept_lang: data.accept_lang || '',
         timezone: data.timezone || '',
@@ -256,6 +287,27 @@ const handleSubmit = async () => {
   if (formRef.value) {
     const valid = await formRef.value.validate().catch(() => false)
     if (!valid) return
+  }
+
+  // 屏幕必须能容纳「视口 + 窗口外框」：screen >= viewport + 8×131。
+  // 只填了一边（比如只改屏幕）时交给后端按库里另一边收敛，这里不误报。
+  const screenWidth = formData.value.patchright_screen_width
+  const screenHeight = formData.value.patchright_screen_height
+  const viewportWidth = formData.value.patchright_viewport_width
+  const viewportHeight = formData.value.patchright_viewport_height
+  if (
+    screenWidth != null &&
+    screenHeight != null &&
+    viewportWidth != null &&
+    viewportHeight != null &&
+    (viewportWidth > screenWidth - WINDOW_FRAME_WIDTH ||
+      viewportHeight > screenHeight - WINDOW_FRAME_HEIGHT)
+  ) {
+    biliMessage.error(
+      `窗口大小必须小于屏幕分辨率：宽最多 ${Math.max(1, screenWidth - WINDOW_FRAME_WIDTH)}px，` +
+        `高最多 ${Math.max(1, screenHeight - WINDOW_FRAME_HEIGHT)}px`
+    )
+    return
   }
   // 白名单二次校验：后端还会再校验一次，这里提前拦住手改的非法值
   if (availableVersions.value.length > 0) {
@@ -517,6 +569,64 @@ onMounted(() => {
             <el-form-item label="CPU核心数">
               <el-input-number v-model="formData.fingerprint_hardware_concurrency" :min="1" :max="128" class="cyber-input-number" />
             </el-form-item>
+
+            <div class="cyber-grid">
+              <el-form-item class="fingerprint-form__screen">
+                <template #label>
+                  <span class="fingerprint-form__label">
+                    屏幕分辨率
+                    <FieldInfoTip :content="screenTip" />
+                  </span>
+                </template>
+                <div class="fingerprint-form__size-pair flex items-center gap-2 w-full">
+                  <el-input-number
+                    v-model="formData.patchright_screen_width"
+                    :min="SCREEN_SIZE_LIMITS.minWidth"
+                    :max="SCREEN_SIZE_LIMITS.maxWidth"
+                    :controls="false"
+                    placeholder="宽"
+                    class="cyber-input-number fingerprint-form__screen-width flex-1"
+                  />
+                  <span class="fingerprint-form__size-sep">×</span>
+                  <el-input-number
+                    v-model="formData.patchright_screen_height"
+                    :min="SCREEN_SIZE_LIMITS.minHeight"
+                    :max="SCREEN_SIZE_LIMITS.maxHeight"
+                    :controls="false"
+                    placeholder="高"
+                    class="cyber-input-number fingerprint-form__screen-height flex-1"
+                  />
+                </div>
+              </el-form-item>
+
+              <el-form-item class="fingerprint-form__viewport">
+                <template #label>
+                  <span class="fingerprint-form__label">
+                    窗口大小（视口）
+                    <FieldInfoTip :content="viewportTip" />
+                  </span>
+                </template>
+                <div class="fingerprint-form__size-pair flex items-center gap-2 w-full">
+                  <el-input-number
+                    v-model="formData.patchright_viewport_width"
+                    :min="VIEWPORT_SIZE_LIMITS.minWidth"
+                    :max="VIEWPORT_SIZE_LIMITS.maxWidth"
+                    :controls="false"
+                    placeholder="宽"
+                    class="cyber-input-number fingerprint-form__viewport-width flex-1"
+                  />
+                  <span class="fingerprint-form__size-sep">×</span>
+                  <el-input-number
+                    v-model="formData.patchright_viewport_height"
+                    :min="VIEWPORT_SIZE_LIMITS.minHeight"
+                    :max="VIEWPORT_SIZE_LIMITS.maxHeight"
+                    :controls="false"
+                    placeholder="高"
+                    class="cyber-input-number fingerprint-form__viewport-height flex-1"
+                  />
+                </div>
+              </el-form-item>
+            </div>
 
             <div class="cyber-grid">
               <el-form-item>

@@ -2757,6 +2757,30 @@ export type BrowserFingerprintUpsertParams = {
      */
     custom_name?: string | null;
     /**
+     * Patchright Screen Width
+     *
+     * 屏幕宽度（screen.width），必须能容纳视口 + 浏览器窗口外框
+     */
+    patchright_screen_width?: number | null;
+    /**
+     * Patchright Screen Height
+     *
+     * 屏幕高度（screen.height），必须能容纳视口 + 浏览器窗口外框
+     */
+    patchright_screen_height?: number | null;
+    /**
+     * Patchright Viewport Width
+     *
+     * 页面视口宽度（window.innerWidth）；超过 screen 可容纳范围时自动收敛
+     */
+    patchright_viewport_width?: number | null;
+    /**
+     * Patchright Viewport Height
+     *
+     * 页面视口高度（window.innerHeight）；超过 screen 可容纳范围时自动收敛
+     */
+    patchright_viewport_height?: number | null;
+    /**
      * Browser Id
      *
      * 浏览器 id（雪花 id）；不传表示新建浏览器，传入表示更新该浏览器指纹

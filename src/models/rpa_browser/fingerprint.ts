@@ -44,3 +44,30 @@ export function supportsGpuOverride(realVersion: string | null | undefined): boo
   if (!major) return true
   return major <= GPU_OVERRIDE_LAST_SUPPORTED_MAJOR
 }
+
+/**
+ * headful Chromium 的窗口外框（viewport 之外的部分）。
+ *
+ * Playwright 在 Linux 下按宽 8 / 高 85 的 insets 设置窗口，
+ * persistent context 高度再额外加 46，合计 8×131。
+ * 必须保证：screen >= 窗口外框 + 视口，否则 window.outerWidth/Height
+ * 会大于 screen.width/height（物理上不可能的组合，指纹检测会直接看穿）。
+ */
+export const WINDOW_FRAME_WIDTH = 8
+export const WINDOW_FRAME_HEIGHT = 131
+
+/** 屏幕分辨率可编辑范围（与后端 MIN/MAX_SCREEN_* 保持一致） */
+export const SCREEN_SIZE_LIMITS = {
+  minWidth: 1024,
+  maxWidth: 5120,
+  minHeight: 768,
+  maxHeight: 2880,
+} as const
+
+/** 页面视口可编辑范围（与后端 MIN/MAX_VIEWPORT_* 保持一致） */
+export const VIEWPORT_SIZE_LIMITS = {
+  minWidth: 800,
+  maxWidth: 5120,
+  minHeight: 600,
+  maxHeight: 2880,
+} as const
