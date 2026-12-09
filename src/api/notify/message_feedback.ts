@@ -1,7 +1,8 @@
 // 用户反馈接口封装：调用 be-message-service 的 /api/v1/message/push/feedback。
 //
 // 直接使用 hey-api 生成的 message-service SDK 函数（submitFeedbackApiV1MessagePushFeedbackPost），
-// 不再手动拼 URL 发送请求。反馈只发到站长自己的推送设置，
+// 不再手动拼 URL 发送请求。2.73.0 起该接口会先把反馈落入统一反馈表
+// （TUserFeedback，可在管理端「反馈管理」查看处理），再推送到站长自己的推送设置，
 // 通过 source 字段告知站长这条反馈来自哪个页面 / 模块。
 import { PushService } from '@/api/community/hey-api'
 import type { FeedbackRequest } from '@/api/community/hey-api'

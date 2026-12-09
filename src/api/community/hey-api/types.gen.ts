@@ -4284,6 +4284,541 @@ export type FeedMlStatusResp = {
 };
 
 /**
+ * FeedbackAdminCreateRequest
+ *
+ * 管理端手工补录一条反馈
+ */
+export type FeedbackAdminCreateRequest = {
+    /**
+     * 分类
+     */
+    category?: FeedbackCategory;
+    /**
+     * Title
+     *
+     * 简短标题
+     */
+    title: string;
+    /**
+     * Description
+     *
+     * 详细描述
+     */
+    description: string;
+    /**
+     * Mid
+     *
+     * 提交者 mid（游客留空，数字字符串）
+     */
+    mid?: string | null;
+    /**
+     * Uname
+     *
+     * 提交者昵称
+     */
+    uname?: string | null;
+    /**
+     * Contact
+     *
+     * 联系方式
+     */
+    contact?: string | null;
+    /**
+     * 处理状态
+     */
+    status?: FeedbackStatus;
+    /**
+     * Admin Remark
+     *
+     * 处理备注
+     */
+    admin_remark?: string;
+    /**
+     * 报错上下文
+     */
+    context?: FeedbackContext | null;
+};
+
+/**
+ * FeedbackAdminDeleteRequest
+ *
+ * 管理端删除反馈（支持单条 / 批量）
+ */
+export type FeedbackAdminDeleteRequest = {
+    /**
+     * Report Ids
+     *
+     * 要删除的报告唯一标识列表
+     */
+    report_ids: Array<string>;
+};
+
+/**
+ * FeedbackAdminDeleteResp
+ *
+ * 管理端批量删除反馈的响应
+ */
+export type FeedbackAdminDeleteResp = {
+    /**
+     * Deleted
+     *
+     * 实际删除条数
+     */
+    deleted?: number;
+    /**
+     * Report Ids
+     *
+     * 请求删除的报告唯一标识列表
+     */
+    report_ids?: Array<string>;
+};
+
+/**
+ * FeedbackAdminGetRequest
+ *
+ * 管理端查看单条反馈详情
+ */
+export type FeedbackAdminGetRequest = {
+    /**
+     * Report Id
+     *
+     * 报告唯一标识
+     */
+    report_id: string;
+};
+
+/**
+ * FeedbackAdminItem
+ *
+ * 单条反馈展示模型（管理端，全字段）
+ */
+export type FeedbackAdminItem = {
+    /**
+     * Id
+     *
+     * 数据库主键
+     */
+    id: number;
+    /**
+     * Report Id
+     *
+     * 报告唯一标识
+     */
+    report_id: string;
+    /**
+     * Mid
+     *
+     * 提交者 mid（游客为 null，字符串形式）
+     */
+    mid?: string | null;
+    /**
+     * Uname
+     *
+     * 提交者昵称快照
+     */
+    uname?: string | null;
+    /**
+     * Contact
+     *
+     * 联系方式
+     */
+    contact?: string | null;
+    /**
+     * Category
+     *
+     * 分类：bug / suggestion / other
+     */
+    category: string;
+    /**
+     * Title
+     *
+     * 简短标题
+     */
+    title: string;
+    /**
+     * Description
+     *
+     * 详细描述
+     */
+    description: string;
+    /**
+     * 错误上下文
+     */
+    context?: FeedbackContext | null;
+    /**
+     * Status
+     *
+     * 处理状态：pending / resolved / ignored
+     */
+    status: string;
+    /**
+     * Admin Remark
+     *
+     * 管理端处理备注
+     */
+    admin_remark?: string;
+    /**
+     * Handled By
+     *
+     * 处理人 mid
+     */
+    handled_by?: number | null;
+    /**
+     * Handled At
+     *
+     * 处理时间（秒级时间戳）
+     */
+    handled_at?: number | null;
+    /**
+     * Created At
+     *
+     * 提交时间（秒级时间戳）
+     */
+    created_at?: number | null;
+    /**
+     * Updated At
+     *
+     * 最近更新时间（秒级时间戳）
+     */
+    updated_at?: number | null;
+};
+
+/**
+ * FeedbackAdminListRequest
+ *
+ * 管理端反馈列表请求（全量，不分提交者）
+ */
+export type FeedbackAdminListRequest = {
+    /**
+     * Page
+     *
+     * 页码，从 1 开始
+     */
+    page?: number;
+    /**
+     * Per Page
+     *
+     * 每页条数
+     */
+    per_page?: number;
+    /**
+     * Mid
+     *
+     * 按提交者 mid 精确筛选（数字字符串）
+     */
+    mid?: string | null;
+    /**
+     * 按处理状态筛选
+     */
+    status?: FeedbackStatus | null;
+    /**
+     * 按分类筛选
+     */
+    category?: FeedbackCategory | null;
+    /**
+     * Keyword
+     *
+     * 关键词：模糊匹配标题 / 描述 / 联系方式
+     */
+    keyword?: string | null;
+    /**
+     * Uname
+     *
+     * 按提交者昵称模糊筛选
+     */
+    uname?: string | null;
+};
+
+/**
+ * FeedbackAdminListResp
+ *
+ * 管理端反馈列表响应（与前端既有分页契约一致）
+ */
+export type FeedbackAdminListResp = {
+    /**
+     * Page
+     *
+     * 页码
+     */
+    page?: number;
+    /**
+     * Per Page
+     *
+     * 每页条数
+     */
+    per_page?: number;
+    /**
+     * Total
+     *
+     * 总条数
+     */
+    total?: number;
+    /**
+     * Items
+     *
+     * 反馈列表
+     */
+    items?: Array<FeedbackAdminItem>;
+};
+
+/**
+ * FeedbackAdminUpdateRequest
+ *
+ * 管理端更新一条反馈（按 report_id 定位，未传字段保持不变）
+ */
+export type FeedbackAdminUpdateRequest = {
+    /**
+     * Report Id
+     *
+     * 报告唯一标识
+     */
+    report_id: string;
+    /**
+     * 分类
+     */
+    category?: FeedbackCategory | null;
+    /**
+     * Title
+     *
+     * 简短标题
+     */
+    title?: string | null;
+    /**
+     * Description
+     *
+     * 详细描述
+     */
+    description?: string | null;
+    /**
+     * Mid
+     *
+     * 提交者 mid（传 null 表示游客，数字字符串）
+     */
+    mid?: string | null;
+    /**
+     * Uname
+     *
+     * 提交者昵称
+     */
+    uname?: string | null;
+    /**
+     * Contact
+     *
+     * 联系方式
+     */
+    contact?: string | null;
+    /**
+     * 处理状态
+     */
+    status?: FeedbackStatus | null;
+    /**
+     * Admin Remark
+     *
+     * 处理备注
+     */
+    admin_remark?: string | null;
+    /**
+     * 报错上下文（整体覆盖）
+     */
+    context?: FeedbackContext | null;
+};
+
+/**
+ * FeedbackCategory
+ *
+ * 枚举选项：
+ * - bug: bug
+ * - suggestion: suggestion
+ * - other: other
+ */
+export const FeedbackCategory = {
+    /**
+     * bug
+     */
+    BUG: 'bug',
+    /**
+     * suggestion
+     */
+    SUGGESTION: 'suggestion',
+    /**
+     * other
+     */
+    OTHER: 'other'
+} as const;
+
+/**
+ * FeedbackCategory
+ *
+ * 枚举选项：
+ * - bug: bug
+ * - suggestion: suggestion
+ * - other: other
+ */
+export type FeedbackCategory = typeof FeedbackCategory[keyof typeof FeedbackCategory];
+
+/**
+ * FeedbackContext
+ *
+ * 报错上下文（落库时序列化为 JSON 存 ``context`` 文本列）
+ */
+export type FeedbackContext = {
+    /**
+     * Source
+     *
+     * 来源标记：mcp / web
+     */
+    source?: string | null;
+    /**
+     * Action Id
+     *
+     * 相关动作 id
+     */
+    action_id?: number | string | null;
+    /**
+     * Workflow Id
+     *
+     * 相关工作流 id
+     */
+    workflow_id?: number | string | null;
+    /**
+     * Run Id
+     *
+     * 相关运行记录 id
+     */
+    run_id?: string | null;
+    /**
+     * Browser Id
+     *
+     * 相关浏览器 id
+     */
+    browser_id?: number | string | null;
+    /**
+     * Error Message
+     *
+     * 错误摘要
+     */
+    error_message?: string | null;
+    /**
+     * Error Detail
+     *
+     * 错误详情 / 堆栈
+     */
+    error_detail?: string | null;
+    /**
+     * Page Url
+     *
+     * 出错时页面 URL
+     */
+    page_url?: string | null;
+    /**
+     * Extra
+     *
+     * 其他补充信息（自由文本 / JSON）
+     */
+    extra?: string | null;
+};
+
+/**
+ * FeedbackItem
+ *
+ * 单条反馈展示模型（用户侧）
+ */
+export type FeedbackItem = {
+    /**
+     * Report Id
+     *
+     * 报告唯一标识
+     */
+    report_id: string;
+    /**
+     * Category
+     *
+     * 分类：bug / suggestion / other
+     */
+    category: string;
+    /**
+     * Title
+     *
+     * 简短标题
+     */
+    title: string;
+    /**
+     * Description
+     *
+     * 详细描述
+     */
+    description: string;
+    /**
+     * 错误上下文
+     */
+    context?: FeedbackContext | null;
+    /**
+     * Status
+     *
+     * 处理状态：pending / resolved / ignored
+     */
+    status: string;
+    /**
+     * Created At
+     *
+     * 提交时间（秒级时间戳）
+     */
+    created_at?: number | null;
+};
+
+/**
+ * FeedbackListRequest
+ *
+ * 查询当前用户反馈列表的请求模型（分页）
+ */
+export type FeedbackListRequest = {
+    /**
+     * Page
+     *
+     * 页码，从 1 开始
+     */
+    page?: number;
+    /**
+     * Per Page
+     *
+     * 每页条数
+     */
+    per_page?: number;
+};
+
+/**
+ * FeedbackListResp
+ *
+ * 反馈列表响应模型（分页）
+ */
+export type FeedbackListResp = {
+    /**
+     * Items
+     *
+     * 反馈列表
+     */
+    items?: Array<FeedbackItem>;
+    /**
+     * Total
+     *
+     * 总条数
+     */
+    total?: number;
+    /**
+     * Page
+     *
+     * 页码
+     */
+    page?: number;
+    /**
+     * Per Page
+     *
+     * 每页条数
+     */
+    per_page?: number;
+};
+
+/**
  * FeedbackRequest
  *
  * 前端反馈请求体（POST /api/v1/message/push/feedback）。
@@ -4309,6 +4844,161 @@ export type FeedbackRequest = {
      * Source
      */
     source?: string | null;
+};
+
+/**
+ * FeedbackStatus
+ *
+ * 枚举选项：
+ * - pending: pending
+ * - resolved: resolved
+ * - ignored: ignored
+ */
+export const FeedbackStatus = {
+    /**
+     * pending
+     */
+    PENDING: 'pending',
+    /**
+     * resolved
+     */
+    RESOLVED: 'resolved',
+    /**
+     * ignored
+     */
+    IGNORED: 'ignored'
+} as const;
+
+/**
+ * FeedbackStatus
+ *
+ * 枚举选项：
+ * - pending: pending
+ * - resolved: resolved
+ * - ignored: ignored
+ */
+export type FeedbackStatus = typeof FeedbackStatus[keyof typeof FeedbackStatus];
+
+/**
+ * FeedbackSubmitRequest
+ *
+ * 提交报错 / 反馈的请求模型
+ */
+export type FeedbackSubmitRequest = {
+    /**
+     * 分类：bug(缺陷/报错) / suggestion(改进建议) / other(其他)
+     */
+    category?: FeedbackCategory;
+    /**
+     * Title
+     *
+     * 简短标题
+     */
+    title: string;
+    /**
+     * Description
+     *
+     * 详细描述：错误现象、期望行为、复现步骤等
+     */
+    description: string;
+    /**
+     * Contact
+     *
+     * 联系方式（邮箱 / QQ 等）：未登录提交时建议填写，便于回访
+     */
+    contact?: string | null;
+    /**
+     * Source
+     *
+     * 来源标记：mcp / web
+     */
+    source?: string | null;
+    /**
+     * Action Id
+     *
+     * 相关动作 id
+     */
+    action_id?: number | string | null;
+    /**
+     * Workflow Id
+     *
+     * 相关工作流 id
+     */
+    workflow_id?: number | string | null;
+    /**
+     * Run Id
+     *
+     * 相关运行记录 id
+     */
+    run_id?: string | null;
+    /**
+     * Browser Id
+     *
+     * 相关浏览器 id
+     */
+    browser_id?: number | string | null;
+    /**
+     * Error Message
+     *
+     * 错误摘要
+     */
+    error_message?: string | null;
+    /**
+     * Error Detail
+     *
+     * 错误详情 / 堆栈 / 失败步骤
+     */
+    error_detail?: string | null;
+    /**
+     * Page Url
+     *
+     * 出错时页面 URL
+     */
+    page_url?: string | null;
+    /**
+     * Extra
+     *
+     * 其他补充信息（自由文本 / JSON 字符串）
+     */
+    extra?: string | null;
+};
+
+/**
+ * FeedbackSubmitResp
+ *
+ * 提交反馈的响应模型
+ */
+export type FeedbackSubmitResp = {
+    /**
+     * Report Id
+     *
+     * 报告唯一标识
+     */
+    report_id: string;
+    /**
+     * Mid
+     *
+     * 提交者 mid（服务端回填；未登录提交为 null）
+     */
+    mid?: string | null;
+    /**
+     * Uname
+     *
+     * 提交者昵称快照
+     */
+    uname?: string | null;
+    /**
+     * Created At
+     *
+     * 提交时间（秒级时间戳）
+     */
+    created_at?: number | null;
+    /**
+     * Notified
+     *
+     * 是否已实时推送服主（推送为弱依赖，失败不阻塞提交）
+     */
+    notified?: boolean;
 };
 
 /**
@@ -11153,6 +11843,66 @@ export type StandardResponseFeedMlStatusResp = {
      */
     msg?: string;
     data?: FeedMlStatusResp | null;
+};
+
+/**
+ * StandardResponse[FeedbackAdminDeleteResp]
+ */
+export type StandardResponseFeedbackAdminDeleteResp = {
+    /**
+     * Code
+     */
+    code?: number;
+    /**
+     * Msg
+     */
+    msg?: string;
+    data?: FeedbackAdminDeleteResp | null;
+};
+
+/**
+ * StandardResponse[FeedbackAdminListResp]
+ */
+export type StandardResponseFeedbackAdminListResp = {
+    /**
+     * Code
+     */
+    code?: number;
+    /**
+     * Msg
+     */
+    msg?: string;
+    data?: FeedbackAdminListResp | null;
+};
+
+/**
+ * StandardResponse[FeedbackListResp]
+ */
+export type StandardResponseFeedbackListResp = {
+    /**
+     * Code
+     */
+    code?: number;
+    /**
+     * Msg
+     */
+    msg?: string;
+    data?: FeedbackListResp | null;
+};
+
+/**
+ * StandardResponse[FeedbackSubmitResp]
+ */
+export type StandardResponseFeedbackSubmitResp = {
+    /**
+     * Code
+     */
+    code?: number;
+    /**
+     * Msg
+     */
+    msg?: string;
+    data?: FeedbackSubmitResp | null;
 };
 
 /**
@@ -24569,6 +25319,531 @@ export type PublicDynamicsApiV1FavoriteUserDynamicsGetResponses = {
 };
 
 export type PublicDynamicsApiV1FavoriteUserDynamicsGetResponse = PublicDynamicsApiV1FavoriteUserDynamicsGetResponses[keyof PublicDynamicsApiV1FavoriteUserDynamicsGetResponses];
+
+export type SubmitFeedbackApiV1MessageFeedbackSubmitPostData = {
+    body: FeedbackSubmitRequest;
+    headers?: {
+        /**
+         * X-Bili-Mid
+         */
+        'x-bili-mid'?: string | null;
+        /**
+         * X-Bili-Jwt
+         */
+        'x-bili-jwt'?: string | null;
+        /**
+         * X-Bili-Level
+         */
+        'x-bili-level'?: string | null;
+        /**
+         * X-Bili-Role
+         */
+        'x-bili-role'?: string;
+        /**
+         * X-Bili-Permissions
+         */
+        'x-bili-permissions'?: string | null;
+        /**
+         * X-Bili-User-Name
+         */
+        'x-bili-user-name'?: string | null;
+        /**
+         * X-Bili-Uname
+         */
+        'x-bili-uname'?: string | null;
+        /**
+         * X-Bili-Sign
+         */
+        'x-bili-sign'?: string | null;
+        /**
+         * X-Bili-Sex
+         */
+        'x-bili-sex'?: string | null;
+        /**
+         * X-Bili-Email
+         */
+        'x-bili-email'?: string | null;
+        /**
+         * X-Bili-Vip-Status
+         */
+        'x-bili-vip-status'?: string | null;
+        /**
+         * X-Bili-Vip-Type
+         */
+        'x-bili-vip-type'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/message/feedback/submit';
+};
+
+export type SubmitFeedbackApiV1MessageFeedbackSubmitPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SubmitFeedbackApiV1MessageFeedbackSubmitPostError = SubmitFeedbackApiV1MessageFeedbackSubmitPostErrors[keyof SubmitFeedbackApiV1MessageFeedbackSubmitPostErrors];
+
+export type SubmitFeedbackApiV1MessageFeedbackSubmitPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: StandardResponseFeedbackSubmitResp;
+};
+
+export type SubmitFeedbackApiV1MessageFeedbackSubmitPostResponse = SubmitFeedbackApiV1MessageFeedbackSubmitPostResponses[keyof SubmitFeedbackApiV1MessageFeedbackSubmitPostResponses];
+
+export type ListMyFeedbackApiV1MessageFeedbackListPostData = {
+    body: FeedbackListRequest;
+    headers?: {
+        /**
+         * X-Bili-Mid
+         */
+        'x-bili-mid'?: string | null;
+        /**
+         * X-Bili-Jwt
+         */
+        'x-bili-jwt'?: string | null;
+        /**
+         * X-Bili-Level
+         */
+        'x-bili-level'?: string | null;
+        /**
+         * X-Bili-Role
+         */
+        'x-bili-role'?: string;
+        /**
+         * X-Bili-Permissions
+         */
+        'x-bili-permissions'?: string | null;
+        /**
+         * X-Bili-User-Name
+         */
+        'x-bili-user-name'?: string | null;
+        /**
+         * X-Bili-Uname
+         */
+        'x-bili-uname'?: string | null;
+        /**
+         * X-Bili-Sign
+         */
+        'x-bili-sign'?: string | null;
+        /**
+         * X-Bili-Sex
+         */
+        'x-bili-sex'?: string | null;
+        /**
+         * X-Bili-Email
+         */
+        'x-bili-email'?: string | null;
+        /**
+         * X-Bili-Vip-Status
+         */
+        'x-bili-vip-status'?: string | null;
+        /**
+         * X-Bili-Vip-Type
+         */
+        'x-bili-vip-type'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/message/feedback/list';
+};
+
+export type ListMyFeedbackApiV1MessageFeedbackListPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListMyFeedbackApiV1MessageFeedbackListPostError = ListMyFeedbackApiV1MessageFeedbackListPostErrors[keyof ListMyFeedbackApiV1MessageFeedbackListPostErrors];
+
+export type ListMyFeedbackApiV1MessageFeedbackListPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: StandardResponseFeedbackListResp;
+};
+
+export type ListMyFeedbackApiV1MessageFeedbackListPostResponse = ListMyFeedbackApiV1MessageFeedbackListPostResponses[keyof ListMyFeedbackApiV1MessageFeedbackListPostResponses];
+
+export type ListFeedbacksAdminApiV1MessageFeedbackAdminListPostData = {
+    body: FeedbackAdminListRequest;
+    headers?: {
+        /**
+         * X-Bili-Mid
+         */
+        'x-bili-mid'?: string | null;
+        /**
+         * X-Bili-Jwt
+         */
+        'x-bili-jwt'?: string | null;
+        /**
+         * X-Bili-Level
+         */
+        'x-bili-level'?: string | null;
+        /**
+         * X-Bili-Role
+         */
+        'x-bili-role'?: string;
+        /**
+         * X-Bili-Permissions
+         */
+        'x-bili-permissions'?: string | null;
+        /**
+         * X-Bili-User-Name
+         */
+        'x-bili-user-name'?: string | null;
+        /**
+         * X-Bili-Uname
+         */
+        'x-bili-uname'?: string | null;
+        /**
+         * X-Bili-Sign
+         */
+        'x-bili-sign'?: string | null;
+        /**
+         * X-Bili-Sex
+         */
+        'x-bili-sex'?: string | null;
+        /**
+         * X-Bili-Email
+         */
+        'x-bili-email'?: string | null;
+        /**
+         * X-Bili-Vip-Status
+         */
+        'x-bili-vip-status'?: string | null;
+        /**
+         * X-Bili-Vip-Type
+         */
+        'x-bili-vip-type'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/message/feedback/admin/list';
+};
+
+export type ListFeedbacksAdminApiV1MessageFeedbackAdminListPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListFeedbacksAdminApiV1MessageFeedbackAdminListPostError = ListFeedbacksAdminApiV1MessageFeedbackAdminListPostErrors[keyof ListFeedbacksAdminApiV1MessageFeedbackAdminListPostErrors];
+
+export type ListFeedbacksAdminApiV1MessageFeedbackAdminListPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: StandardResponseFeedbackAdminListResp;
+};
+
+export type ListFeedbacksAdminApiV1MessageFeedbackAdminListPostResponse = ListFeedbacksAdminApiV1MessageFeedbackAdminListPostResponses[keyof ListFeedbacksAdminApiV1MessageFeedbackAdminListPostResponses];
+
+export type GetFeedbackAdminApiV1MessageFeedbackAdminGetPostData = {
+    body: FeedbackAdminGetRequest;
+    headers?: {
+        /**
+         * X-Bili-Mid
+         */
+        'x-bili-mid'?: string | null;
+        /**
+         * X-Bili-Jwt
+         */
+        'x-bili-jwt'?: string | null;
+        /**
+         * X-Bili-Level
+         */
+        'x-bili-level'?: string | null;
+        /**
+         * X-Bili-Role
+         */
+        'x-bili-role'?: string;
+        /**
+         * X-Bili-Permissions
+         */
+        'x-bili-permissions'?: string | null;
+        /**
+         * X-Bili-User-Name
+         */
+        'x-bili-user-name'?: string | null;
+        /**
+         * X-Bili-Uname
+         */
+        'x-bili-uname'?: string | null;
+        /**
+         * X-Bili-Sign
+         */
+        'x-bili-sign'?: string | null;
+        /**
+         * X-Bili-Sex
+         */
+        'x-bili-sex'?: string | null;
+        /**
+         * X-Bili-Email
+         */
+        'x-bili-email'?: string | null;
+        /**
+         * X-Bili-Vip-Status
+         */
+        'x-bili-vip-status'?: string | null;
+        /**
+         * X-Bili-Vip-Type
+         */
+        'x-bili-vip-type'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/message/feedback/admin/get';
+};
+
+export type GetFeedbackAdminApiV1MessageFeedbackAdminGetPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetFeedbackAdminApiV1MessageFeedbackAdminGetPostError = GetFeedbackAdminApiV1MessageFeedbackAdminGetPostErrors[keyof GetFeedbackAdminApiV1MessageFeedbackAdminGetPostErrors];
+
+export type GetFeedbackAdminApiV1MessageFeedbackAdminGetPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: StandardResponse;
+};
+
+export type GetFeedbackAdminApiV1MessageFeedbackAdminGetPostResponse = GetFeedbackAdminApiV1MessageFeedbackAdminGetPostResponses[keyof GetFeedbackAdminApiV1MessageFeedbackAdminGetPostResponses];
+
+export type CreateFeedbackAdminApiV1MessageFeedbackAdminCreatePostData = {
+    body: FeedbackAdminCreateRequest;
+    headers?: {
+        /**
+         * X-Bili-Mid
+         */
+        'x-bili-mid'?: string | null;
+        /**
+         * X-Bili-Jwt
+         */
+        'x-bili-jwt'?: string | null;
+        /**
+         * X-Bili-Level
+         */
+        'x-bili-level'?: string | null;
+        /**
+         * X-Bili-Role
+         */
+        'x-bili-role'?: string;
+        /**
+         * X-Bili-Permissions
+         */
+        'x-bili-permissions'?: string | null;
+        /**
+         * X-Bili-User-Name
+         */
+        'x-bili-user-name'?: string | null;
+        /**
+         * X-Bili-Uname
+         */
+        'x-bili-uname'?: string | null;
+        /**
+         * X-Bili-Sign
+         */
+        'x-bili-sign'?: string | null;
+        /**
+         * X-Bili-Sex
+         */
+        'x-bili-sex'?: string | null;
+        /**
+         * X-Bili-Email
+         */
+        'x-bili-email'?: string | null;
+        /**
+         * X-Bili-Vip-Status
+         */
+        'x-bili-vip-status'?: string | null;
+        /**
+         * X-Bili-Vip-Type
+         */
+        'x-bili-vip-type'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/message/feedback/admin/create';
+};
+
+export type CreateFeedbackAdminApiV1MessageFeedbackAdminCreatePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateFeedbackAdminApiV1MessageFeedbackAdminCreatePostError = CreateFeedbackAdminApiV1MessageFeedbackAdminCreatePostErrors[keyof CreateFeedbackAdminApiV1MessageFeedbackAdminCreatePostErrors];
+
+export type CreateFeedbackAdminApiV1MessageFeedbackAdminCreatePostResponses = {
+    /**
+     * Successful Response
+     */
+    200: StandardResponse;
+};
+
+export type CreateFeedbackAdminApiV1MessageFeedbackAdminCreatePostResponse = CreateFeedbackAdminApiV1MessageFeedbackAdminCreatePostResponses[keyof CreateFeedbackAdminApiV1MessageFeedbackAdminCreatePostResponses];
+
+export type UpdateFeedbackAdminApiV1MessageFeedbackAdminUpdatePostData = {
+    body: FeedbackAdminUpdateRequest;
+    headers?: {
+        /**
+         * X-Bili-Mid
+         */
+        'x-bili-mid'?: string | null;
+        /**
+         * X-Bili-Jwt
+         */
+        'x-bili-jwt'?: string | null;
+        /**
+         * X-Bili-Level
+         */
+        'x-bili-level'?: string | null;
+        /**
+         * X-Bili-Role
+         */
+        'x-bili-role'?: string;
+        /**
+         * X-Bili-Permissions
+         */
+        'x-bili-permissions'?: string | null;
+        /**
+         * X-Bili-User-Name
+         */
+        'x-bili-user-name'?: string | null;
+        /**
+         * X-Bili-Uname
+         */
+        'x-bili-uname'?: string | null;
+        /**
+         * X-Bili-Sign
+         */
+        'x-bili-sign'?: string | null;
+        /**
+         * X-Bili-Sex
+         */
+        'x-bili-sex'?: string | null;
+        /**
+         * X-Bili-Email
+         */
+        'x-bili-email'?: string | null;
+        /**
+         * X-Bili-Vip-Status
+         */
+        'x-bili-vip-status'?: string | null;
+        /**
+         * X-Bili-Vip-Type
+         */
+        'x-bili-vip-type'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/message/feedback/admin/update';
+};
+
+export type UpdateFeedbackAdminApiV1MessageFeedbackAdminUpdatePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateFeedbackAdminApiV1MessageFeedbackAdminUpdatePostError = UpdateFeedbackAdminApiV1MessageFeedbackAdminUpdatePostErrors[keyof UpdateFeedbackAdminApiV1MessageFeedbackAdminUpdatePostErrors];
+
+export type UpdateFeedbackAdminApiV1MessageFeedbackAdminUpdatePostResponses = {
+    /**
+     * Successful Response
+     */
+    200: StandardResponse;
+};
+
+export type UpdateFeedbackAdminApiV1MessageFeedbackAdminUpdatePostResponse = UpdateFeedbackAdminApiV1MessageFeedbackAdminUpdatePostResponses[keyof UpdateFeedbackAdminApiV1MessageFeedbackAdminUpdatePostResponses];
+
+export type DeleteFeedbackAdminApiV1MessageFeedbackAdminDeletePostData = {
+    body: FeedbackAdminDeleteRequest;
+    headers?: {
+        /**
+         * X-Bili-Mid
+         */
+        'x-bili-mid'?: string | null;
+        /**
+         * X-Bili-Jwt
+         */
+        'x-bili-jwt'?: string | null;
+        /**
+         * X-Bili-Level
+         */
+        'x-bili-level'?: string | null;
+        /**
+         * X-Bili-Role
+         */
+        'x-bili-role'?: string;
+        /**
+         * X-Bili-Permissions
+         */
+        'x-bili-permissions'?: string | null;
+        /**
+         * X-Bili-User-Name
+         */
+        'x-bili-user-name'?: string | null;
+        /**
+         * X-Bili-Uname
+         */
+        'x-bili-uname'?: string | null;
+        /**
+         * X-Bili-Sign
+         */
+        'x-bili-sign'?: string | null;
+        /**
+         * X-Bili-Sex
+         */
+        'x-bili-sex'?: string | null;
+        /**
+         * X-Bili-Email
+         */
+        'x-bili-email'?: string | null;
+        /**
+         * X-Bili-Vip-Status
+         */
+        'x-bili-vip-status'?: string | null;
+        /**
+         * X-Bili-Vip-Type
+         */
+        'x-bili-vip-type'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/message/feedback/admin/delete';
+};
+
+export type DeleteFeedbackAdminApiV1MessageFeedbackAdminDeletePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DeleteFeedbackAdminApiV1MessageFeedbackAdminDeletePostError = DeleteFeedbackAdminApiV1MessageFeedbackAdminDeletePostErrors[keyof DeleteFeedbackAdminApiV1MessageFeedbackAdminDeletePostErrors];
+
+export type DeleteFeedbackAdminApiV1MessageFeedbackAdminDeletePostResponses = {
+    /**
+     * Successful Response
+     */
+    200: StandardResponseFeedbackAdminDeleteResp;
+};
+
+export type DeleteFeedbackAdminApiV1MessageFeedbackAdminDeletePostResponse = DeleteFeedbackAdminApiV1MessageFeedbackAdminDeletePostResponses[keyof DeleteFeedbackAdminApiV1MessageFeedbackAdminDeletePostResponses];
 
 export type PullNotifyApiV1MessageNotifyPullGetData = {
     body?: never;

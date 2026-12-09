@@ -2,7 +2,7 @@
   <FlexContainer class="rpa-feedback-view flex flex-col gap-4">
     <BiliPageHeader
       title="报错反馈"
-      description="把运行中遇到的报错、异常或改进建议提交给服主：先落库留档，再按服主配置做站外推送（邮件 / Webhook），便于及时定位问题、改进设计。未登录也可以提交（建议留联系方式）。同一能力也通过 MCP 暴露（工具 rpa_feedback_submit），你的 LLM 也能自动上报。"
+      description="把运行中遇到的报错、异常或改进建议提交给服主：统一由消息服务落库留档，再按站长全局推送配置做站外推送（邮件 / Webhook），便于及时定位问题、改进设计。未登录也可以提交（建议留联系方式），提交记录可在管理端「反馈管理」统一查看处理。"
     />
 
     <!-- 游客提示：未登录也能反馈，留联系方式便于回访 -->
@@ -154,7 +154,7 @@ import {
   listFeedback,
   type FeedbackItem,
   type FeedbackSubmitPayload
-} from '@/api/browser/feedback_api'
+} from '@/api/community/feedback_api'
 import { useInject, KeysEnum } from '@/models/base/provide_model.ts'
 import type { UserNavModel } from '@/models/user/user_model.ts'
 import { useHydrated } from '@/composables/useHydrated'

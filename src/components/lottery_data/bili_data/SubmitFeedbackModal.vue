@@ -19,7 +19,7 @@
       class="mb-4"
     />
     <el-alert
-      title="反馈将直接推送到服主本人的推送设置，请在下方选择反馈来源渠道以便服主区分。"
+      title="反馈会统一记录（服主可在管理端「反馈管理」查看处理），并推送到服主本人的推送设置，请在下方选择反馈来源渠道以便服主区分。"
       type="warning"
       :effect="themeStore.themeEffectString"
       :closable="false"

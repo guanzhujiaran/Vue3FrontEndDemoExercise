@@ -44,7 +44,7 @@ export interface ActionIconManifest {
 
 export const ACTION_ICON_MANIFEST: ActionIconManifest = {
   version: 1,
-  generatedAt: "2026-12-08T17:38:29Z",
+  generatedAt: "2026-12-09T16:35:27Z",
   iconCount: 4087,
   series: {
     1: {

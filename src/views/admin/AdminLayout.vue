@@ -62,8 +62,7 @@ const navGroups = computed<NavGroup[]>(() => {
       { name: 'ADMIN_RPA_CERT', title: '官方认证', icon: Medal },
       { name: 'ADMIN_RPA_TAG', title: '标签管理', icon: CollectionTag },
       { name: 'ADMIN_BROWSER_MONITOR', title: '浏览器监管', icon: icLiveCenter },
-      { name: 'ADMIN_LAUNCH_QUEUE', title: '启动队列', icon: Odometer },
-      { name: 'ADMIN_RPA_FEEDBACK', title: '反馈管理', icon: ChatLineSquare }
+      { name: 'ADMIN_LAUNCH_QUEUE', title: '启动队列', icon: Odometer }
     ]
     // root 专属：全量动作 / 工作流管理（跨作者查看、下架封禁 / 解封）
     if (isMessageRoot.value) {
@@ -77,6 +76,7 @@ const navGroups = computed<NavGroup[]>(() => {
     messageItems.push({ name: 'ADMIN_MESSAGE_NOTIFY', title: '通知管理', icon: Bell })
     messageItems.push({ name: 'ADMIN_MESSAGE_DM', title: '私信审核', icon: ChatDotRound })
     messageItems.push({ name: 'ADMIN_MESSAGE_COMMENT', title: '评论审核', icon: Comment })
+    messageItems.push({ name: 'ADMIN_MESSAGE_FEEDBACK', title: '反馈管理', icon: ChatLineSquare })
   }
   if (messageItems.length) {
     groups.push({ title: '消息管理端', shortTitle: '消息', items: messageItems })

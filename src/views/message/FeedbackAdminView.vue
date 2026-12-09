@@ -4,7 +4,7 @@
       <div class="flex flex-col gap-1">
         <h2 class="text-lg font-bold text-text-primary">反馈管理</h2>
         <span class="text-sm text-text-placeholder">
-          用户（含未登录游客）提交的报错 / 建议：先落库留档，推送服主为弱依赖。此处可查看、补录、编辑、删除。
+          用户（含未登录游客）提交的报错 / 建议：统一由消息服务落库留档，推送站长为弱依赖。此处可查看、补录、编辑、删除。
         </span>
       </div>
       <el-button type="primary" :icon="Plus" @click="openCreate">新增反馈</el-button>
@@ -243,16 +243,17 @@ import {
   type AdminFeedbackItem,
   type AdminFeedbackListParams,
   type AdminFeedbackStatus
-} from '@/api/browser/feedback_admin_api'
+} from '@/api/community/feedback_admin_api'
 
 /**
  * 报错 / 反馈管理端（管理员 / root）
  *
- * 反馈由用户侧 `/browser/feedback/submit` 落库（允许未登录），推送服主是弱依赖；
- * 本页对**全部提交者（含游客）**的反馈做 CRUD 与状态处理，
- * 后端 `/api/admin/rpa/feedback/*` 由 `require_admin` 强制校验。
+ * 2.73.0 起反馈统一由 be-message 管理（RPA 用户侧 `/browser/feedback/*` 已下线）：
+ * 用户从首页 / 抽奖页「反馈bug」或 RPA「反馈问题」提交的反馈都落 be-message
+ * `TUserFeedback`，本页经 `/api/v1/message/feedback/admin/*` 对**全部提交者
+ * （含游客）**做 CRUD 与状态处理，后端由 `MsgAdminUser` 强制校验。
  */
-defineOptions({ name: 'FeedbackAdmin' })
+defineOptions({ name: 'FeedbackAdminView' })
 
 const adminStore = useMessageAdminStore()
 // loaded 只在「成功拿到一次身份」后置位：避免请求未返回时误判为非管理员

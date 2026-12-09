@@ -56,13 +56,12 @@ export class PushService {
     /**
      * 提交用户反馈
      *
-     * 前端提交反馈，仅推送到站长自己的推送设置（全局 message_config）。
+     * 前端「反馈bug」弹窗提交反馈：统一落库 + 推送到站长自己的推送设置。
      *
-     * 不接收也不使用调用方传入的 per-user 渠道配置，固定回落到 message-service 的
-     * 全局环境变量配置（MESSAGE_CONFIG），确保反馈只发到站长本人。
-     * 标题包含来源（source）与用户标签，便于区分反馈来自哪个页面 / 哪位用户。
-     *
-     * 微服务间完全互信，不做令牌校验。
+     * 2.73.0 起所有反馈统一由 be-message 管理：先写入 ``TUserFeedback``
+     * （可在管理端反馈页查看 / 处理），再按全局 ``MESSAGE_CONFIG`` 推送站长。
+     * 本接口保留原路径以兼容旧前端；新代码请使用
+     * ``POST /api/v1/message/feedback/submit``（支持游客与富上下文）。
      */
     public static submitFeedbackApiV1MessagePushFeedbackPost<ThrowOnError extends boolean = false>(options: Options<SubmitFeedbackApiV1MessagePushFeedbackPostData, ThrowOnError>): RequestResult<SubmitFeedbackApiV1MessagePushFeedbackPostResponses, SubmitFeedbackApiV1MessagePushFeedbackPostErrors, ThrowOnError, 'data'> {
         return (options.client ?? client).post<SubmitFeedbackApiV1MessagePushFeedbackPostResponses, SubmitFeedbackApiV1MessagePushFeedbackPostErrors, ThrowOnError, 'data'>({

@@ -948,10 +948,16 @@ const routes: CustomRouteRecordRaw[] = [
         meta: { title: '动作管理', requiresMessageRoot: true, hidden: true }
       },
       {
-        // 报错 / 反馈管理（跨提交者，含未登录游客）：查看 / 补录 / 编辑 / 删除
+        // 旧地址兼容：反馈管理已迁到「消息管理端」，跳转到新路由
         path: 'rpa/feedback',
-        name: 'ADMIN_RPA_FEEDBACK',
-        component: () => import('@/views/rpa-browser/admin/FeedbackAdmin.vue'),
+        redirect: { name: 'ADMIN_MESSAGE_FEEDBACK' },
+        meta: { requiresAdmin: true, hidden: true }
+      },
+      {
+        // 反馈管理（全站统一，含游客）：be-message `TUserFeedback`
+        path: 'message-feedback',
+        name: 'ADMIN_MESSAGE_FEEDBACK',
+        component: () => import('@/views/message/FeedbackAdminView.vue'),
         meta: { title: '反馈管理', requiresAdmin: true, hidden: true }
       },
       {
