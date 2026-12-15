@@ -3,7 +3,7 @@
 import type { RequestResult } from '../client';
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { CreateLlmConfigLlmConfigPostData, CreateLlmConfigLlmConfigPostErrors, CreateLlmConfigLlmConfigPostResponses, DebugMemoryDebugMemoryGetData, DebugMemoryDebugMemoryGetErrors, DebugMemoryDebugMemoryGetResponses, DeleteLlmConfigLlmConfigIndexDeleteData, DeleteLlmConfigLlmConfigIndexDeleteErrors, DeleteLlmConfigLlmConfigIndexDeleteResponses, DeleteLlmConfigOverrideLlmConfigOverrideDeleteData, DeleteLlmConfigOverrideLlmConfigOverrideDeleteResponses, ExportLlmConfigLlmConfigExportGetData, ExportLlmConfigLlmConfigExportGetResponses, GcGcGetData, GcGcGetResponses, GetLlmConfigItemLlmConfigIndexGetData, GetLlmConfigItemLlmConfigIndexGetErrors, GetLlmConfigItemLlmConfigIndexGetResponses, GetLlmConfigLlmConfigGetData, GetLlmConfigLlmConfigGetResponses, GetLlmModelsLlmModelsPostData, GetLlmModelsLlmModelsPostErrors, GetLlmModelsLlmModelsPostResponses, GetLlmStatsLlmStatsGetData, GetLlmStatsLlmStatsGetResponses, GetOthersBigLotGetOthersBigLotGetData, GetOthersBigLotGetOthersBigLotGetResponses, GetOthersBigReserveGetOthersBigReserveGetData, GetOthersBigReserveGetOthersBigReserveGetResponses, GetOthersLotDynGetOthersLotDynGetData, GetOthersLotDynGetOthersLotDynGetResponses, GetOthersOfficialLotDynGetOthersOfficialLotDynGetData, GetOthersOfficialLotDynGetOthersOfficialLotDynGetResponses, HealthCheckHealthGetData, HealthCheckHealthGetResponses, PatchLlmConfigLlmConfigIndexPatchData, PatchLlmConfigLlmConfigIndexPatchErrors, PatchLlmConfigLlmConfigIndexPatchResponses, ReplaceLlmConfigLlmConfigPutData, ReplaceLlmConfigLlmConfigPutErrors, ReplaceLlmConfigLlmConfigPutResponses, TestLlmConfigLlmConfigTestPostData, TestLlmConfigLlmConfigTestPostErrors, TestLlmConfigLlmConfigTestPostResponses, TestPushErrorTestPushErrorGetData, TestPushErrorTestPushErrorGetResponses, TestTestGetData, TestTestGetResponses, ToutiaoGetOthersLotIdsToutiaoGetOthersLotIdsGetData, ToutiaoGetOthersLotIdsToutiaoGetOthersLotIdsGetResponses, UpdateLlmConfigLlmConfigIndexPutData, UpdateLlmConfigLlmConfigIndexPutErrors, UpdateLlmConfigLlmConfigIndexPutResponses, UpsertLotDetailLotUpsertLotDetailPostData, UpsertLotDetailLotUpsertLotDetailPostErrors, UpsertLotDetailLotUpsertLotDetailPostResponses, V1GetLiveLotsV1GetLiveLotsGetData, V1GetLiveLotsV1GetLiveLotsGetErrors, V1GetLiveLotsV1GetLiveLotsGetResponses, V1PostRmFollowingListV1PostRmFollowingListPostData, V1PostRmFollowingListV1PostRmFollowingListPostErrors, V1PostRmFollowingListV1PostRmFollowingListPostResponses, ZhihuGetOthersLotPinsZhihuGetOthersLotPinsGetData, ZhihuGetOthersLotPinsZhihuGetOthersLotPinsGetResponses } from '../types.gen';
+import type { CreateLlmConfigLlmConfigPostData, CreateLlmConfigLlmConfigPostErrors, CreateLlmConfigLlmConfigPostResponses, DebugMemoryDebugMemoryGetData, DebugMemoryDebugMemoryGetErrors, DebugMemoryDebugMemoryGetResponses, DeleteLlmConfigLlmConfigIndexDeleteData, DeleteLlmConfigLlmConfigIndexDeleteErrors, DeleteLlmConfigLlmConfigIndexDeleteResponses, DeleteLlmConfigOverrideLlmConfigOverrideDeleteData, DeleteLlmConfigOverrideLlmConfigOverrideDeleteResponses, ExportLlmConfigLlmConfigExportGetData, ExportLlmConfigLlmConfigExportGetResponses, GcGcGetData, GcGcGetResponses, GetLlmConfigItemLlmConfigIndexGetData, GetLlmConfigItemLlmConfigIndexGetErrors, GetLlmConfigItemLlmConfigIndexGetResponses, GetLlmConfigLlmConfigGetData, GetLlmConfigLlmConfigGetResponses, GetLlmModelsLlmModelsPostData, GetLlmModelsLlmModelsPostErrors, GetLlmModelsLlmModelsPostResponses, GetLlmStatsLlmStatsGetData, GetLlmStatsLlmStatsGetResponses, GetOthersBigLotGetOthersBigLotGetData, GetOthersBigLotGetOthersBigLotGetResponses, GetOthersBigReserveGetOthersBigReserveGetData, GetOthersBigReserveGetOthersBigReserveGetResponses, GetOthersLotDynGetOthersLotDynGetData, GetOthersLotDynGetOthersLotDynGetResponses, GetOthersOfficialLotDynGetOthersOfficialLotDynGetData, GetOthersOfficialLotDynGetOthersOfficialLotDynGetResponses, GetPrerenderConfigPrerenderConfigGetData, GetPrerenderConfigPrerenderConfigGetResponses, HealthCheckHealthGetData, HealthCheckHealthGetResponses, PatchLlmConfigLlmConfigIndexPatchData, PatchLlmConfigLlmConfigIndexPatchErrors, PatchLlmConfigLlmConfigIndexPatchResponses, ReplaceLlmConfigLlmConfigPutData, ReplaceLlmConfigLlmConfigPutErrors, ReplaceLlmConfigLlmConfigPutResponses, SetPrerenderConfigPrerenderConfigPutData, SetPrerenderConfigPrerenderConfigPutErrors, SetPrerenderConfigPrerenderConfigPutResponses, TestLlmConfigLlmConfigTestPostData, TestLlmConfigLlmConfigTestPostErrors, TestLlmConfigLlmConfigTestPostResponses, TestPushErrorTestPushErrorGetData, TestPushErrorTestPushErrorGetResponses, TestTestGetData, TestTestGetResponses, ToutiaoGetOthersLotIdsToutiaoGetOthersLotIdsGetData, ToutiaoGetOthersLotIdsToutiaoGetOthersLotIdsGetResponses, UpdateLlmConfigLlmConfigIndexPutData, UpdateLlmConfigLlmConfigIndexPutErrors, UpdateLlmConfigLlmConfigIndexPutResponses, UpsertLotDetailLotUpsertLotDetailPostData, UpsertLotDetailLotUpsertLotDetailPostErrors, UpsertLotDetailLotUpsertLotDetailPostResponses, V1GetLiveLotsV1GetLiveLotsGetData, V1GetLiveLotsV1GetLiveLotsGetErrors, V1GetLiveLotsV1GetLiveLotsGetResponses, V1PostRmFollowingListV1PostRmFollowingListPostData, V1PostRmFollowingListV1PostRmFollowingListPostErrors, V1PostRmFollowingListV1PostRmFollowingListPostResponses, ZhihuGetOthersLotPinsZhihuGetOthersLotPinsGetData, ZhihuGetOthersLotPinsZhihuGetOthersLotPinsGetResponses } from '../types.gen';
 
 export class CommonRouterService {
     /**
@@ -106,6 +106,36 @@ export class CommonRouterService {
         return (options.client ?? client).put<ReplaceLlmConfigLlmConfigPutResponses, ReplaceLlmConfigLlmConfigPutErrors, ThrowOnError, 'data'>({
             responseStyle: 'data',
             url: '/llm/config',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Get Prerender Config
+     *
+     * 读取前端构建期 SSR 取数目标（runtime/prerender_config.json）。
+     */
+    public static getPrerenderConfigPrerenderConfigGet<ThrowOnError extends boolean = false>(options?: Options<GetPrerenderConfigPrerenderConfigGetData, ThrowOnError>): RequestResult<GetPrerenderConfigPrerenderConfigGetResponses, unknown, ThrowOnError, 'data'> {
+        return (options?.client ?? client).get<GetPrerenderConfigPrerenderConfigGetResponses, unknown, ThrowOnError, 'data'>({
+            responseStyle: 'data',
+            url: '/prerender/config',
+            ...options
+        });
+    }
+    
+    /**
+     * Set Prerender Config
+     *
+     * 保存前端构建期 SSR 取数目标（空串表示使用构建默认值）。
+     */
+    public static setPrerenderConfigPrerenderConfigPut<ThrowOnError extends boolean = false>(options: Options<SetPrerenderConfigPrerenderConfigPutData, ThrowOnError>): RequestResult<SetPrerenderConfigPrerenderConfigPutResponses, SetPrerenderConfigPrerenderConfigPutErrors, ThrowOnError, 'data'> {
+        return (options.client ?? client).put<SetPrerenderConfigPrerenderConfigPutResponses, SetPrerenderConfigPrerenderConfigPutErrors, ThrowOnError, 'data'>({
+            responseStyle: 'data',
+            url: '/prerender/config',
             ...options,
             headers: {
                 'Content-Type': 'application/json',

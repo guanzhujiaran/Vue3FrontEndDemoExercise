@@ -43,6 +43,7 @@ const SITEMAP_PRIORITY: Record<string, string> = {
   '/app/lot-data/bili-data/charge': '0.8',
   '/app/lot-data/bili-data/topic': '0.8',
   '/app/samsclub/info': '0.7',
+  '/app/lot-data/bili-data/report': '0.7',
   '/app/lot-data/bili-atari-ranking': '0.7',
   '/app/lot-data/scrapy-stat': '0.5',
   '/app/changelog': '0.5',
@@ -53,6 +54,7 @@ const SITEMAP_PRIORITY: Record<string, string> = {
 const SITEMAP_CHANGEFREQ: Record<string, string> = {
   '*': 'daily',
   '/app/changelog': 'weekly',
+  '/app/lot-data/bili-data/report': 'weekly',
   '/app/privacy-policy': 'monthly',
   '/app/disclaimer': 'monthly'
 }

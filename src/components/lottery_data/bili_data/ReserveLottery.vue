@@ -5,9 +5,7 @@
     >
       <div class="flex flex-col gap-6 rounded-lg bg-bg p-5 sm:p-6">
         <div class="flex flex-1 space-y-4">
-          <BiliPageHeader title="预约抽奖数据" description="B 站预约活动相关的抽奖数据" tag-text="预约抽奖" tag-type="info" />
-
-          <div class="grid grid-cols-2 gap-3 flex-1 pl-20 sm:pl-10 md:pl-15">
+          <div class="grid grid-cols-2 gap-3 flex-1">
             <el-statistic
               class="stat-card"
               title="筛选结果"

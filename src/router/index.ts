@@ -28,6 +28,7 @@ import {
   Trophy as IconTrophy,
   Monitor as IconMonitor,
   Link as IconLink,
+  VideoCamera as IconVideoCamera,
   Tools as IconFingerprint,
   Monitor as IconBrowser,
   Share as IconShare2,
@@ -130,6 +131,19 @@ const routes: CustomRouteRecordRaw[] = [
       description: '应用首页',
       isHeaderShow: true,
       order: 1
+    }
+  },
+  {
+    // 独立公开的 RPA 功能介绍页：复用 RPA 欢迎页内容，但不套 RPA 控制台布局、
+    // 也不要求登录，供首页「RPA 浏览器」板块直接落地。
+    path: '/app/rpa-intro',
+    name: RouteName.RPA_INTRO,
+    component: () => import('@/views/rpa-browser/RpaWelcome.vue'),
+    meta: {
+      title: 'RPA 功能介绍',
+      description: '把重复操作变成可复用的工作流：可视化编排、真实浏览器执行、实时视频流与定时调度',
+      isHeaderShow: false,
+      order: 7
     }
   },
   {
@@ -299,6 +313,21 @@ const routes: CustomRouteRecordRaw[] = [
             }
           },
           {
+            path: 'live',
+            name: RouteName.LIVE_LOTTERY,
+            component: () => import('@/components/lottery_data/bili_data/LiveLottery.vue'),
+            meta: {
+              title: '直播抽奖',
+              titleI18nKey: 'nav.liveLottery',
+              icon: IconVideoCamera,
+              description: 'B站直播间金宝箱、天选时刻、红包与人气红包数据',
+              color: 'var(--color-gradient-lottery-item)',
+              showInHome: true,
+              order: 14,
+              isHeaderShow: true
+            }
+          },
+          {
             path: 'others-dyn-list',
             name: RouteName.OTHERS_LOT_DYN_LIST,
             component: () => import('@/components/lottery_data/bili_data/OthersLotDynList.vue'),
@@ -310,8 +339,44 @@ const routes: CustomRouteRecordRaw[] = [
               color: 'var(--color-gradient-lottery-item)',
               requiresLogin: true,
               showInHome: true,
-              order: 14,
+              order: 15,
               isHeaderShow: true
+            }
+          },
+          {
+            // 数据报告：周报 / 月报由系统按抽奖数据自动生成（后端 DATA_REPORT），
+            // 归在「B站抽奖数据」下；列表页参与预渲染，详情页按 reportId 客户端取数。
+            path: 'report',
+            name: RouteName.DATA_REPORT_LIST,
+            component: () => import('@/views/DataReportListView.vue'),
+            meta: {
+              title: '数据报告',
+              titleI18nKey: 'nav.dataReport',
+              icon: IconDataAnalysis,
+              description: '按周 / 月自动汇总的 B 站抽奖数据报告',
+              color: 'var(--color-gradient-lottery-item)',
+              requiresLogin: false,
+              showInHome: true,
+              order: 16,
+              isHeaderShow: true
+            }
+          },
+          {
+            // 报告详情：后端下发的跳转目标是 route:数据报告详情?reportId=，name 必须与之一致
+            path: 'report/detail',
+            name: RouteName.DATA_REPORT_DETAIL,
+            component: () => import('@/views/DataReportDetailView.vue'),
+            meta: {
+              title: RouteName.DATA_REPORT_DETAIL,
+              icon: IconDataAnalysis,
+              description: '数据报告详情与评论区',
+              showInHome: false,
+              isHeaderShow: false,
+              // 报告是「一屏一板块」的年度总结式阅读：由 App.vue 给滚动容器加
+              // app-section-scroll，页面内以 .app-section 标记的板块整块吸附；
+              // proximity：板块可能高于一屏（表格/评论），允许用户自由停在中间
+              sectionScroll: true,
+              sectionScrollMode: 'proximity'
             }
           }
         ]
@@ -908,6 +973,14 @@ const routes: CustomRouteRecordRaw[] = [
         component: () =>
           import('@/views/rpa-browser/admin/CrawlerLlmConfigAdmin.vue'),
         meta: { title: 'LLM 配置', requiresAdmin: true, hidden: true }
+      },
+      {
+        // 前端构建期配置（经 be-message 代理读写 crawler 的 /prerender/config）
+        path: 'crawler-build-config',
+        name: 'ADMIN_CRAWLER_BUILD_CONFIG',
+        component: () =>
+          import('@/views/rpa-browser/admin/CrawlerBuildConfigAdmin.vue'),
+        meta: { title: '预渲染配置', requiresAdmin: true, hidden: true }
       },
       {
         path: 'rpa/cert',

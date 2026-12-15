@@ -265,6 +265,74 @@ elementDark放到theme后面是为了确保暗色状态下直接用elementDark�
     height: var(--app-content-height, 100%);
   }
 
+  /* ===== 一屏一板块的分块滚动（首页 / 介绍页） =====
+     App.vue 按路由 meta.sectionScroll 给滚动容器挂 .app-section-scroll，
+     页面内每个板块挂 .app-section；板块高度按「滚动容器高度 - 吸顶头部」计算。
+     板块内容高于一屏时仍可在板块内自由滚动（CSS Scroll Snap 对超高的 snap area
+     允许中间停留），不会把长内容卡死。 */
+  .app-section-scroll {
+    scroll-snap-type: y mandatory;
+    /* 吸顶头部高度 + 主内容上边距（60px + 12px）：snap 后板块顶部不会被头部遮住，
+       且保留头部与内容之间原有的 12px 间距 */
+    scroll-padding-top: 4.5rem;
+    scroll-behavior: smooth;
+  }
+
+  /* 长板块页面（数据报告）：只在靠近边界时吸附，允许用户在超高板块中间自由停留 */
+  .app-section-scroll--proximity {
+    scroll-snap-type: y proximity;
+  }
+
+  /* 嵌在侧栏布局内容区的报告：滚动容器是布局内部的 BiliScrollbar，
+     顶部没有被吸顶头部遮挡，因此去掉全局预留的 scroll-padding。
+     板块高度按内容区算：视口内容高减去站点头部（60）、主区上下留白（12 + 16）、
+     布局头部（60）与 el-main 内边距（24），合计 172px（10.75rem） */
+  .app-section-scroll--embedded {
+    scroll-padding-top: 0;
+  }
+
+  .app-section-scroll--embedded .app-section {
+    min-height: calc(var(--app-content-height, 100vh) - 10.75rem);
+  }
+
+  .app-section {
+    min-height: calc(var(--app-content-height, 100vh) - 4.5rem);
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  /* 页脚：底部对齐吸附，保证 mandatory 模式下也能滚到页面最底部 */
+  .app-section--end {
+    min-height: 0;
+    scroll-snap-align: end;
+    scroll-snap-stop: always;
+  }
+
+  /* ===== 首页：自然流式滚动 + 滚动渐进出现 =====
+     首页不再整屏吸附，内容随滚动逐步淡入上浮（与 workbuddy.cn 一致的进入手感）。
+     初始隐藏态由 HomeView 的 v-reveal 指令在挂载后添加（SSR 内容默认可见），
+     元素露出视口后追加 .home-reveal--in 播放一次；--reveal-delay 用于同组错峰。 */
+  .home-reveal {
+    opacity: 0;
+    transform: translateY(28px) scale(0.985);
+    transition:
+      opacity 0.5s ease var(--reveal-delay, 0ms),
+      transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) var(--reveal-delay, 0ms);
+  }
+
+  .home-reveal--in {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .home-reveal {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+  }
+
   /* 弹窗最大宽度跟随所在容器（缩放容器内是 690 逻辑宽，body 上是真实视口），
      避免固定 px 宽度（如 720/860/900）在窄屏下超出屏幕 */
   .el-dialog:not(.is-fullscreen) {

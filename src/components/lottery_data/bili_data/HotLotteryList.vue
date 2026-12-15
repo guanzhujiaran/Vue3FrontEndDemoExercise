@@ -57,10 +57,11 @@
           本页暂时取不到卡片（可能已删除），可以换个页码或每页条数再看看
         </el-text>
 
-        <!-- 复用抽奖界面的小卡片列表（含点赞 / 收藏 / 转发 / 详情弹窗，不重复实现）；竖排单列 -->
+        <!-- 复用抽奖界面的小卡片列表（含点赞 / 收藏 / 转发 / 详情弹窗，不重复实现）；
+             窄容器竖排单列，宽容器（xl 及以上）两列排布，避免卡片行数过多把首页左栏撑出大片空白 -->
         <BiliLotterySimpleList
           v-else
-          class="hot-lottery-list__cards [&>div]:grid-cols-1"
+          class="hot-lottery-list__cards [&>div]:grid-cols-1 xl:[&>div]:grid-cols-2"
           :data="details"
           :initial-status="statusMap"
           :recent-viewer-map="recentViewerMap"

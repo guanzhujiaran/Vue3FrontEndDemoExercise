@@ -32,6 +32,19 @@ interface CustomRouteMeta {
   showInHome?: boolean
   /** 是否在头部显示 */
   isHeaderShow?: boolean
+  /**
+   * 是否启用「一屏一板块」的分块滚动（scroll-snap）。
+   * 开启后 App.vue 会给全局滚动容器加 `app-section-scroll`，
+   * 页面内以 `.app-section` 标记的板块会整块吸附滚动。
+   */
+  sectionScroll?: boolean
+  /**
+   * 分块滚动的吸附模式：
+   * - `mandatory`（默认）：强制吸附，一屏一板块；
+   * - `proximity`：靠近板块边界时才吸附，长内容可自由停留，适合报告这类
+   *   板块高度可能超过一屏的阅读页。
+   */
+  sectionScrollMode?: 'mandatory' | 'proximity'
   /** 是否需要 RPA 管理员/root 权限（仅管理员可见可访问） */
   requiresAdmin?: boolean
   /** 管理员专属入口：仅在管理端身份（RPA 管理员/root 或 消息管理端 root）可见 */
@@ -63,6 +76,8 @@ export enum RouteName {
   RPA_BROWSER = 'RPA浏览器',
   // RPA 欢迎 / 介绍页：/app/rpa-browser 的默认落地页（侧边导航「介绍」）
   RPA_BROWSER_WELCOME = 'RPA 浏览器 · 快速上手',
+  // 独立公开的 RPA 功能介绍页（首页 RPA 板块的落地页，不依赖登录与 RPA 布局）
+  RPA_INTRO = 'RPA 功能介绍',
   RPA_BROWSER_FINGERPRINT_LIST = '浏览器指纹列表',
   RPA_BROWSER_STREAM = '浏览器Stream',
   RPA_BROWSER_CREATE = '创建指纹',
@@ -109,10 +124,15 @@ export enum RouteName {
   RESERVE_LOTTERY = '预约抽奖',
   CHARGE_LOTTERY = '充电抽奖',
   TOPIC_LOTTERY = '话题抽奖',
+  LIVE_LOTTERY = '直播抽奖',
   OTHERS_LOT_DYN_LIST = '第三方抽奖动态',
   LOTTERY_CARD_DETAIL = '抽奖卡片详情',
   // 第三方抽奖动态详情（按 dynId 定位；后端 FrontendRouteEnum.OTHERS_LOT_DYN_DETAIL 同名）
   OTHERS_LOT_DYN_DETAIL = '第三方抽奖动态详情',
+  // 数据报告（周报 / 月报）：系统按数据自动生成，无个人作者（后端 DATA_REPORT）
+  DATA_REPORT_LIST = '数据报告',
+  // 报告详情（按 reportId 定位；后端 FrontendRouteEnum.DATA_REPORT_DETAIL 同名）
+  DATA_REPORT_DETAIL = '数据报告详情',
 
   // 动态模块
   MOMENT = '动态',

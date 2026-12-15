@@ -49,6 +49,7 @@ const navGroups = computed<NavGroup[]>(() => {
       items: [
         { name: 'ADMIN_BILI_CRAWLER_SUMMARY', title: '抽奖数据', icon: DataAnalysis },
         { name: 'ADMIN_CRAWLER_LLM_CONFIG', title: 'LLM 配置', icon: Cpu },
+        { name: 'ADMIN_CRAWLER_BUILD_CONFIG', title: '预渲染配置', icon: SetUp },
         { name: 'ADMIN_CRAWLER_PUSH_SWITCH', title: '爬虫推送开关', icon: Switch }
       ]
     })

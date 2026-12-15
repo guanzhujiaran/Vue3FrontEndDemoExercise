@@ -11,9 +11,11 @@
           按抽奖类型统计累计与未开奖数据，并展示近 14 天新增趋势与今天起 14 天开奖趋势
         </el-text>
       </div>
-      <span class="home-lottery-stats__fresh text-xs text-text-placeholder">
-        统计时间：{{ generatedAtText }}
-      </span>
+      <div class="home-lottery-stats__actions flex flex-wrap items-center gap-3">
+        <span class="home-lottery-stats__fresh text-xs text-text-placeholder">
+          统计时间：{{ generatedAtText }}
+        </span>
+      </div>
     </div>
 
     <LoadingWrap :loading="loading" :rows="6">

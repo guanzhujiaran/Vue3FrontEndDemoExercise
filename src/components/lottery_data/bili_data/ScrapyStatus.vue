@@ -11,7 +11,7 @@ import {
   type CrawlerServiceAction
 } from '@/api/lottery_data/bili/crawler_service_api.ts'
 import biliMessage, { ElMessageBox } from '@/utils/message'
-import { Refresh, Clock, Timer, DataAnalysis, Check, Close, Loading } from '@element-plus/icons-vue'
+import { Refresh, Clock, Timer, Check, Close, Loading } from '@element-plus/icons-vue'
 
 const props = withDefaults(
   defineProps<{
@@ -27,7 +27,8 @@ const CRAWLER_BACKEND_SERVICE: Record<string, string> = {
   topic_scrapy_status: 'GET_TOPIC',
   reserve_scrapy_status: 'GET_RESERVE_INFO',
   official_scrapy_status: 'REFRESH_BILI_LOTDATA_DATABASE',
-  other_space_scrapy_status: 'GET_OTHERS_LOT_DYN'
+  other_space_scrapy_status: 'GET_OTHERS_LOT_DYN',
+  live_lottery_scrapy_status: 'LIVE_LOTTERY_SCHEDULER'
 }
 
 const getBackendServiceName = (category: string): string =>
@@ -66,6 +67,7 @@ const keyToChineseMap: KeyToChineseMap = {
   reserve_scrapy_status: '直播预约爬虫',
   official_scrapy_status: '官方抽奖爬虫',
   other_space_scrapy_status: '空间抽奖爬虫',
+  live_lottery_scrapy_status: '直播抽奖爬虫',
   end_params: '结束参数',
   end_success_params: '成功结束参数',
   init_params: '初始参数',
@@ -266,6 +268,23 @@ const data = ref<ScrapyStatusResp>({
     running_params: [],
     update_time: '',
     start_time: ''
+  },
+  live_lottery_scrapy_status: {
+    crawling_speed: 0,
+    end_params: { extra_fields: null },
+    end_success_params: { extra_fields: null },
+    init_params: { extra_fields: null },
+    is_running: false,
+    last_update_time: 0,
+    last_update_time_str: '',
+    null_count: 0,
+    processed_items_count: 0,
+    running_params_set: [],
+    start_time: 0,
+    start_time_str: '',
+    succ_count: 0,
+    total_run_duration: 0,
+    health_status: ''
   }
 })
 
@@ -544,10 +563,6 @@ onBeforeUnmount(() => {
   <div class="flex w-full flex-0.98 bg-bg py-6 px-4 sm:px-6 lg:px-8">
     <div class="w-full max-w-6xl mx-auto" v-loading="is_loading" element-loading-text="加载中...">
       <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
-        <h1 class="text-2xl font-bold text-text-primary flex items-center">
-          <DataAnalysis class="mr-2 w-7 h-7 text-text-primary" />
-          BiliBili爬虫状态监控
-        </h1>
         <div class="flex items-center space-x-4 w-full md:w-auto">
           <div class="flex items-center space-x-2 flex-1 md:flex-none">
             <el-switch

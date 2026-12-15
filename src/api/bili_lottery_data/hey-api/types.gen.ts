@@ -129,6 +129,10 @@ export type AllLotScrapyStatusResp = {
      */
     topic_scrapy_status: StatsPlugin | ProgressStatusResp | null;
     /**
+     * Live Lottery Scrapy Status
+     */
+    live_lottery_scrapy_status: StatsPlugin | ProgressStatusResp | null;
+    /**
      * Extra Fields
      */
     readonly extra_fields: {
@@ -218,10 +222,14 @@ export type ArticleInfo = {
  * - REFRESH_BILI_LOTDATA_DATABASE: REFRESH_BILI_LOTDATA_DATABASE
  * - LOTTERY_API_ROBOT_DYN_SCHEDULER: LOTTERY_API_ROBOT_DYN_SCHEDULER
  * - LOTTERY_API_ROBOT_RESERVE_SCHEDULER: LOTTERY_API_ROBOT_RESERVE_SCHEDULER
+ * - LIVE_LOTTERY_SCHEDULER: LIVE_LOTTERY_SCHEDULER
  * - GMFLV2_SCHEDULER: GMFLV2_SCHEDULER
  * - GET_OTHERS_LOT_DYN: GET_OTHERS_LOT_DYN
  * - GET_OTHERS_LOT_DYN_INCREMENTAL: GET_OTHERS_LOT_DYN_INCREMENTAL
  * - STUCK_CHECK_SCHEDULER: STUCK_CHECK_SCHEDULER
+ * - DATA_REPORT_WEEKLY: DATA_REPORT_WEEKLY
+ * - DATA_REPORT_MONTHLY: DATA_REPORT_MONTHLY
+ * - DATA_REPORT_YEARLY: DATA_REPORT_YEARLY
  */
 export const BackgroundServiceName = {
     /**
@@ -277,6 +285,10 @@ export const BackgroundServiceName = {
      */
     LOTTERY_API_ROBOT_RESERVE_SCHEDULER: 'LOTTERY_API_ROBOT_RESERVE_SCHEDULER',
     /**
+     * LIVE_LOTTERY_SCHEDULER
+     */
+    LIVE_LOTTERY_SCHEDULER: 'LIVE_LOTTERY_SCHEDULER',
+    /**
      * GMFLV2_SCHEDULER
      */
     GMFLV2_SCHEDULER: 'GMFLV2_SCHEDULER',
@@ -291,7 +303,19 @@ export const BackgroundServiceName = {
     /**
      * STUCK_CHECK_SCHEDULER
      */
-    STUCK_CHECK_SCHEDULER: 'STUCK_CHECK_SCHEDULER'
+    STUCK_CHECK_SCHEDULER: 'STUCK_CHECK_SCHEDULER',
+    /**
+     * DATA_REPORT_WEEKLY
+     */
+    DATA_REPORT_WEEKLY: 'DATA_REPORT_WEEKLY',
+    /**
+     * DATA_REPORT_MONTHLY
+     */
+    DATA_REPORT_MONTHLY: 'DATA_REPORT_MONTHLY',
+    /**
+     * DATA_REPORT_YEARLY
+     */
+    DATA_REPORT_YEARLY: 'DATA_REPORT_YEARLY'
 } as const;
 
 /**
@@ -311,10 +335,14 @@ export const BackgroundServiceName = {
  * - REFRESH_BILI_LOTDATA_DATABASE: REFRESH_BILI_LOTDATA_DATABASE
  * - LOTTERY_API_ROBOT_DYN_SCHEDULER: LOTTERY_API_ROBOT_DYN_SCHEDULER
  * - LOTTERY_API_ROBOT_RESERVE_SCHEDULER: LOTTERY_API_ROBOT_RESERVE_SCHEDULER
+ * - LIVE_LOTTERY_SCHEDULER: LIVE_LOTTERY_SCHEDULER
  * - GMFLV2_SCHEDULER: GMFLV2_SCHEDULER
  * - GET_OTHERS_LOT_DYN: GET_OTHERS_LOT_DYN
  * - GET_OTHERS_LOT_DYN_INCREMENTAL: GET_OTHERS_LOT_DYN_INCREMENTAL
  * - STUCK_CHECK_SCHEDULER: STUCK_CHECK_SCHEDULER
+ * - DATA_REPORT_WEEKLY: DATA_REPORT_WEEKLY
+ * - DATA_REPORT_MONTHLY: DATA_REPORT_MONTHLY
+ * - DATA_REPORT_YEARLY: DATA_REPORT_YEARLY
  */
 export type BackgroundServiceName = typeof BackgroundServiceName[keyof typeof BackgroundServiceName];
 
@@ -842,6 +870,172 @@ export type CrawlerPushSwitchItem = {
 };
 
 /**
+ * DataReportBlock
+ *
+ * 正文段落块。
+ */
+export type DataReportBlock = {
+    /**
+     * Heading
+     *
+     * 小标题
+     */
+    heading: string;
+    /**
+     * Paragraphs
+     *
+     * 段落正文
+     */
+    paragraphs?: Array<string>;
+};
+
+/**
+ * DataReportDetail
+ *
+ * 报告详情。
+ */
+export type DataReportDetail = {
+    /**
+     * Reportid
+     *
+     * 报告主键（互动资源 bizId）
+     */
+    reportId: number;
+    /**
+     * Periodtype
+     *
+     * 报告粒度：week / month / year
+     */
+    periodType: string;
+    /**
+     * Periodstart
+     *
+     * 统计窗口开始（Unix 秒，含）
+     */
+    periodStart: number;
+    /**
+     * Periodend
+     *
+     * 统计窗口结束（Unix 秒，不含）
+     */
+    periodEnd: number;
+    /**
+     * Title
+     *
+     * 报告标题
+     */
+    title: string;
+    /**
+     * Summary
+     *
+     * 一句话摘要
+     */
+    summary?: string;
+    /**
+     * Createdat
+     *
+     * 生成时间（Unix 秒）
+     */
+    createdAt: number;
+    /**
+     * Body
+     *
+     * 正文段落块
+     */
+    body?: Array<DataReportBlock>;
+    /**
+     * Stats
+     *
+     * 数据快照
+     */
+    stats?: {
+        [key: string]: unknown;
+    };
+};
+
+/**
+ * DataReportItem
+ *
+ * 报告列表项（卡片用）。
+ */
+export type DataReportItem = {
+    /**
+     * Reportid
+     *
+     * 报告主键（互动资源 bizId）
+     */
+    reportId: number;
+    /**
+     * Periodtype
+     *
+     * 报告粒度：week / month / year
+     */
+    periodType: string;
+    /**
+     * Periodstart
+     *
+     * 统计窗口开始（Unix 秒，含）
+     */
+    periodStart: number;
+    /**
+     * Periodend
+     *
+     * 统计窗口结束（Unix 秒，不含）
+     */
+    periodEnd: number;
+    /**
+     * Title
+     *
+     * 报告标题
+     */
+    title: string;
+    /**
+     * Summary
+     *
+     * 一句话摘要
+     */
+    summary?: string;
+    /**
+     * Createdat
+     *
+     * 生成时间（Unix 秒）
+     */
+    createdAt: number;
+};
+
+/**
+ * DataReportListResp
+ *
+ * 报告列表响应。
+ */
+export type DataReportListResp = {
+    /**
+     * Items
+     *
+     * 当前页报告
+     */
+    items?: Array<DataReportItem>;
+    /**
+     * Total
+     *
+     * 符合口径的总条数
+     */
+    total?: number;
+    /**
+     * Pagenum
+     *
+     * 当前页码（从 1 开始）
+     */
+    pageNum?: number;
+    /**
+     * Pagesize
+     *
+     * 每页条数
+     */
+    pageSize?: number;
+};
+
+/**
  * EndpointFilterMeta
  *
  * 端点筛选参数元数据
@@ -1196,6 +1390,42 @@ export type LlmApiTestRequest = {
      * 明文密钥；空串或含 **** 时按 index 回填原密钥
      */
     token?: string;
+};
+
+/**
+ * LiveLotteryStatsResp
+ *
+ * 直播抽奖分类统计响应。
+ */
+export type LiveLotteryStatsResp = {
+    /**
+     * Rows
+     */
+    rows?: Array<LiveLotteryTypeStat>;
+    /**
+     * Total
+     */
+    total?: number;
+    /**
+     * Generated At
+     */
+    generated_at?: number;
+};
+
+/**
+ * LiveLotteryTypeStat
+ *
+ * 按抽奖类型聚合的一行统计。
+ */
+export type LiveLotteryTypeStat = {
+    /**
+     * Lottery Type
+     */
+    lottery_type: string;
+    /**
+     * Total
+     */
+    total?: number;
 };
 
 /**
@@ -1909,6 +2139,20 @@ export const OthersLotDynSortOrderEnum = { /**
 export type OthersLotDynSortOrderEnum = typeof OthersLotDynSortOrderEnum[keyof typeof OthersLotDynSortOrderEnum];
 
 /**
+ * PrerenderConfig
+ *
+ * 对外契约：前端构建期的 SSR 取数目标。
+ */
+export type PrerenderConfig = {
+    /**
+     * Api Target
+     *
+     * 前端构建期 SSR 取数目标（http(s) URL，空串表示使用构建默认值）
+     */
+    api_target?: string;
+};
+
+/**
  * ProgressStatusResp
  */
 export type ProgressStatusResp = {
@@ -2158,6 +2402,20 @@ export type ResponsePaginationItemsChargeLotteryResp = {
 };
 
 /**
+ * ResponsePaginationItems[LiveLotteryItem]
+ */
+export type ResponsePaginationItemsLiveLotteryItem = {
+    /**
+     * Items
+     */
+    items: Array<unknown>;
+    /**
+     * Total
+     */
+    total: number;
+};
+
+/**
  * ResponsePaginationItems[LiveLotteryResp]
  */
 export type ResponsePaginationItemsLiveLotteryResp = {
@@ -2357,6 +2615,7 @@ export type SchedulerJobDetailModel = {
  * - OTHER_DYN: other_dyn
  * - REFRESH_BILI_OFFICIAL: refresh_bili_official
  * - REFRESH_BILI_RESERVE: refresh_bili_reserve
+ * - LIVE_LOTTERY: live_lottery
  */
 export const ScrapyTypeEnum = {
     /**
@@ -2386,7 +2645,11 @@ export const ScrapyTypeEnum = {
     /**
      * REFRESH_BILI_RESERVE
      */
-    REFRESH_BILI_RESERVE: 'refresh_bili_reserve'
+    REFRESH_BILI_RESERVE: 'refresh_bili_reserve',
+    /**
+     * LIVE_LOTTERY
+     */
+    LIVE_LOTTERY: 'live_lottery'
 } as const;
 
 /**
@@ -2400,6 +2663,7 @@ export const ScrapyTypeEnum = {
  * - OTHER_DYN: other_dyn
  * - REFRESH_BILI_OFFICIAL: refresh_bili_official
  * - REFRESH_BILI_RESERVE: refresh_bili_reserve
+ * - LIVE_LOTTERY: live_lottery
  */
 export type ScrapyTypeEnum = typeof ScrapyTypeEnum[keyof typeof ScrapyTypeEnum];
 
@@ -2581,6 +2845,36 @@ export type StandardResponseCrawlerPushState = {
 };
 
 /**
+ * StandardResponse[DataReportDetail]
+ */
+export type StandardResponseDataReportDetail = {
+    /**
+     * Code
+     */
+    code?: number;
+    /**
+     * Msg
+     */
+    msg?: string;
+    data?: DataReportDetail | null;
+};
+
+/**
+ * StandardResponse[DataReportListResp]
+ */
+export type StandardResponseDataReportListResp = {
+    /**
+     * Code
+     */
+    code?: number;
+    /**
+     * Msg
+     */
+    msg?: string;
+    data?: DataReportListResp | null;
+};
+
+/**
  * StandardResponse[GlobalSchedulerStatusModel]
  */
 export type StandardResponseGlobalSchedulerStatusModel = {
@@ -2608,6 +2902,21 @@ export type StandardResponseIpInfoResp = {
      */
     msg?: string;
     data?: IpInfoResp | null;
+};
+
+/**
+ * StandardResponse[LiveLotteryStatsResp]
+ */
+export type StandardResponseLiveLotteryStatsResp = {
+    /**
+     * Code
+     */
+    code?: number;
+    /**
+     * Msg
+     */
+    msg?: string;
+    data?: LiveLotteryStatsResp | null;
 };
 
 /**
@@ -2728,6 +3037,21 @@ export type StandardResponseResponsePaginationItemsChargeLotteryResp = {
      */
     msg?: string;
     data?: ResponsePaginationItemsChargeLotteryResp | null;
+};
+
+/**
+ * StandardResponse[ResponsePaginationItems[LiveLotteryItem]]
+ */
+export type StandardResponseResponsePaginationItemsLiveLotteryItem = {
+    /**
+     * Code
+     */
+    code?: number;
+    /**
+     * Msg
+     */
+    msg?: string;
+    data?: ResponsePaginationItemsLiveLotteryItem | null;
 };
 
 /**
@@ -3629,6 +3953,10 @@ export type AllLotScrapyStatusRespWritable = {
      * Topic Scrapy Status
      */
     topic_scrapy_status: StatsPluginWritable | ProgressStatusRespWritable | null;
+    /**
+     * Live Lottery Scrapy Status
+     */
+    live_lottery_scrapy_status: StatsPluginWritable | ProgressStatusRespWritable | null;
     [key: string]: unknown;
 };
 
@@ -5674,6 +6002,118 @@ export type GetLiveLotteryApiV1LotteryDatabaseBiliGetLiveLotteryGetResponses = {
 
 export type GetLiveLotteryApiV1LotteryDatabaseBiliGetLiveLotteryGetResponse = GetLiveLotteryApiV1LotteryDatabaseBiliGetLiveLotteryGetResponses[keyof GetLiveLotteryApiV1LotteryDatabaseBiliGetLiveLotteryGetResponses];
 
+export type GetLiveLotteryListApiV1LotteryDatabaseBiliGetLiveLotteryListGetData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Page Num
+         *
+         * 页码，从 1 开始
+         */
+        page_num?: number;
+        /**
+         * Page Size
+         *
+         * 每页数量，最大 100
+         */
+        page_size?: number;
+        /**
+         * Lottery Type
+         *
+         * 抽奖类型: gold_box / anchor / red_pocket / popular_red_pocket，不传为全部
+         */
+        lottery_type?: string | null;
+        /**
+         * Room Id
+         *
+         * 直播间 id
+         */
+        room_id?: number | null;
+        /**
+         * Status
+         *
+         * 抽奖状态：-1=跨类型进行中（默认口径由前端显式传入）；其他值按类型原始 status 精确匹配；不传=全部（进行中置顶）
+         */
+        status?: number | null;
+        /**
+         * Keyword
+         *
+         * 关键词（标题 / 礼物 / 奖品 / 发送者）
+         */
+        keyword?: string | null;
+        /**
+         * Sort By
+         *
+         * 排序字段: id/start_time/end_time/first_seen_at/last_seen_at
+         */
+        sort_by?: string;
+        /**
+         * Sort Order
+         *
+         * 排序方向: asc/desc
+         */
+        sort_order?: string;
+        /**
+         * T
+         *
+         * 防缓存时间戳（前端传当前毫秒时间戳 Date.now()）；后端不使用该值，仅用于让每次 URL 不同以绕过浏览器/CDN 缓存
+         */
+        t?: number | null;
+    };
+    url: '/api/v1/lottery_database/bili/GetLiveLotteryList';
+};
+
+export type GetLiveLotteryListApiV1LotteryDatabaseBiliGetLiveLotteryListGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetLiveLotteryListApiV1LotteryDatabaseBiliGetLiveLotteryListGetError = GetLiveLotteryListApiV1LotteryDatabaseBiliGetLiveLotteryListGetErrors[keyof GetLiveLotteryListApiV1LotteryDatabaseBiliGetLiveLotteryListGetErrors];
+
+export type GetLiveLotteryListApiV1LotteryDatabaseBiliGetLiveLotteryListGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: StandardResponseResponsePaginationItemsLiveLotteryItem;
+};
+
+export type GetLiveLotteryListApiV1LotteryDatabaseBiliGetLiveLotteryListGetResponse = GetLiveLotteryListApiV1LotteryDatabaseBiliGetLiveLotteryListGetResponses[keyof GetLiveLotteryListApiV1LotteryDatabaseBiliGetLiveLotteryListGetResponses];
+
+export type GetLiveLotteryStatsApiV1LotteryDatabaseBiliGetLiveLotteryStatsGetData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * T
+         *
+         * 防缓存时间戳（前端传当前毫秒时间戳 Date.now()）；后端不使用该值，仅用于让每次 URL 不同以绕过浏览器/CDN 缓存
+         */
+        t?: number | null;
+    };
+    url: '/api/v1/lottery_database/bili/GetLiveLotteryStats';
+};
+
+export type GetLiveLotteryStatsApiV1LotteryDatabaseBiliGetLiveLotteryStatsGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetLiveLotteryStatsApiV1LotteryDatabaseBiliGetLiveLotteryStatsGetError = GetLiveLotteryStatsApiV1LotteryDatabaseBiliGetLiveLotteryStatsGetErrors[keyof GetLiveLotteryStatsApiV1LotteryDatabaseBiliGetLiveLotteryStatsGetErrors];
+
+export type GetLiveLotteryStatsApiV1LotteryDatabaseBiliGetLiveLotteryStatsGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: StandardResponseLiveLotteryStatsResp;
+};
+
+export type GetLiveLotteryStatsApiV1LotteryDatabaseBiliGetLiveLotteryStatsGetResponse = GetLiveLotteryStatsApiV1LotteryDatabaseBiliGetLiveLotteryStatsGetResponses[keyof GetLiveLotteryStatsApiV1LotteryDatabaseBiliGetLiveLotteryStatsGetResponses];
+
 export type GetTopicLotteryApiV1LotteryDatabaseBiliGetTopicLotteryGetData = {
     body?: never;
     path?: never;
@@ -6271,6 +6711,94 @@ export type GetOthersLotDynDetailListApiV1LotteryDatabaseBiliGetOthersLotDynDeta
 
 export type GetOthersLotDynDetailListApiV1LotteryDatabaseBiliGetOthersLotDynDetailListGetResponse = GetOthersLotDynDetailListApiV1LotteryDatabaseBiliGetOthersLotDynDetailListGetResponses[keyof GetOthersLotDynDetailListApiV1LotteryDatabaseBiliGetOthersLotDynDetailListGetResponses];
 
+export type GetDataReportListApiV1LotteryDatabaseBiliGetDataReportListGetData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Page Num
+         *
+         * 页码，从 1 开始
+         */
+        page_num?: number;
+        /**
+         * Page Size
+         *
+         * 每页条数，默认 20，最大 100
+         */
+        page_size?: number;
+        /**
+         * Period Type
+         *
+         * 报告粒度筛选：week / month，不传为全部
+         */
+        period_type?: string | null;
+        /**
+         * T
+         *
+         * 防缓存时间戳（前端传当前毫秒时间戳 Date.now()）；后端不使用该值，仅用于让每次 URL 不同以绕过浏览器/CDN 缓存
+         */
+        t?: number | null;
+    };
+    url: '/api/v1/lottery_database/bili/GetDataReportList';
+};
+
+export type GetDataReportListApiV1LotteryDatabaseBiliGetDataReportListGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetDataReportListApiV1LotteryDatabaseBiliGetDataReportListGetError = GetDataReportListApiV1LotteryDatabaseBiliGetDataReportListGetErrors[keyof GetDataReportListApiV1LotteryDatabaseBiliGetDataReportListGetErrors];
+
+export type GetDataReportListApiV1LotteryDatabaseBiliGetDataReportListGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: StandardResponseDataReportListResp;
+};
+
+export type GetDataReportListApiV1LotteryDatabaseBiliGetDataReportListGetResponse = GetDataReportListApiV1LotteryDatabaseBiliGetDataReportListGetResponses[keyof GetDataReportListApiV1LotteryDatabaseBiliGetDataReportListGetResponses];
+
+export type GetDataReportDetailApiV1LotteryDatabaseBiliGetDataReportDetailGetData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Report Id
+         *
+         * data_report.reportId（互动资源 bizId）
+         */
+        report_id: number;
+        /**
+         * T
+         *
+         * 防缓存时间戳（前端传当前毫秒时间戳 Date.now()）；后端不使用该值，仅用于让每次 URL 不同以绕过浏览器/CDN 缓存
+         */
+        t?: number | null;
+    };
+    url: '/api/v1/lottery_database/bili/GetDataReportDetail';
+};
+
+export type GetDataReportDetailApiV1LotteryDatabaseBiliGetDataReportDetailGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetDataReportDetailApiV1LotteryDatabaseBiliGetDataReportDetailGetError = GetDataReportDetailApiV1LotteryDatabaseBiliGetDataReportDetailGetErrors[keyof GetDataReportDetailApiV1LotteryDatabaseBiliGetDataReportDetailGetErrors];
+
+export type GetDataReportDetailApiV1LotteryDatabaseBiliGetDataReportDetailGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: StandardResponseDataReportDetail;
+};
+
+export type GetDataReportDetailApiV1LotteryDatabaseBiliGetDataReportDetailGetResponse = GetDataReportDetailApiV1LotteryDatabaseBiliGetDataReportDetailGetResponses[keyof GetDataReportDetailApiV1LotteryDatabaseBiliGetDataReportDetailGetResponses];
+
 export type GetSingleScrapyStatusApiV1LotteryDatabaseBiliGetSingleScrapyStatusGetData = {
     body?: never;
     path?: never;
@@ -6811,6 +7339,55 @@ export type ReplaceLlmConfigLlmConfigPutResponses = {
 };
 
 export type ReplaceLlmConfigLlmConfigPutResponse = ReplaceLlmConfigLlmConfigPutResponses[keyof ReplaceLlmConfigLlmConfigPutResponses];
+
+export type GetPrerenderConfigPrerenderConfigGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/prerender/config';
+};
+
+export type GetPrerenderConfigPrerenderConfigGetResponses = {
+    /**
+     * Response Get Prerender Config Prerender Config Get
+     *
+     * Successful Response
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type GetPrerenderConfigPrerenderConfigGetResponse = GetPrerenderConfigPrerenderConfigGetResponses[keyof GetPrerenderConfigPrerenderConfigGetResponses];
+
+export type SetPrerenderConfigPrerenderConfigPutData = {
+    body: PrerenderConfig;
+    path?: never;
+    query?: never;
+    url: '/prerender/config';
+};
+
+export type SetPrerenderConfigPrerenderConfigPutErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SetPrerenderConfigPrerenderConfigPutError = SetPrerenderConfigPrerenderConfigPutErrors[keyof SetPrerenderConfigPrerenderConfigPutErrors];
+
+export type SetPrerenderConfigPrerenderConfigPutResponses = {
+    /**
+     * Response Set Prerender Config Prerender Config Put
+     *
+     * Successful Response
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type SetPrerenderConfigPrerenderConfigPutResponse = SetPrerenderConfigPrerenderConfigPutResponses[keyof SetPrerenderConfigPrerenderConfigPutResponses];
 
 export type ExportLlmConfigLlmConfigExportGetData = {
     body?: never;

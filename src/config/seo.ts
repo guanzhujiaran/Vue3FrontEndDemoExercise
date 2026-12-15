@@ -77,7 +77,7 @@ export const ROUTE_SEO: Record<string, RouteSeoOverride> = {
   },
   [RouteName.LOTTERY_HOME]: {
     description:
-      'B站抽奖数据首页：官方抽奖、预约抽奖、充电抽奖、话题抽奖与中奖名人堂的统一入口，按开奖时间与热度筛选。',
+      'B站抽奖数据首页：官方抽奖、预约抽奖、充电抽奖、话题抽奖、直播抽奖与中奖名人堂的统一入口，按开奖时间与热度筛选。',
     keywords: ['B站抽奖', '抽奖首页', '抽奖汇总', '开奖时间', 'bilibili lottery']
   },
   [RouteName.SCRAPY_STAT]: {
@@ -105,6 +105,11 @@ export const ROUTE_SEO: Record<string, RouteSeoOverride> = {
     description: 'B站话题抽奖汇总：带话题的抽奖动态清单，按话题聚合查看开奖时间与奖品。',
     keywords: ['话题抽奖', 'B站话题活动', '抽奖话题']
   },
+  [RouteName.LIVE_LOTTERY]: {
+    description:
+      'B站直播抽奖数据：按直播间采集的金宝箱、天选时刻、红包与人气红包，含抽奖状态、开始结束时间与奖品信息。',
+    keywords: ['直播抽奖', '天选时刻', '金宝箱', '直播红包', '人气红包', 'B站直播']
+  },
   [RouteName.LOTTERY_CARD_DETAIL]: {
     description: 'B站抽奖卡片详情：开奖时间、奖品清单、参与条件与原动态跳转，支持点赞收藏与评论。',
     keywords: ['抽奖详情', '开奖时间', '奖品清单', 'B站抽奖'],
@@ -122,9 +127,28 @@ export const ROUTE_SEO: Record<string, RouteSeoOverride> = {
     description: '山姆会员商店商品数据查询：商品价格、规格、评分与评价信息，支持关键词检索。',
     keywords: ['山姆会员店', '山姆商品', '商品价格查询', 'Sam’s Club']
   },
+  [RouteName.RPA_INTRO]: {
+    description:
+      'RPA 浏览器功能介绍：把重复操作变成可复用的工作流，支持可视化编排、真实浏览器执行、实时视频流观测与定时调度，重复执行不消耗大模型 token。',
+    keywords: ['RPA', '浏览器自动化', '工作流编排', '网页自动化', '无代码自动化']
+  },
   [RouteName.CHANGE_LOG]: {
     description: 'BiliExplosion 更新日志：各版本的功能新增、体验优化与问题修复记录。',
     keywords: ['更新日志', '版本记录', 'changelog']
+  },
+  // 数据报告（周报 / 月报）：系统按抽奖数据自动生成，是站点的原创数据解读内容
+  [RouteName.DATA_REPORT_LIST]: {
+    description:
+      'BiliExplosion 数据报告：按周 / 月自动汇总 B 站公开抽奖的收录量、参与人数、开奖与中奖情况，并解读类型分布与互动趋势。',
+    keywords: ['B站抽奖周报', 'B站抽奖月报', '抽奖数据报告', '中奖统计', '抽奖趋势']
+  },
+  [RouteName.DATA_REPORT_DETAIL]: {
+    description:
+      'B站抽奖数据报告详情：本期概览、类型与趋势、亮点与异常、统计口径说明，支持点赞、收藏、评论与分享。',
+    keywords: ['抽奖周报', '抽奖月报', '中奖数据', '抽奖数据解读'],
+    ogType: 'article',
+    // 详情页按 reportId 取数，缺失时是空壳，交给 useRouteSeo 输出 noindex
+    requiredQuery: ['reportId']
   },
   // 动态详情 / 用户空间是 UGC 页面，SEO 价值最高：匿名可读，允许收录
   MOMENT_DETAIL: {

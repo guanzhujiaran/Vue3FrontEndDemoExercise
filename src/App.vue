@@ -38,6 +38,22 @@ const routeViewKey = computed(() => {
 })
 
 /**
+ * 是否启用「一屏一板块」的分块滚动。
+ *
+ * 滚动发生在全局 el-scrollbar 的 wrap 上（不是 window），所以只能由 App.vue
+ * 按路由给 wrap 挂 class；页面内用 `.app-section` 标记板块（见 app-tailwind.css）。
+ */
+const isSectionScroll = computed(() => route.meta.sectionScroll === true)
+
+/** 分块滚动容器的 class：proximity 模式用于报告这类长板块页面，避免强制吸附卡住滚动 */
+const sectionScrollWrapClass = computed(() => {
+  if (!isSectionScroll.value) return ''
+  return route.meta.sectionScrollMode === 'proximity'
+    ? 'app-section-scroll app-section-scroll--proximity'
+    : 'app-section-scroll'
+})
+
+/**
  * 是否渲染主布局骨架。
  *
  * 初值必须是 `true`：SSR / 预渲染阶段若不渲染，静态 HTML 就是空壳（SEO 与首屏都退化）。
@@ -261,7 +277,8 @@ onMounted(() => localeStore.applyBrowserLocale())
       <div class="app-viewport"
         :style="{ '--app-content-scale': content_scale, '--app-content-height': `${content_height}px`, height: `${window_height}px` }">
         <el-scrollbar class="app-viewport__inner smallest-width w-full" view-class="min-h-full flex flex-col"
-          :height="content_height" @scroll="onScrollbarScroll">
+          :wrap-class="sectionScrollWrapClass" :height="content_height"
+          @scroll="onScrollbarScroll">
         <!-- 安全区内边距直接落在元素上（preflight 已统一 box-sizing: border-box，无需重复声明） -->
         <div
           class="site-layout w-full flex-1 flex flex-col pt-[env(safe-area-inset-top,0px)] pr-[env(safe-area-inset-right,0px)] pb-[env(safe-area-inset-bottom,0px)] pl-[env(safe-area-inset-left,0px)]">

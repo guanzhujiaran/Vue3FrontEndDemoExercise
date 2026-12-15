@@ -5,7 +5,7 @@ import type { ScrapyStatus, OfficialScrapyStatus } from '@/models/api/lottery/lo
 import type { ScrapyTypeEnum } from '@/api/bili_lottery_data/hey-api'
 import lottery_database_bili_api from '@/api/lottery_data/bili/lottery_database_bili_api'
 
-type CrawlerKey = 'official' | 'reserve' | 'topic' | 'others' | 'dyn'
+type CrawlerKey = 'official' | 'reserve' | 'topic' | 'others' | 'dyn' | 'live'
 
 const props = withDefaults(
   defineProps<{
@@ -24,6 +24,7 @@ const mapping: Record<CrawlerKey, { label: string; scrapyName: ScrapyTypeEnum }>
   topic: { label: '话题抽奖爬虫', scrapyName: 'topic' },
   others: { label: '空间抽奖爬虫', scrapyName: 'other_space' },
   dyn: { label: '动态抽奖爬虫', scrapyName: 'dyn' },
+  live: { label: '直播抽奖爬虫', scrapyName: 'live_lottery' },
 }
 
 const is_loading = ref(false)
@@ -77,7 +78,7 @@ onMounted(() => {
   -->
   <ClientOnly>
 
-  <div class="rounded-lg border border-border-light bg-bg-page px-4 py-2.5">
+  <div class="bili-scrapy-status-mini rounded-lg border border-border-light bg-bg-page px-4 py-2.5">
     <div class="flex items-center justify-between gap-3">
       <div class="flex items-center gap-2">
         <span

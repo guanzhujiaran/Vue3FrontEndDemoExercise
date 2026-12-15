@@ -12,9 +12,9 @@
  *
  * 归档后目录不存在，构建流程直接创建即可，也不会再触发任何清理动作。
  */
-import { existsSync, renameSync } from 'node:fs'
+import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 
 const ROOT = process.cwd()
 
@@ -50,3 +50,53 @@ for (const target of TARGETS) {
 }
 
 if (!archivedCount) console.log('[prepare-build] 无需处理（目标目录均不存在）')
+
+/**
+ * 把后台配置的「预渲染 API 目标」写入 .env.prod。
+ *
+ * 事实来源是 crawler 的 runtime/prerender_config.json（与 llm_apis.json 同目录，
+ * 后台「LLM 配置」页底部可改）。nuxt.config.ts 在读取 .env.prod 后把这个值注入
+ * Nitro 的 __SSR_API_TARGET__，构建期 SSR 取数就能落在新地址上。
+ *
+ * 没有配置文件时保持现状（尊重命令行传入的 PRERENDER_API_TARGET / 旧 .env.prod）；
+ * 文件存在但 api_target 为空则是「后台明确清空」，此时移除该行回退默认目标。
+ */
+function syncPrerenderTarget() {
+  const runtimeDir = process.env.CRAWLER_RUNTIME_DIR
+    ? resolve(ROOT, process.env.CRAWLER_RUNTIME_DIR)
+    : join(dirname(ROOT), 'docker_vol', 'fastapi', 'runtime_dev')
+  const configPath = join(runtimeDir, 'prerender_config.json')
+  if (!existsSync(configPath)) {
+    console.log('[prepare-build] 未发现 crawler 预渲染配置，沿用现有构建目标')
+    return
+  }
+
+  let target = ''
+  try {
+    target = String(JSON.parse(readFileSync(configPath, 'utf8')).api_target ?? '')
+      .trim()
+      .replace(/\/+$/, '')
+  } catch (error) {
+    console.warn(`[prepare-build] 预渲染配置损坏（继续构建）：${configPath}：${error?.message ?? error}`)
+    return
+  }
+
+  const envPath = join(ROOT, '.env.prod')
+  if (!existsSync(envPath)) {
+    console.warn('[prepare-build] .env.prod 不存在，跳过预渲染目标同步')
+    return
+  }
+
+  const text = readFileSync(envPath, 'utf8')
+  const trailingNewline = text.endsWith('\n')
+  const lines = text.split(/\r?\n/)
+  if (trailingNewline && lines.at(-1) === '') lines.pop()
+  const kept = lines.filter((line) => !/^\s*PRERENDER_API_TARGET\s*=/.test(line))
+  if (target) kept.push(`PRERENDER_API_TARGET=${target}`)
+  writeFileSync(envPath, kept.join('\n') + (trailingNewline ? '\n' : ''), 'utf8')
+  console.log(
+    `[prepare-build] ${target ? `已同步后台配置的预渲染目标：${target}` : '后台已清空预渲染目标，构建回退默认值'}`
+  )
+}
+
+syncPrerenderTarget()

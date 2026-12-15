@@ -7,9 +7,7 @@
     >
       <div class="flex flex-col gap-6 rounded-lg bg-bg p-5 sm:p-6">
         <div class="flex flex-1 space-y-4">
-          <BiliPageHeader title="第三方抽奖动态" description="B 站第三方（非官方号）发布的抽奖动态列表" tag-text="第三方抽奖" tag-type="" />
-
-          <div class="grid grid-cols-3 gap-3 flex-1 pl-20 sm:pl-10 md:pl-15">
+          <div class="grid grid-cols-3 gap-3 flex-1">
             <el-statistic
               class="stat-card"
               title="筛选结果"

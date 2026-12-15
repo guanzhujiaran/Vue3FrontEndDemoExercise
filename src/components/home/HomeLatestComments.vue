@@ -28,6 +28,8 @@ function typeLabel(type: InteractionBizTypeEnum): string {
       return t('home.typeLottery')
     case InteractionBizTypeEnum.OTHERS_LOT_DYN:
       return t('home.typeOthersLotDyn')
+    case InteractionBizTypeEnum.DATA_REPORT:
+      return t('home.typeDataReport')
     case InteractionBizTypeEnum.RPA_ACTION:
       return t('home.typeRpaAction')
     case InteractionBizTypeEnum.RPA_WORKFLOW:

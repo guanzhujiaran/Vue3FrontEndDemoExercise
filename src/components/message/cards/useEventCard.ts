@@ -55,7 +55,9 @@ const RESOURCE_TYPE_NAME_KEY: Partial<Record<InteractionBizTypeEnum, string>> = 
   [InteractionBizTypeEnum.RPA_ACTION]: 'message.resourceRpaAction',
   [InteractionBizTypeEnum.RPA_WORKFLOW]: 'message.resourceRpaWorkflow',
   [InteractionBizTypeEnum.RPA_BROWSER]: 'message.resourceRpaBrowser',
-  [InteractionBizTypeEnum.RPA_PLUGIN]: 'message.resourceRpaPlugin'
+  [InteractionBizTypeEnum.RPA_PLUGIN]: 'message.resourceRpaPlugin',
+  // 数据报告（周报 / 月报）：系统生成，无个人作者
+  [InteractionBizTypeEnum.DATA_REPORT]: 'message.resourceDataReport'
 }
 
 /** 未知 / 缺省 resource_type 的兜底名称 key（后端兜底 InteractionBizTypeEnum.DYNAMIC） */

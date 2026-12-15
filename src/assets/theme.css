@@ -413,6 +413,31 @@
   /* ==================== 消息中心（Element Plus 无对应色的特殊色号） ==================== */
   --color-msg-pink: #ff6699;
 
+  /* ==================== B 站直播抽奖福袋（源自 live-lottery 官方 CSS） ==================== */
+  --color-bili-lottery-panel: #fff7ef;
+  --color-bili-lottery-purple: #4121ba;
+  --color-bili-lottery-purple-light: rgba(64, 33, 186, 0.2);
+  --color-bili-lottery-action: #7b30ff;
+  --color-bili-lottery-countdown: #da9236;
+
+  /* 直播抽奖过期消失动画（约 1 秒，结束后由占位保持布局） */
+  --animate-live-lottery-expire: live-lottery-expire 0.9s ease-in forwards;
+
+  @keyframes live-lottery-expire {
+    0% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    70% {
+      opacity: 0.25;
+      transform: scale(0.96);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+  }
+
   /* ==================== 侧边栏折叠/展开布丁弹性动画 ==================== */
   /* 侧边栏果冻摇摆（scaleX 挤压回弹，duang duang 布丁感） */
   --animate-sidenav-jelly: bili-sidenav-jelly 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);

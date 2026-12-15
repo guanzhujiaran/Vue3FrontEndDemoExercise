@@ -19,6 +19,16 @@ export const LOTTERY_COMMENT_TYPE: CommentType = InteractionBizTypeEnum.LOTTERY
  */
 export const OTHERS_LOT_DYN_COMMENT_TYPE: CommentType = InteractionBizTypeEnum.OTHERS_LOT_DYN
 
+/**
+ * 数据报告（bizType = 17，`data_report`）。
+ *
+ * 周报 / 月报由 crawler 定时任务按抽奖数据自动生成，**没有个人作者**，
+ * 与用户发布的动态（DYNAMIC）是两个独立资源：点赞 / 收藏 / 评论 / 分享
+ * 全部按 bizType 分流，详情页也走独立路由 `数据报告详情`。
+ */
+export const DATA_REPORT_BIZ_TYPE = InteractionBizTypeEnum.DATA_REPORT
+export const DATA_REPORT_COMMENT_TYPE: CommentType = InteractionBizTypeEnum.DATA_REPORT
+
 /** 卡片归一化类型 → 互动 / 评论区 bizType（第三方抽奖动态单开命名空间，其余按 LOTTERY）。 */
 export function interactionBizTypeOf(
   lotteryType: string | null | undefined

@@ -38,7 +38,8 @@ export const generated = {
       typeRpaWorkflow: 'RPA流程',
       typeRpaBrowser: 'RPA浏览器',
       typeRpaPlugin: 'RPA插件',
-      typeOthersLotDyn: '第三方抽奖'
+      typeOthersLotDyn: '第三方抽奖',
+      typeDataReport: '数据报告'
     },
     network: {
       title: '网络连接诊断',
@@ -103,7 +104,8 @@ export const generated = {
       typeRpaWorkflow: 'RPA Workflow',
       typeRpaBrowser: 'RPA Browser',
       typeRpaPlugin: 'RPA Plugin',
-      typeOthersLotDyn: 'Third-party Lottery'
+      typeOthersLotDyn: 'Third-party Lottery',
+      typeDataReport: 'Data Reports'
     },
     network: {
       title: 'Network Connection Diagnostics',
@@ -168,7 +170,8 @@ export const generated = {
       typeRpaWorkflow: 'RPA流程',
       typeRpaBrowser: 'RPA瀏覽器',
       typeRpaPlugin: 'RPA外掛',
-      typeOthersLotDyn: '第三方抽獎'
+      typeOthersLotDyn: '第三方抽獎',
+      typeDataReport: '資料報告'
     },
     network: {
       title: '網路連線診斷',
@@ -232,7 +235,8 @@ export const generated = {
       typeRpaWorkflow: 'RPAフロー',
       typeRpaBrowser: 'RPAブラウザ',
       typeRpaPlugin: 'RPAプラグイン',
-      typeOthersLotDyn: '第三者抽選'
+      typeOthersLotDyn: '第三者抽選',
+      typeDataReport: 'データレポート'
     },
     network: {
       title: 'ネットワーク接続診断',
@@ -297,7 +301,8 @@ export const generated = {
       typeRpaWorkflow: 'RPA 흐름',
       typeRpaBrowser: 'RPA 브라우저',
       typeRpaPlugin: 'RPA 플러그인',
-      typeOthersLotDyn: '서드파티 추첨'
+      typeOthersLotDyn: '서드파티 추첨',
+      typeDataReport: '데이터 리포트'
     },
     network: {
       title: '네트워크 연결 진단',
@@ -618,6 +623,7 @@ export const messageNs = {
     likeMultiple: '等总计{count}人赞了我的{target}',
     resourceDynamic: '动态',
     resourceLottery: '抽奖',
+    resourceDataReport: '数据报告',
     resourceRpaAction: '自动化操作',
     resourceRpaWorkflow: '工作流',
     resourceRpaBrowser: '浏览器',
@@ -909,6 +915,7 @@ export const messageNs = {
     likeMultiple: 'and {count} others liked my {target}',
     resourceDynamic: 'dynamic',
     resourceLottery: 'lottery',
+    resourceDataReport: 'data report',
     resourceRpaAction: 'automation action',
     resourceRpaWorkflow: 'workflow',
     resourceRpaBrowser: 'browser',
@@ -1200,6 +1207,7 @@ export const messageNs = {
     likeMultiple: '等總計{count}人讚了我的{target}',
     resourceDynamic: '動態',
     resourceLottery: '抽獎',
+    resourceDataReport: '資料報告',
     resourceRpaAction: '自動化操作',
     resourceRpaWorkflow: '工作流',
     resourceRpaBrowser: '瀏覽器',
@@ -1491,6 +1499,7 @@ export const messageNs = {
     likeMultiple: 'など計{count}人が私の{target}にいいねしました',
     resourceDynamic: 'ダイナミック',
     resourceLottery: '抽選',
+    resourceDataReport: 'データレポート',
     resourceRpaAction: '自動化アクション',
     resourceRpaWorkflow: 'ワークフロー',
     resourceRpaBrowser: 'ブラウザ',
@@ -1784,6 +1793,7 @@ export const messageNs = {
     likeMultiple: '등 총 {count}명이 내 {target}에 좋아요를 눌렀습니다',
     resourceDynamic: '다이나믹',
     resourceLottery: '추첨',
+    resourceDataReport: '데이터 리포트',
     resourceRpaAction: '자동화 액션',
     resourceRpaWorkflow: '워크플로',
     resourceRpaBrowser: '브라우저',

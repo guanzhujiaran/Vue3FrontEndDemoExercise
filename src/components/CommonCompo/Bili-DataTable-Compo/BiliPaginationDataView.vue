@@ -25,7 +25,7 @@
       </div>
       <!-- 分页控件在加载时仍保留，方便继续翻页 -->
       <BiliPagination
-        v-if="!error && props.data.length > 0"
+        v-if="props.showPagination && !error && props.data.length > 0"
         class="pagination flex-wrap justify-center gap-y-2" size="large" background :layout="paginationLayout"
         :total="props.total" v-model:current-page="current_page" :pager-count="5" />
       <bili-empty class="bg-bg rounded-lg" v-if="props.data.length === 0 && !error && !loading"
@@ -68,6 +68,8 @@ interface Props {
   autoHandleError?: boolean
   // 挂载时是否弹「加载数据中！」提示：独立面板（首页轮播等）不需要，默认保持原行为
   showMountToast?: boolean
+  // 是否显示分页控件：实时全量列表（无分页语义）可关闭，默认保持原行为
+  showPagination?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -75,7 +77,8 @@ const props = withDefaults(defineProps<Props>(), {
   total: 0,
   page_size: 10,
   autoHandleError: true,
-  showMountToast: true
+  showMountToast: true,
+  showPagination: true
 })
 
 const empty_msg = defineModel<string>('EmptyMsg', { default: '暂无数据' })

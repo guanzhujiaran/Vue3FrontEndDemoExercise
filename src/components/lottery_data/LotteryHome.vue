@@ -3,7 +3,7 @@ import { ref, computed, inject } from 'vue'
 import type { Component } from 'vue'
 import router from '@/router'
 import { ElMessageBox } from 'element-plus'
-import { Setting, DataAnalysis, Trophy, Promotion, Lightning, CreditCard, ChatDotRound, Share } from '@element-plus/icons-vue'
+import { Setting, DataAnalysis, Trophy, Promotion, Lightning, CreditCard, ChatDotRound, Share, VideoCamera } from '@element-plus/icons-vue'
 import { useInject, KeysEnum } from '@/models/base/provide_model.ts'
 import type { UserNavModel } from '@/models/user/user_model.ts'
 import { openGlobalLoginModalKey } from '@/models/inject/inject_type.ts'
@@ -68,6 +68,20 @@ const allNavigationItems: NavigationItem[] = [
     description: 'B站话题活动抽奖数据',
     path: '/app/lot-data/bili-data/topic',
     icon: ChatDotRound,
+    color: 'var(--color-gradient-lottery-item)'
+  },
+  {
+    title: '直播抽奖',
+    description: 'B站直播间金宝箱、天选时刻、红包与人气红包数据',
+    path: '/app/lot-data/bili-data/live',
+    icon: VideoCamera,
+    color: 'var(--color-gradient-lottery-item)'
+  },
+  {
+    title: '数据报告',
+    description: '按周 / 月自动汇总的 B 站抽奖数据报告',
+    path: '/app/lot-data/bili-data/report',
+    icon: DataAnalysis,
     color: 'var(--color-gradient-lottery-item)'
   },
   {

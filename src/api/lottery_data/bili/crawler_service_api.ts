@@ -4,8 +4,9 @@
  * crawler 的 `/api/v1/background_service/*` 无鉴权且网关不转发，
  * 前端只认 be-message 的管理端代理（需管理员登录）。
  *
- * 服务名取值同 crawler `BackgroundServiceName`，页面使用到的 5 个：
- * GET_DYN / GET_TOPIC / GET_RESERVE_INFO / REFRESH_BILI_LOTDATA_DATABASE / GET_OTHERS_LOT_DYN。
+ * 服务名取值同 crawler `BackgroundServiceName`，页面使用到的 6 个：
+ * GET_DYN / GET_TOPIC / GET_RESERVE_INFO / REFRESH_BILI_LOTDATA_DATABASE / GET_OTHERS_LOT_DYN /
+ * LIVE_LOTTERY_SCHEDULER。
  */
 import { CrawlerServiceAdminService } from '@/api/community/hey-api'
 import type {

@@ -72,6 +72,7 @@ export interface ScrapyStatusResp {
   reserve_scrapy_status: ScrapyStatus
   official_scrapy_status: OfficialScrapyStatus
   other_space_scrapy_status: OfficialScrapyStatus
+  live_lottery_scrapy_status: ScrapyStatus
 }
 //endregion
 

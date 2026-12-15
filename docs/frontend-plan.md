@@ -188,6 +188,108 @@ const res = await listNotifyApiV1MessageNotifyListGet({ query: { page: 1, size: 
 - [x] **闲置时长 / 倒计时 / pin 展示**：状态接口补齐 `idle_seconds` / `is_pinned` / `pending_termination_at`（**后端修正**：三字段补到**响应模型** `BrowserSessionStatus` 上——此前误加在内部 `BrowserSessionStatusData`，被 `response_model` 序列化时丢弃，故上一轮 SDK 再生也拿不到）；`LiveBox.vue` 显示「已闲置 N 秒」「将在 N 秒后关闭」（本地 1s tick 驱动倒计时）与「自动化任务运行中」标签。
 - **类型口径说明**：`LiveBox.vue` 沿用该文件既有的本地 `SessionStatusEnvelope` 接口读取响应字段（与同文件 `WebrtcStatusResponse` 等一致，不经生成类型），因此本项不阻塞于 SDK 再生；如需改为引用 `types.gen.ts` 生成类型，可在后端修复后再跑一次 SDK 生成并切换。
 
+### Phase 12 — 直播抽奖列表默认进行中 / 全量筛选与三视图（`/app/lot-data/bili-data/live`）
+
+- [x] **默认口径**：`LiveLottery.vue` 首屏按「进行中」取数，显式传 `status=-1`（后端跨类型复合进行中：金宝箱 / 天选 / 人气红包 `status=0`，普通红包 `status=1`，且 `end_time=0 或 > now`）；筛选栏「状态」清空即 `status=null` 看全部，全部视图由后端把进行中记录置顶。
+- [x] **筛选条件元数据**：后端新增 `LiveLotteryFilterMetadata` 并注册到 `GetLotteryFilterParams` 的 `GetLiveLotteryList` 端点；前端复用 `LotteryFilterBar` + `useAsyncData('lot:live_lottery:filterMeta')` 与 SSR payload 复用，暴露类型 / 状态 / 直播间 / 关键词 / 排序字段 / 排序方向。
+- [x] **三种视图**：接入 `LotteryDataTableToolbar` 的卡片 / 表格 / 简略三态切换（`viewMode` 走 `useBiliLotteryRecord().lottery_view_mode` 持久化）；`#contents` 内分别渲染 live 专用卡片、简略行与原 `el-table`，表格新增倒计时列。
+- [x] **动态倒计时与状态**：1s tick（仅客户端，`countdownReady` 防 hydration 不匹配）按秒级 `end_time` 计算「距开奖 / 已结束」，状态文案叠加时间判定（`end_time` 过期即视为已结束），`onUnmounted` 清理定时器。
+- [x] **轮询**：列表默认开启 15s 自动刷新（`document.hidden` 时跳过、`onActivated` / `onDeactivated` 配合 keep-alive），静默刷新不触发整页骨架；工具栏提供开关。
+- [x] **不涉及 SDK 变更**：新增能力全部复用既有 `GetLiveLotteryList` query 参数（`status` 复用 `-1` 哨兵）与既有响应字段，不修改 `hey-api/**` 生成文件。
+
+### Phase 13 — 直播抽奖卡片视觉升级 / 醒目倒计时 / B 站 App 跳转（`/app/lot-data/bili-data/live`）
+
+- [x] **卡片重做**：卡片视图改为分区布局（顶部类型 / 状态 badge + ID，标题，醒目倒计时面板，2×2 明细格，底部「打开直播」按钮 + 直播间链接），渐变底色 + 主题语义类，无 `<style>` / `:style` / 硬编码色值。
+- [x] **醒目倒计时**：倒计时面板用 4xl 大号数字 + 天/时/分/秒分段显示（`end_time` 秒级、1s tick 驱动）；无 `end_time` 时展示「进行中」大字而非占位符，过期显示「已结束」；SSR 首帧与客户端首帧保持一致，挂载后再启用倒计时。
+- [x] **B 站 App 跳转**：`BiliJump.ts` 新增 `getBiliLiveRoomUrl(roomId)` / `gotoBiliLiveRoom(roomId)`（移动端 `bilibili://live/{roomId}`，桌面 `https://live.bilibili.com/{roomId}`）；`LiveLottery.vue` 的 href 保持服务端安全的 H5 地址，点击时现场调用 `openExternalLink(getBiliLiveRoomUrl(...))` 唤起 App，规避 SSR/hydration 属性更新时序问题。
+- [x] **全站 no-referrer 收敛**：本页所有 `<el-link>` / `<a>` 一律走 `LINK_REL` + `LINK_REFERRER_POLICY`，脚本跳转只用 `openExternalLink`，禁止手写 `rel` / `referrerpolicy` 字面量；浏览器实测所有外链 `rel="noopener noreferrer"` / `referrerpolicy="no-referrer"`，`window.open` features 为 `noopener=yes,noreferrer=yes`；`index.html` 的 `<meta name="referrer" content="no-referrer" />` 保持不变。
+
+### Phase 14 — 直播抽奖配色收敛 / 快捷类型筛选 / 实时增量刷新（`/app/lot-data/bili-data/live`）
+
+- [x] **顶部边框回归**：统计 + 筛选区恢复为与其他抽奖页一致的 `overflow-hidden rounded-lg border border-border-light p-px bg-gradient-bili-data`，不再使用加粗的渐变边框。
+- [x] **卡片配色**：倒计时面板去掉橙红渐变，改用主题轻量配色（`border-primary-light-5 bg-primary-light-9 text-primary` 大号数字）；明细格与按钮沿用 `border-border-light` / `bg-bg-page`，不硬编码色值。
+- [x] **快捷类型筛选**：页面上方常驻一排类型快捷按钮（全部 / 金宝箱 / 天选时刻 / 红包 / 人气红包），与统计卡片、折叠筛选栏的 `lottery_type` 三处联动。
+- [x] **进行中不分页**：`status=-1` 视图按 100/页循环拉全量，不显示分页器（`BiliPaginationDataView` 新增通用 `showPagination` 开关）；其他状态仍走普通分页。
+- [x] **实时增量刷新**：维护 `feed: {item, addedRound, addedAt, lastSeenRound}[]`，刷新时根据 id 求差：新抽奖插入顶部并标记当前批次，旧项相对顺序不变；页面只分「本轮新增 / 原有」两组，中间一条分隔线（不按每轮分别切分）；消失的抽奖保留本轮与上轮、到「上上轮」才清除。
+- [x] **刷新一致性**：首屏 payload 一并恢复 `feed` / `roundSeq` / `lastFilterKey`；筛选条件变化才重置批次，纯刷新保留旧项位置；静默轮询不闪骨架，`KeepAlive` 与页面卸载正常清理定时器。
+
+### Phase 15 — 直播抽奖卡片按 B 站天选福袋样式重做（`/app/lot-data/bili-data/live`）
+
+- [x] **参考样式**：按 B 站「天选福袋」弹窗的层次重做卡片：渐变顶部色条 → 类型/状态/ID → 醒目倒计时 badge（数字块 + 「后开奖」）→ 奖品方块 + 标题 + 礼物标签 → 关键信息区 → 一键跳转按钮；配色全部走主题语义类（`msg-pink` / `primary` / `fill-lighter` / `border-border-light`），不硬编码色值。
+- [x] **信息密度**：在紧凑卡片内补充抽奖 ID、直播间 ID、类型、状态、奖品/礼物、发送者、开始/结束时间、最近采集时间；`countdownCompact` 按剩余时长自动切换 `DD:HH:MM:SS` / `HH:MM:SS` / `MM:SS`，过期显示「已结束」，无结束时间显示「进行中」。
+- [x] **尺寸收敛**：`el-card` 用 `body-class="p-3!"` 压缩内边距，栅格增至 `sm:2 / lg:3 / xl:4` 列，字号与间距整体缩小，一屏可见更多条目。
+- [x] **跳转一致**：卡片按钮与直播间链接继续走 `openRoom` / `LINK_REL` + `LINK_REFERRER_POLICY`，移动端唤起 B 站 App，不携带 Referer。
+
+### Phase 16 — 直播抽奖卡片完整对齐 B 站福袋弹窗（`/app/lot-data/bili-data/live`）
+
+> 样式依据：用户提供的 B 站「天选福袋」弹窗截图；REA 实测活跃抽奖直播间，游客态不展开抽奖弹窗，
+> DOM 仅能观察到礼物列表，故弹窗细节以截图为权威参考。
+
+- [x] **结构对齐**：卡片按截图重排为：渐变顶边 → 类型/状态/ID → 居中倒计时数字块 + 「后开奖」→ 奖品方块 + 标题 + 奖品标签 → 浅色条件框（逐行要点）→ 整行主按钮 → 底部说明；不再用 2×2 明细格。
+- [x] **倒计时样式**：数字块用主题主色实心圆角块 + 白色数字，冒号分隔，右侧「后开奖」；无结束时间显示「进行中」，过期显示「已结束」。
+- [x] **奖品区**：左侧方形奖品占位块带 ×1 角标，右侧标题 + 抽奖类型/礼物标签；信息框改为带粉色圆点的逐行要点，保留发送者、直播间、开始/结束时间、状态、最近采集。
+- [x] **按钮与说明**：整行主按钮「打开直播参与」，底部说明「奖品由主播提供，开奖需在直播间内」；直播间链接仍带 no-referrer 并支持移动端 App schema。
+
+### Phase 17 — 按 B 站官方 lottery bundle 源码对齐配色与布局（`/app/lot-data/bili-data/live`）
+
+> 来源：直接从 `live.bilibili.com/p/html/live-lottery/` 拉取官方 Vue SPA 的 CSS/JS chunk。
+> `chunk-65df3d74.821f7b77.css` 中 `data-v-4735c9a8` 为福袋面板：
+> `.container` 背景 `#fff7ef`；`.container-panel` 边框 `2px solid rgba(64,33,186,.2)`；
+> `.content-top .title` 18px/700/`#4121ba`；`.content-count-down` 14px/`#da9236`，数字 18px；
+> `.content-desc-box` 12px/`#333`，`.condition-text` 宽 60px 右对齐；
+> `.content-bottom .submit-button` 宽 104px、圆角 34px、背景 `#7b30ff`。
+> JS 渲染函数为 Vue 2 `render`（`chunk-65df3d74.cfa29537.js` 等），可确认参与条件按 `joinType` 分行展示。
+
+- [x] **主题变量**：`src/assets/theme.css` 新增 B 站抽奖专用语义色（`bili-lottery-panel/purple/purple-light/action/countdown`），组件只使用生成的 Tailwind 语义类，不硬编码色值。
+- [x] **卡片对齐源码**：卡片外框改为米色面板 + 紫色半透明内边框；标题用 18px 紫色粗体 + 紫色描边状态标签；倒计时改为橙色文案 + 18px 数字（`后开奖`）；信息区改为固定 60px 右对齐标签 + 内容的多行；按钮改为 `#7b30ff` 药丸按钮居中，文案「跳转直播间」。
+- [x] **保留能力**：实时批次分组、新旧分隔线、动态状态、倒计时 tick、移动端 App schema 与 no-referrer 跳转全部保留。浏览器计算样式实测：面板 `rgb(255,247,239)`、边框 `rgba(64,33,186,.2)`、按钮 `rgb(123,48,255)`、标题 `rgb(65,33,186)`，与官方 CSS 一致。
+
+### Phase 18 — 参与条件 / 奖品图 / 数量 / B 站倒计时 / 过期动画
+
+> 数据来源：`t_live_lottery.raw_json` 已由爬虫完整保存 B 站 `anchor` 原始字段
+> （`award_num` / `award_image` / `require_type` / `require_value` / `require_text` / `join_type` / `gift_num` / `time`），
+> 但 `LiveLotteryItem` 未透出。B 站源码条件文案映射：
+> `require_type=1` 关注主播；`2` 粉丝勋章等级至少为 N；`3` 大航海等级达到（总督/提督/舰长）；`4` 直播等级至少为 N；`5` 主站等级至少为 N；
+> `join_type=SEND_GIFT` 投喂 `gift_name x gift_num`。倒计时为「开奖倒计时」+ 橙色 18px 时间。
+
+- [x] **后端字段**：`LiveLotteryItem` 增加 `award_num` / `award_image` / `require_type` / `require_value` / `require_text` / `join_type` / `gift_num`，从 `raw_json` 提取；`anchor` 的 `end_time` 用 `last_seen_at + raw.time` 推导，且仅在结果仍未来时采用，避免过期旧记录被误判。
+- [x] **奖品区**：有 `award_image` 时显示真实奖品图（`referrerpolicy=no-referrer`），无图回退占位块；标题旁显示 `award_num` 数量（如「10 份奖品」）。
+- [x] **参与条件**：按 B 站映射把 `require_type/require_value/join_type/gift_name/gift_num` 渲染为「参与条件 / 投喂」行，放在信息框内。
+- [x] **倒计时**：改为 B 站口径「开奖倒计时」+ 橙色 18px 时间（`HH:MM:SS` / `MM:SS`），过期前端动态判定。
+- [x] **过期动画与行清理**：卡片过期后播放 0.9s 消失动画，结束后 `invisible` 占位不重排；`cardBatches` 按响应式 1/2/3/4 列分行，整行卡片全部移除后才删除该行。
+- [x] **字体颜色**：标题/数量标签/条件标签继续使用官方紫色 `#4121ba`，倒计时 `#da9236`，正文使用 `text-text-regular`。
+
+### Phase 19 — 卡片每行列数按容器实测宽度 / 进行中过期过滤
+
+- [x] **列数计算**：`LiveLottery.vue` 不再用固定断点猜列数，改为 `ResizeObserver` 监听卡片容器 `clientWidth`，按 `floor((width + gap) / (CARD_MIN_WIDTH + gap))` 计算列数，并用同一数值同时控制 `grid-cols-N` 与分行切块，保证行内张数恒等于网格列数（1600/1440/1280/1100/900/700/500 实测一致）。
+- [x] **过期过滤**：`GetLiveLotteryList` 的 `status=-1` 条件对 anchor 用 `last_seen_at + raw.time`、普通红包用 `last_seen_at + raw.remain_time` 动态判定，排除已过期/已开奖记录；接口实测进行中从 418 降到 3，且返回项 `end_time` 全部在未来。
+
+### Phase 20 — 补充弹幕口令展示
+
+- [x] **后端字段**：`LiveLotteryItem` 新增 `danmu`，从 `raw_json.danmu` 透出（anchor 的弹幕口令）。
+- [x] **前端展示**：参与条件区增加「弹幕口令」一行，展示 `row.danmu`；无弹幕时不显示。
+- [x] **验证**：接口返回含 `danmu`，卡片信息区实际渲染弹幕文案。
+
+### Phase 21 — 精简卡片信息区时间字段
+
+- [x] **移除最近采集**：卡片信息区不再展示「最近采集」。
+- [x] **开始时间兜底**：`start_time>0` 时才渲染「开始」行；anchor 暂无开始时间，不再显示「开始—」。
+- [x] **验证**：卡片信息区只保留有效的时间字段，浏览器实测无「最近采集」「开始—」。
+
+### Phase 22 — 列表操作说明收进 info 提示
+
+- [x] **移除说明大段文字**：工具栏不再常驻显示「进行中视图不分页…」说明。
+- [x] **info 图标提示**：在「自动刷新」右上角加 info 图标，`el-tooltip` 支持悬浮与点击显示同一段说明；图标走 `src/assets/svgs/audit/ic_info-circle.svg`，已按规范归一化为 `width/height=100%` + `fill=currentColor`。
+- [x] **验证**：说明文字不再占一行；浏览器实测悬浮显示 tooltip、点击（未悬浮时）也能显示完整说明。
+
+---
+
+---
+
+---
+
+---
+
 ---
 
 ## 四、实现规范（必须遵守，与项目既有规则一致）
@@ -210,3 +312,12 @@ const res = await listNotifyApiV1MessageNotifyListGet({ query: { page: 1, size: 
 - 未读汇总（M2）在通知/事件/私信操作后实时更新。
 - `pnpm type-check` 与 `pnpm lint` 零报错。
 - 与 `be-message-service` 联调无 401/403（权限路径符合 `requiresAdmin`/`requiresRoot`）。
+
+### Phase 23 — UP 空间 / 抽奖结果展示与 30 秒自动移除
+
+- [x] **ruid 与双按钮**：`LiveLotteryItem` 透出 `ruid`（直播间 UP uid）；卡片按钮一分为二：「跳转直播间」「UP空间」，均走 B 站 App schema / no-referrer。
+- [x] **抽奖结果**：`status=2` 或 `award_users` 非空时展示 B 站风格结果面板：中奖用户头像、完整昵称、LV 等级（后端 WBI 签名查询，失败时隐藏），点击跳转用户空间；30 秒后自动移除卡片，点击「确认」可提前移除（保留占位，整行清空后删行）。
+- [x] **近期开奖保留**：后端 `status=-1` 对最近 `award_result_visible_seconds`（默认 120s）内开奖的 anchor 短暂保留，确保进行中视图能看到结果。
+- [x] **验证**：全部视图实测结果面板、双按钮、确认移除；等待 31 秒后卡片进入 `live-lottery-card--removed invisible`，自动移除生效。
+
+---

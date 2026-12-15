@@ -21,6 +21,7 @@ export const FEEDBACK_SOURCE = {
   RESERVE_LOTTERY: '预约抽奖',
   CHARGE_LOTTERY: '充电抽奖',
   TOPIC_LOTTERY: '话题抽奖',
+  LIVE_LOTTERY: '直播抽奖',
   OTHERS_LOT_DYN: '第三方抽奖',
   LOTTERY_DATA: '抽奖数据页',
   HOME: '首页',

@@ -5824,6 +5824,7 @@ export type InteractionActionTypeEnum = typeof InteractionActionTypeEnum[keyof t
  * - RPA_TAG: 14
  * - OTHERS_LOT_DYN: 15
  * - USER_PROFILE: 16
+ * - DATA_REPORT: 17
  * - TOPIC: 9
  * - DM: 10
  * - AVATAR: 11
@@ -5876,6 +5877,10 @@ export const InteractionBizTypeEnum = {
      */
     USER_PROFILE: 16,
     /**
+     * DATA_REPORT
+     */
+    DATA_REPORT: 17,
+    /**
      * TOPIC
      */
     TOPIC: 9,
@@ -5912,6 +5917,7 @@ export const InteractionBizTypeEnum = {
  * - RPA_TAG: 14
  * - OTHERS_LOT_DYN: 15
  * - USER_PROFILE: 16
+ * - DATA_REPORT: 17
  * - TOPIC: 9
  * - DM: 10
  * - AVATAR: 11
@@ -9598,6 +9604,34 @@ export type PptrUserVipInfo = {
 };
 
 /**
+ * PrerenderConfigReq
+ *
+ * 保存前端预渲染配置。
+ */
+export type PrerenderConfigReq = {
+    /**
+     * Api Target
+     *
+     * http(s) URL，空串表示构建默认值
+     */
+    api_target?: string;
+};
+
+/**
+ * PrerenderConfigResp
+ *
+ * 前端预渲染配置回显。
+ */
+export type PrerenderConfigResp = {
+    /**
+     * Api Target
+     *
+     * http(s) URL，空串表示构建默认值
+     */
+    api_target?: string;
+};
+
+/**
  * PushChannelConfig
  *
  * 推送渠道配置模型（消息系统「推送」模块的渠道配置）。
@@ -12566,6 +12600,21 @@ export type StandardResponsePptrUserSearchResult = {
      */
     msg?: string;
     data?: PptrUserSearchResult | null;
+};
+
+/**
+ * StandardResponse[PrerenderConfigResp]
+ */
+export type StandardResponsePrerenderConfigResp = {
+    /**
+     * Code
+     */
+    code?: number;
+    /**
+     * Msg
+     */
+    msg?: string;
+    data?: PrerenderConfigResp | null;
 };
 
 /**
@@ -34147,6 +34196,156 @@ export type ListLlmModelsApiV1CrawlerAdminLlmModelsPostResponses = {
 };
 
 export type ListLlmModelsApiV1CrawlerAdminLlmModelsPostResponse = ListLlmModelsApiV1CrawlerAdminLlmModelsPostResponses[keyof ListLlmModelsApiV1CrawlerAdminLlmModelsPostResponses];
+
+export type GetPrerenderConfigApiV1CrawlerAdminBuildPrerenderGetData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Bili-Mid
+         */
+        'x-bili-mid'?: string | null;
+        /**
+         * X-Bili-Jwt
+         */
+        'x-bili-jwt'?: string | null;
+        /**
+         * X-Bili-Level
+         */
+        'x-bili-level'?: string | null;
+        /**
+         * X-Bili-Role
+         */
+        'x-bili-role'?: string;
+        /**
+         * X-Bili-Permissions
+         */
+        'x-bili-permissions'?: string | null;
+        /**
+         * X-Bili-User-Name
+         */
+        'x-bili-user-name'?: string | null;
+        /**
+         * X-Bili-Uname
+         */
+        'x-bili-uname'?: string | null;
+        /**
+         * X-Bili-Sign
+         */
+        'x-bili-sign'?: string | null;
+        /**
+         * X-Bili-Sex
+         */
+        'x-bili-sex'?: string | null;
+        /**
+         * X-Bili-Email
+         */
+        'x-bili-email'?: string | null;
+        /**
+         * X-Bili-Vip-Status
+         */
+        'x-bili-vip-status'?: string | null;
+        /**
+         * X-Bili-Vip-Type
+         */
+        'x-bili-vip-type'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/crawler/admin/build/prerender';
+};
+
+export type GetPrerenderConfigApiV1CrawlerAdminBuildPrerenderGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetPrerenderConfigApiV1CrawlerAdminBuildPrerenderGetError = GetPrerenderConfigApiV1CrawlerAdminBuildPrerenderGetErrors[keyof GetPrerenderConfigApiV1CrawlerAdminBuildPrerenderGetErrors];
+
+export type GetPrerenderConfigApiV1CrawlerAdminBuildPrerenderGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: StandardResponsePrerenderConfigResp;
+};
+
+export type GetPrerenderConfigApiV1CrawlerAdminBuildPrerenderGetResponse = GetPrerenderConfigApiV1CrawlerAdminBuildPrerenderGetResponses[keyof GetPrerenderConfigApiV1CrawlerAdminBuildPrerenderGetResponses];
+
+export type SavePrerenderConfigApiV1CrawlerAdminBuildPrerenderPutData = {
+    body: PrerenderConfigReq;
+    headers?: {
+        /**
+         * X-Bili-Mid
+         */
+        'x-bili-mid'?: string | null;
+        /**
+         * X-Bili-Jwt
+         */
+        'x-bili-jwt'?: string | null;
+        /**
+         * X-Bili-Level
+         */
+        'x-bili-level'?: string | null;
+        /**
+         * X-Bili-Role
+         */
+        'x-bili-role'?: string;
+        /**
+         * X-Bili-Permissions
+         */
+        'x-bili-permissions'?: string | null;
+        /**
+         * X-Bili-User-Name
+         */
+        'x-bili-user-name'?: string | null;
+        /**
+         * X-Bili-Uname
+         */
+        'x-bili-uname'?: string | null;
+        /**
+         * X-Bili-Sign
+         */
+        'x-bili-sign'?: string | null;
+        /**
+         * X-Bili-Sex
+         */
+        'x-bili-sex'?: string | null;
+        /**
+         * X-Bili-Email
+         */
+        'x-bili-email'?: string | null;
+        /**
+         * X-Bili-Vip-Status
+         */
+        'x-bili-vip-status'?: string | null;
+        /**
+         * X-Bili-Vip-Type
+         */
+        'x-bili-vip-type'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/crawler/admin/build/prerender';
+};
+
+export type SavePrerenderConfigApiV1CrawlerAdminBuildPrerenderPutErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SavePrerenderConfigApiV1CrawlerAdminBuildPrerenderPutError = SavePrerenderConfigApiV1CrawlerAdminBuildPrerenderPutErrors[keyof SavePrerenderConfigApiV1CrawlerAdminBuildPrerenderPutErrors];
+
+export type SavePrerenderConfigApiV1CrawlerAdminBuildPrerenderPutResponses = {
+    /**
+     * Successful Response
+     */
+    200: StandardResponsePrerenderConfigResp;
+};
+
+export type SavePrerenderConfigApiV1CrawlerAdminBuildPrerenderPutResponse = SavePrerenderConfigApiV1CrawlerAdminBuildPrerenderPutResponses[keyof SavePrerenderConfigApiV1CrawlerAdminBuildPrerenderPutResponses];
 
 export type GetPushSwitchApiV1CrawlerAdminPushSwitchGetData = {
     body?: never;

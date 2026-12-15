@@ -10,7 +10,7 @@
 /** 站点权威域名（无尾斜杠）：canonical / sitemap / OG 一律以它为准 */
 export const SITE_URL = 'https://serena.dynv6.net'
 /** 站点名：由 `site.name` 生成标题模板、og:site_name、WebSite / Organization 节点 */
-export const SITE_NAME = '爆破哔哩哔哩弹幕视频网'
+export const SITE_NAME = 'BiliExplosion'
 /**
  * 站点分享图（`public/og-image.png`）。
  * `og:image` 系列（url / 尺寸 / alt）在 `nuxt.config.ts` 的 `app.head` 里显式声明，
@@ -55,7 +55,8 @@ export const ROBOTS_INDEX = 'index, follow, max-image-preview:large, max-snippet
 export const ROBOTS_NO_INDEX = 'noindex,nofollow'
 /**
  * canonical 允许保留的 query 参数（`seo.canonicalQueryWhitelist` 会**替换**模块默认白名单，
- * 所以这里要把默认值一并列出）：前 7 个是模块默认，`id` / `dynId` 是本项目详情页的业务参数，
+ * 所以这里要把默认值一并列出）：前 7 个是模块默认，`id` / `dynId` / `reportId` 是本项目
+ * 详情页的业务参数（`reportId` 缺失会让所有数据报告详情 canonical 回落到列表页），
  * 其余（utm_* / ref / from 等跟踪参数）由模块自动剔除。
  */
 export const CANONICAL_QUERY_WHITELIST = [
@@ -67,7 +68,8 @@ export const CANONICAL_QUERY_WHITELIST = [
   'category',
   'tag',
   'id',
-  'dynId'
+  'dynId',
+  'reportId'
 ]
 
 /**
@@ -84,7 +86,10 @@ export const SEO_INDEXABLE_ROUTES: readonly string[] = [
   '/app/lot-data/bili-data/reserve',
   '/app/lot-data/bili-data/charge',
   '/app/lot-data/bili-data/topic',
+  '/app/lot-data/bili-data/live',
   '/app/samsclub/info',
+  '/app/rpa-intro',
+  '/app/lot-data/bili-data/report',
   '/app/changelog',
   '/app/privacy-policy',
   '/app/disclaimer'

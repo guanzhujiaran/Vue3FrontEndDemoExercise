@@ -21,6 +21,22 @@ export const gotoOpusDynamic = (dynamic_id: string | number | undefined) => {
   }
 }
 
+/**
+ * 直播间跳转地址：移动端走 B 站 App schema（bilibili://live/{roomId}），
+ * 桌面端走 H5 直播页。SSR 下 isMobileDevice() 返回桌面地址，避免 hydration 属性不匹配。
+ */
+export const getBiliLiveRoomUrl = (roomId: number | string | undefined | null) => {
+  if (!roomId) return ''
+  return isMobileDevice() === 2
+    ? `bilibili://live/${roomId}`
+    : `https://live.bilibili.com/${roomId}`
+}
+
+export const gotoBiliLiveRoom = (roomId: number | string | undefined | null) => {
+  const url = getBiliLiveRoomUrl(roomId)
+  if (url) openExternalLink(url)
+}
+
 export const getBiliUserSpaceUrl = (uid: number | string | undefined | null) => {
   if (!uid) return ''
   return is_mobile == 2
