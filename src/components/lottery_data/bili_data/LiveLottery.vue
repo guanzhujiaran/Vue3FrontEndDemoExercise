@@ -139,7 +139,7 @@
                   <span class="live-lottery-card__id shrink-0 text-xs text-text-placeholder">ID {{ row.lottery_id_str || row.lottery_id }}</span>
                 </div>
 
-                <div class="live-lottery-card__countdown mt-1 flex items-center text-sm text-bili-lottery-countdown">
+                <div v-if="!isEnded(row)" class="live-lottery-card__countdown mt-1 flex items-center text-sm text-bili-lottery-countdown">
                   <span>开奖倒计时</span>
                   <span v-if="hasCountdown(row) && !countdownEnded(row)" class="ml-2 text-lg font-bold tabular-nums">{{ countdownCompact(row) }}</span>
                   <el-tag v-else class="live-lottery-card__countdown-state ml-2" :type="hasCountdown(row) ? 'info' : statusTagType(row)" effect="plain" round>
@@ -251,7 +251,7 @@
                 {{ row.award_name || row.title || '—' }}
               </span>
               <span v-if="row.award_amount && row.award_amount > 0" class="live-lottery-simple__amount text-sm font-semibold text-bili-lottery-purple">{{ formatAwardAmount(row.award_amount) }}</span>
-              <span class="live-lottery-simple__countdown text-sm font-semibold" :class="countdownClass(row)">
+              <span v-if="!isEnded(row)" class="live-lottery-simple__countdown text-sm font-semibold" :class="countdownClass(row)">
                 {{ countdownText(row) }}
               </span>
               <el-tag :type="statusTagType(row)" effect="plain" round>{{ statusText(row) }}</el-tag>
@@ -322,7 +322,7 @@
             </el-table-column>
             <el-table-column label="倒计时" width="150">
               <template #default="{ row }">
-                <span class="live-lottery-table__countdown font-semibold" :class="countdownClass(row)">
+                <span v-if="!isEnded(row)" class="live-lottery-table__countdown font-semibold" :class="countdownClass(row)">
                   {{ countdownText(row) }}
                 </span>
               </template>
@@ -580,11 +580,12 @@ function prizeImage(row: Record<string, any>): string {
 }
 
 function isCardRemoved(id: number): boolean {
-  return removedIds.value.has(id)
+  // 自动清理只属于「仅进行中」实时流；「全部」是历史视图，过期记录必须保留展示
+  return isOngoingView.value && removedIds.value.has(id)
 }
 
 function isCardExpiring(row: Record<string, any>): boolean {
-  return !isCardRemoved(row.id) && countdownEnded(row) && Number(row.end_time) > 0
+  return isOngoingView.value && !isCardRemoved(row.id) && countdownEnded(row) && Number(row.end_time) > 0
 }
 
 /** 是否已出抽奖结果（已开奖或有中奖用户） */
@@ -605,7 +606,7 @@ function gotoUser(uid: number): void {
 
 /** 每秒检查：抽奖结果展示 30 秒后自动移除；普通抽奖按 end_time 过期动画 */
 function tickExpiry(): void {
-  if (!countdownReady.value) return
+  if (!countdownReady.value || !isOngoingView.value) return
   const now = nowSec.value
   let changed = false
   const next = new Set(removedIds.value)

@@ -1220,6 +1220,31 @@ export type HttpValidationError = {
 };
 
 /**
+ * HotLotteryActiveIdsResp
+ *
+ * 热门抽奖榜「未开奖」过滤用的进行中资源主键（GetHotLotteryActiveIds）。
+ *
+ * - ``lottery_ids``：官方 / 预约 / 充电抽奖中 status=unfinished 且未过开奖时间的
+ * lottery_id（预约同样只保留有效预约）；
+ * - ``others_lot_dyn_ids``：近 7 天发布且判定为抽奖的第三方动态 dynId（沿用第三方
+ * 列表默认 pub_time_preset=7d 的近似开奖状态口径）。
+ */
+export type HotLotteryActiveIdsResp = {
+    /**
+     * Lottery Ids
+     *
+     * 进行中的官方 / 预约 / 充电抽奖 lottery_id 列表
+     */
+    lottery_ids?: Array<number>;
+    /**
+     * Others Lot Dyn Ids
+     *
+     * 近 7 天发布的第三方抽奖动态 dynId 列表
+     */
+    others_lot_dyn_ids?: Array<number>;
+};
+
+/**
  * IpInfoResp
  */
 export type IpInfoResp = {
@@ -2139,6 +2164,163 @@ export const OthersLotDynSortOrderEnum = { /**
 export type OthersLotDynSortOrderEnum = typeof OthersLotDynSortOrderEnum[keyof typeof OthersLotDynSortOrderEnum];
 
 /**
+ * PrefixCoolingClearRequest
+ *
+ * 受控清除请求：必须给出操作人与理由，便于事后审计。
+ */
+export type PrefixCoolingClearRequest = {
+    /**
+     * Prefix
+     *
+     * 要解除隔离的前缀串
+     */
+    prefix: string;
+    /**
+     * Scope
+     *
+     * 风控域；空 = 全局桶 *
+     */
+    scope?: string | null;
+    /**
+     * Operator
+     *
+     * 操作人（必填，写审计日志）
+     */
+    operator: string;
+    /**
+     * Reason
+     *
+     * 操作理由（必填，写审计日志）
+     */
+    reason: string;
+    [key: string]: unknown;
+};
+
+/**
+ * PrefixCoolingClearResult
+ *
+ * 受控清除的执行回执。
+ */
+export type PrefixCoolingClearResult = {
+    /**
+     * Prefix
+     */
+    prefix: string;
+    /**
+     * Scope
+     */
+    scope: string;
+    /**
+     * Operator
+     */
+    operator: string;
+    /**
+     * Reason
+     */
+    reason: string;
+    /**
+     * Cleared Cooling
+     *
+     * 是否从冷却 zset 摘除
+     */
+    cleared_cooling?: boolean;
+    /**
+     * Cleared Detail
+     *
+     * 是否重写了前缀明细
+     */
+    cleared_detail?: boolean;
+    /**
+     * Deleted Episode Keys
+     *
+     * 删除的本轮冷却互斥标记数
+     */
+    deleted_episode_keys?: number;
+    /**
+     * Extra Fields
+     */
+    readonly extra_fields: {
+        [key: string]: unknown;
+    } | null;
+    [key: string]: unknown;
+};
+
+/**
+ * PrefixCoolingItem
+ *
+ * 运维只读视图里的一条「前缀 × 风控域」隔离明细。
+ */
+export type PrefixCoolingItem = {
+    /**
+     * Prefix
+     */
+    prefix: string;
+    /**
+     * Scope
+     */
+    scope: string;
+    state: ProxyHealthState;
+    /**
+     * Risk Level
+     */
+    risk_level: number;
+    /**
+     * Cooldown Until
+     */
+    cooldown_until: number;
+    /**
+     * Remaining Seconds
+     */
+    remaining_seconds: number;
+    /**
+     * Fail Total
+     */
+    fail_total: number;
+    /**
+     * Success Total
+     */
+    success_total: number;
+    /**
+     * Unresolvable Hits
+     */
+    unresolvable_hits: number;
+    /**
+     * Extra Fields
+     */
+    readonly extra_fields: {
+        [key: string]: unknown;
+    } | null;
+    [key: string]: unknown;
+};
+
+/**
+ * PrefixCoolingSnapshot
+ *
+ * 运维只读视图：指定风控域当前仍在冷却的前缀列表。
+ */
+export type PrefixCoolingSnapshot = {
+    /**
+     * Scope
+     */
+    scope: string;
+    /**
+     * Now
+     */
+    now: number;
+    /**
+     * Items
+     */
+    items?: Array<PrefixCoolingItem>;
+    /**
+     * Extra Fields
+     */
+    readonly extra_fields: {
+        [key: string]: unknown;
+    } | null;
+    [key: string]: unknown;
+};
+
+/**
  * PrerenderConfig
  *
  * 对外契约：前端构建期的 SSR 取数目标。
@@ -2216,6 +2398,57 @@ export type ProgressStatusResp = {
     readonly start_time: string;
     [key: string]: unknown;
 };
+
+/**
+ * ProxyHealthState
+ *
+ * 枚举选项：
+ * - COLD: cold
+ * - HOT: hot
+ * - WARM: warm
+ * - SUSPECT: suspect
+ * - QUARANTINE: quarantine
+ * - DEAD: dead
+ */
+export const ProxyHealthState = {
+    /**
+     * COLD
+     */
+    COLD: 'cold',
+    /**
+     * HOT
+     */
+    HOT: 'hot',
+    /**
+     * WARM
+     */
+    WARM: 'warm',
+    /**
+     * SUSPECT
+     */
+    SUSPECT: 'suspect',
+    /**
+     * QUARANTINE
+     */
+    QUARANTINE: 'quarantine',
+    /**
+     * DEAD
+     */
+    DEAD: 'dead'
+} as const;
+
+/**
+ * ProxyHealthState
+ *
+ * 枚举选项：
+ * - COLD: cold
+ * - HOT: hot
+ * - WARM: warm
+ * - SUSPECT: suspect
+ * - QUARANTINE: quarantine
+ * - DEAD: dead
+ */
+export type ProxyHealthState = typeof ProxyHealthState[keyof typeof ProxyHealthState];
 
 /**
  * ProxyStatusResp
@@ -2890,6 +3123,21 @@ export type StandardResponseGlobalSchedulerStatusModel = {
 };
 
 /**
+ * StandardResponse[HotLotteryActiveIdsResp]
+ */
+export type StandardResponseHotLotteryActiveIdsResp = {
+    /**
+     * Code
+     */
+    code?: number;
+    /**
+     * Msg
+     */
+    msg?: string;
+    data?: HotLotteryActiveIdsResp | null;
+};
+
+/**
  * StandardResponse[IpInfoResp]
  */
 export type StandardResponseIpInfoResp = {
@@ -3022,6 +3270,36 @@ export type StandardResponseOthersLotDynItem = {
      */
     msg?: string;
     data?: OthersLotDynItem | null;
+};
+
+/**
+ * StandardResponse[PrefixCoolingClearResult]
+ */
+export type StandardResponsePrefixCoolingClearResult = {
+    /**
+     * Code
+     */
+    code?: number;
+    /**
+     * Msg
+     */
+    msg?: string;
+    data?: PrefixCoolingClearResult | null;
+};
+
+/**
+ * StandardResponse[PrefixCoolingSnapshot]
+ */
+export type StandardResponsePrefixCoolingSnapshot = {
+    /**
+     * Code
+     */
+    code?: number;
+    /**
+     * Msg
+     */
+    msg?: string;
+    data?: PrefixCoolingSnapshot | null;
 };
 
 /**
@@ -4681,6 +4959,112 @@ export type OthersLotDynItemWritable = {
 };
 
 /**
+ * PrefixCoolingClearResult
+ *
+ * 受控清除的执行回执。
+ */
+export type PrefixCoolingClearResultWritable = {
+    /**
+     * Prefix
+     */
+    prefix: string;
+    /**
+     * Scope
+     */
+    scope: string;
+    /**
+     * Operator
+     */
+    operator: string;
+    /**
+     * Reason
+     */
+    reason: string;
+    /**
+     * Cleared Cooling
+     *
+     * 是否从冷却 zset 摘除
+     */
+    cleared_cooling?: boolean;
+    /**
+     * Cleared Detail
+     *
+     * 是否重写了前缀明细
+     */
+    cleared_detail?: boolean;
+    /**
+     * Deleted Episode Keys
+     *
+     * 删除的本轮冷却互斥标记数
+     */
+    deleted_episode_keys?: number;
+    [key: string]: unknown;
+};
+
+/**
+ * PrefixCoolingItem
+ *
+ * 运维只读视图里的一条「前缀 × 风控域」隔离明细。
+ */
+export type PrefixCoolingItemWritable = {
+    /**
+     * Prefix
+     */
+    prefix: string;
+    /**
+     * Scope
+     */
+    scope: string;
+    state: ProxyHealthState;
+    /**
+     * Risk Level
+     */
+    risk_level: number;
+    /**
+     * Cooldown Until
+     */
+    cooldown_until: number;
+    /**
+     * Remaining Seconds
+     */
+    remaining_seconds: number;
+    /**
+     * Fail Total
+     */
+    fail_total: number;
+    /**
+     * Success Total
+     */
+    success_total: number;
+    /**
+     * Unresolvable Hits
+     */
+    unresolvable_hits: number;
+    [key: string]: unknown;
+};
+
+/**
+ * PrefixCoolingSnapshot
+ *
+ * 运维只读视图：指定风控域当前仍在冷却的前缀列表。
+ */
+export type PrefixCoolingSnapshotWritable = {
+    /**
+     * Scope
+     */
+    scope: string;
+    /**
+     * Now
+     */
+    now: number;
+    /**
+     * Items
+     */
+    items?: Array<PrefixCoolingItemWritable>;
+    [key: string]: unknown;
+};
+
+/**
  * ProgressStatusResp
  */
 export type ProgressStatusRespWritable = {
@@ -5104,6 +5488,36 @@ export type StandardResponseOthersLotDynItemWritable = {
      */
     msg?: string;
     data?: OthersLotDynItemWritable | null;
+};
+
+/**
+ * StandardResponse[PrefixCoolingClearResult]
+ */
+export type StandardResponsePrefixCoolingClearResultWritable = {
+    /**
+     * Code
+     */
+    code?: number;
+    /**
+     * Msg
+     */
+    msg?: string;
+    data?: PrefixCoolingClearResultWritable | null;
+};
+
+/**
+ * StandardResponse[PrefixCoolingSnapshot]
+ */
+export type StandardResponsePrefixCoolingSnapshotWritable = {
+    /**
+     * Code
+     */
+    code?: number;
+    /**
+     * Msg
+     */
+    msg?: string;
+    data?: PrefixCoolingSnapshotWritable | null;
 };
 
 /**
@@ -6639,6 +7053,38 @@ export type GetTopLotteryByParticipantsApiV1LotteryDatabaseBiliGetTopLotteryByPa
 
 export type GetTopLotteryByParticipantsApiV1LotteryDatabaseBiliGetTopLotteryByParticipantsGetResponse = GetTopLotteryByParticipantsApiV1LotteryDatabaseBiliGetTopLotteryByParticipantsGetResponses[keyof GetTopLotteryByParticipantsApiV1LotteryDatabaseBiliGetTopLotteryByParticipantsGetResponses];
 
+export type GetHotLotteryActiveIdsApiV1LotteryDatabaseBiliGetHotLotteryActiveIdsGetData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * T
+         *
+         * 防缓存时间戳（前端传当前毫秒时间戳 Date.now()）；后端不使用该值，仅用于让每次 URL 不同以绕过浏览器/CDN 缓存
+         */
+        t?: number | null;
+    };
+    url: '/api/v1/lottery_database/bili/GetHotLotteryActiveIds';
+};
+
+export type GetHotLotteryActiveIdsApiV1LotteryDatabaseBiliGetHotLotteryActiveIdsGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetHotLotteryActiveIdsApiV1LotteryDatabaseBiliGetHotLotteryActiveIdsGetError = GetHotLotteryActiveIdsApiV1LotteryDatabaseBiliGetHotLotteryActiveIdsGetErrors[keyof GetHotLotteryActiveIdsApiV1LotteryDatabaseBiliGetHotLotteryActiveIdsGetErrors];
+
+export type GetHotLotteryActiveIdsApiV1LotteryDatabaseBiliGetHotLotteryActiveIdsGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: StandardResponseHotLotteryActiveIdsResp;
+};
+
+export type GetHotLotteryActiveIdsApiV1LotteryDatabaseBiliGetHotLotteryActiveIdsGetResponse = GetHotLotteryActiveIdsApiV1LotteryDatabaseBiliGetHotLotteryActiveIdsGetResponses[keyof GetHotLotteryActiveIdsApiV1LotteryDatabaseBiliGetHotLotteryActiveIdsGetResponses];
+
 export type GetOthersLotDynDetailApiV1LotteryDatabaseBiliGetOthersLotDynDetailGetData = {
     body?: never;
     path?: never;
@@ -7790,6 +8236,67 @@ export type ToutiaoGetOthersLotIdsToutiaoGetOthersLotIdsGetResponses = {
      */
     200: unknown;
 };
+
+export type GetPrefixCoolingApiV1ProxyHealthPrefixCoolingGetData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Scope
+         *
+         * 风控域；空 = 全局桶 *
+         */
+        scope?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/proxy_health/prefix_cooling';
+};
+
+export type GetPrefixCoolingApiV1ProxyHealthPrefixCoolingGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetPrefixCoolingApiV1ProxyHealthPrefixCoolingGetError = GetPrefixCoolingApiV1ProxyHealthPrefixCoolingGetErrors[keyof GetPrefixCoolingApiV1ProxyHealthPrefixCoolingGetErrors];
+
+export type GetPrefixCoolingApiV1ProxyHealthPrefixCoolingGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: StandardResponsePrefixCoolingSnapshot;
+};
+
+export type GetPrefixCoolingApiV1ProxyHealthPrefixCoolingGetResponse = GetPrefixCoolingApiV1ProxyHealthPrefixCoolingGetResponses[keyof GetPrefixCoolingApiV1ProxyHealthPrefixCoolingGetResponses];
+
+export type ClearPrefixCoolingApiV1ProxyHealthPrefixCoolingClearPostData = {
+    body: PrefixCoolingClearRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/proxy_health/prefix_cooling/clear';
+};
+
+export type ClearPrefixCoolingApiV1ProxyHealthPrefixCoolingClearPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ClearPrefixCoolingApiV1ProxyHealthPrefixCoolingClearPostError = ClearPrefixCoolingApiV1ProxyHealthPrefixCoolingClearPostErrors[keyof ClearPrefixCoolingApiV1ProxyHealthPrefixCoolingClearPostErrors];
+
+export type ClearPrefixCoolingApiV1ProxyHealthPrefixCoolingClearPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: StandardResponsePrefixCoolingClearResult;
+};
+
+export type ClearPrefixCoolingApiV1ProxyHealthPrefixCoolingClearPostResponse = ClearPrefixCoolingApiV1ProxyHealthPrefixCoolingClearPostResponses[keyof ClearPrefixCoolingApiV1ProxyHealthPrefixCoolingClearPostResponses];
 
 export type HealthCheckHealthGetData = {
     body?: never;

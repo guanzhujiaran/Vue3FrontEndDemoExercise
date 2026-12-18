@@ -1,7 +1,7 @@
 <template>
-  <section class="hot-lottery-list flex flex-col gap-3">
+  <section class="hot-lottery-list flex h-full min-h-0 flex-col gap-3">
     <!-- 标题行：榜单名 + 口径切换 + 统计口径 + 总条数 -->
-    <div class="hot-lottery-list__header flex flex-wrap items-center gap-2">
+    <div class="hot-lottery-list__header flex shrink-0 flex-wrap items-center gap-2">
       <el-text class="hot-lottery-list__title m-0 flex items-center gap-1.5 text-sm font-semibold text-text-primary" tag="h3">
         <el-icon><Trophy /></el-icon>
         热门抽奖
@@ -42,9 +42,10 @@
     </el-text>
 
     <template v-else>
-      <!-- 卡片区常驻：翻页只加 v-loading 遮罩；末页用占位卡补齐，整页高度不随卡片数变化 -->
+      <!-- 卡片 + 分页同处一个滚动区：翻页只加 v-loading 遮罩；末页用占位卡补齐，整页高度不随卡片数变化。
+           大屏下由外层等高容器限高并在内部滚动；窄屏单栏时仍保留 max-h-80 防止列表过长 -->
       <div
-        class="hot-lottery-list__cards-area relative"
+        class="hot-lottery-list__cards-area relative max-h-80 min-h-0 overflow-y-auto pr-1 bili-thin-scroll lg:max-h-none lg:flex-1"
         v-loading="loading"
         element-loading-text="加载中..."
       >
@@ -69,21 +70,21 @@
           :rank-offset="(currentPage - 1) * pageSize"
           :placeholder-count="placeholderCount"
         />
-      </div>
 
-      <!-- 服务端分页：页码 / 每页条数变化只查当前页；条数可自选，翻到总数之后自然没有下一页 -->
-      <BiliPagination
-        v-if="total > PAGE_SIZE_OPTIONS[0]"
-        class="hot-lottery-list__pagination flex-wrap justify-center gap-y-2"
-        v-model:current-page="currentPage"
-        v-model:page-size="pageSize"
-        :page-sizes="PAGE_SIZE_OPTIONS"
-        :total="total"
-        :pager-count="5"
-        :hide-on-single-page="false"
-        layout="sizes, prev, pager, next"
-        background
-      />
+        <!-- 服务端分页：随卡片一起滚动；页码 / 每页条数变化只查当前页，翻到总数之后自然没有下一页 -->
+        <BiliPagination
+          v-if="total > PAGE_SIZE_OPTIONS[0]"
+          class="hot-lottery-list__pagination mt-3 flex-wrap justify-center gap-y-2"
+          v-model:current-page="currentPage"
+          v-model:page-size="pageSize"
+          :page-sizes="PAGE_SIZE_OPTIONS"
+          :total="total"
+          :pager-count="5"
+          :hide-on-single-page="false"
+          layout="sizes, prev, pager, next"
+          background
+        />
+      </div>
     </template>
   </section>
 </template>

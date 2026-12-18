@@ -3,7 +3,7 @@
 import type { RequestResult } from '../client';
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { CreateLlmConfigLlmConfigPostData, CreateLlmConfigLlmConfigPostErrors, CreateLlmConfigLlmConfigPostResponses, DebugMemoryDebugMemoryGetData, DebugMemoryDebugMemoryGetErrors, DebugMemoryDebugMemoryGetResponses, DeleteLlmConfigLlmConfigIndexDeleteData, DeleteLlmConfigLlmConfigIndexDeleteErrors, DeleteLlmConfigLlmConfigIndexDeleteResponses, DeleteLlmConfigOverrideLlmConfigOverrideDeleteData, DeleteLlmConfigOverrideLlmConfigOverrideDeleteResponses, ExportLlmConfigLlmConfigExportGetData, ExportLlmConfigLlmConfigExportGetResponses, GcGcGetData, GcGcGetResponses, GetLlmConfigItemLlmConfigIndexGetData, GetLlmConfigItemLlmConfigIndexGetErrors, GetLlmConfigItemLlmConfigIndexGetResponses, GetLlmConfigLlmConfigGetData, GetLlmConfigLlmConfigGetResponses, GetLlmModelsLlmModelsPostData, GetLlmModelsLlmModelsPostErrors, GetLlmModelsLlmModelsPostResponses, GetLlmStatsLlmStatsGetData, GetLlmStatsLlmStatsGetResponses, GetOthersBigLotGetOthersBigLotGetData, GetOthersBigLotGetOthersBigLotGetResponses, GetOthersBigReserveGetOthersBigReserveGetData, GetOthersBigReserveGetOthersBigReserveGetResponses, GetOthersLotDynGetOthersLotDynGetData, GetOthersLotDynGetOthersLotDynGetResponses, GetOthersOfficialLotDynGetOthersOfficialLotDynGetData, GetOthersOfficialLotDynGetOthersOfficialLotDynGetResponses, GetPrerenderConfigPrerenderConfigGetData, GetPrerenderConfigPrerenderConfigGetResponses, HealthCheckHealthGetData, HealthCheckHealthGetResponses, PatchLlmConfigLlmConfigIndexPatchData, PatchLlmConfigLlmConfigIndexPatchErrors, PatchLlmConfigLlmConfigIndexPatchResponses, ReplaceLlmConfigLlmConfigPutData, ReplaceLlmConfigLlmConfigPutErrors, ReplaceLlmConfigLlmConfigPutResponses, SetPrerenderConfigPrerenderConfigPutData, SetPrerenderConfigPrerenderConfigPutErrors, SetPrerenderConfigPrerenderConfigPutResponses, TestLlmConfigLlmConfigTestPostData, TestLlmConfigLlmConfigTestPostErrors, TestLlmConfigLlmConfigTestPostResponses, TestPushErrorTestPushErrorGetData, TestPushErrorTestPushErrorGetResponses, TestTestGetData, TestTestGetResponses, ToutiaoGetOthersLotIdsToutiaoGetOthersLotIdsGetData, ToutiaoGetOthersLotIdsToutiaoGetOthersLotIdsGetResponses, UpdateLlmConfigLlmConfigIndexPutData, UpdateLlmConfigLlmConfigIndexPutErrors, UpdateLlmConfigLlmConfigIndexPutResponses, UpsertLotDetailLotUpsertLotDetailPostData, UpsertLotDetailLotUpsertLotDetailPostErrors, UpsertLotDetailLotUpsertLotDetailPostResponses, V1GetLiveLotsV1GetLiveLotsGetData, V1GetLiveLotsV1GetLiveLotsGetErrors, V1GetLiveLotsV1GetLiveLotsGetResponses, V1PostRmFollowingListV1PostRmFollowingListPostData, V1PostRmFollowingListV1PostRmFollowingListPostErrors, V1PostRmFollowingListV1PostRmFollowingListPostResponses, ZhihuGetOthersLotPinsZhihuGetOthersLotPinsGetData, ZhihuGetOthersLotPinsZhihuGetOthersLotPinsGetResponses } from '../types.gen';
+import type { ClearPrefixCoolingApiV1ProxyHealthPrefixCoolingClearPostData, ClearPrefixCoolingApiV1ProxyHealthPrefixCoolingClearPostErrors, ClearPrefixCoolingApiV1ProxyHealthPrefixCoolingClearPostResponses, CreateLlmConfigLlmConfigPostData, CreateLlmConfigLlmConfigPostErrors, CreateLlmConfigLlmConfigPostResponses, DebugMemoryDebugMemoryGetData, DebugMemoryDebugMemoryGetErrors, DebugMemoryDebugMemoryGetResponses, DeleteLlmConfigLlmConfigIndexDeleteData, DeleteLlmConfigLlmConfigIndexDeleteErrors, DeleteLlmConfigLlmConfigIndexDeleteResponses, DeleteLlmConfigOverrideLlmConfigOverrideDeleteData, DeleteLlmConfigOverrideLlmConfigOverrideDeleteResponses, ExportLlmConfigLlmConfigExportGetData, ExportLlmConfigLlmConfigExportGetResponses, GcGcGetData, GcGcGetResponses, GetLlmConfigItemLlmConfigIndexGetData, GetLlmConfigItemLlmConfigIndexGetErrors, GetLlmConfigItemLlmConfigIndexGetResponses, GetLlmConfigLlmConfigGetData, GetLlmConfigLlmConfigGetResponses, GetLlmModelsLlmModelsPostData, GetLlmModelsLlmModelsPostErrors, GetLlmModelsLlmModelsPostResponses, GetLlmStatsLlmStatsGetData, GetLlmStatsLlmStatsGetResponses, GetOthersBigLotGetOthersBigLotGetData, GetOthersBigLotGetOthersBigLotGetResponses, GetOthersBigReserveGetOthersBigReserveGetData, GetOthersBigReserveGetOthersBigReserveGetResponses, GetOthersLotDynGetOthersLotDynGetData, GetOthersLotDynGetOthersLotDynGetResponses, GetOthersOfficialLotDynGetOthersOfficialLotDynGetData, GetOthersOfficialLotDynGetOthersOfficialLotDynGetResponses, GetPrefixCoolingApiV1ProxyHealthPrefixCoolingGetData, GetPrefixCoolingApiV1ProxyHealthPrefixCoolingGetErrors, GetPrefixCoolingApiV1ProxyHealthPrefixCoolingGetResponses, GetPrerenderConfigPrerenderConfigGetData, GetPrerenderConfigPrerenderConfigGetResponses, HealthCheckHealthGetData, HealthCheckHealthGetResponses, PatchLlmConfigLlmConfigIndexPatchData, PatchLlmConfigLlmConfigIndexPatchErrors, PatchLlmConfigLlmConfigIndexPatchResponses, ReplaceLlmConfigLlmConfigPutData, ReplaceLlmConfigLlmConfigPutErrors, ReplaceLlmConfigLlmConfigPutResponses, SetPrerenderConfigPrerenderConfigPutData, SetPrerenderConfigPrerenderConfigPutErrors, SetPrerenderConfigPrerenderConfigPutResponses, TestLlmConfigLlmConfigTestPostData, TestLlmConfigLlmConfigTestPostErrors, TestLlmConfigLlmConfigTestPostResponses, TestPushErrorTestPushErrorGetData, TestPushErrorTestPushErrorGetResponses, TestTestGetData, TestTestGetResponses, ToutiaoGetOthersLotIdsToutiaoGetOthersLotIdsGetData, ToutiaoGetOthersLotIdsToutiaoGetOthersLotIdsGetResponses, UpdateLlmConfigLlmConfigIndexPutData, UpdateLlmConfigLlmConfigIndexPutErrors, UpdateLlmConfigLlmConfigIndexPutResponses, UpsertLotDetailLotUpsertLotDetailPostData, UpsertLotDetailLotUpsertLotDetailPostErrors, UpsertLotDetailLotUpsertLotDetailPostResponses, V1GetLiveLotsV1GetLiveLotsGetData, V1GetLiveLotsV1GetLiveLotsGetErrors, V1GetLiveLotsV1GetLiveLotsGetResponses, V1PostRmFollowingListV1PostRmFollowingListPostData, V1PostRmFollowingListV1PostRmFollowingListPostErrors, V1PostRmFollowingListV1PostRmFollowingListPostResponses, ZhihuGetOthersLotPinsZhihuGetOthersLotPinsGetData, ZhihuGetOthersLotPinsZhihuGetOthersLotPinsGetResponses } from '../types.gen';
 
 export class CommonRouterService {
     /**
@@ -374,6 +374,32 @@ export class CommonRouterService {
             responseStyle: 'data',
             url: '/toutiao/get_others_lot_ids',
             ...options
+        });
+    }
+    
+    /**
+     * 查看指定风控域下仍被风控隔离的出口前缀（只读）
+     */
+    public static getPrefixCoolingApiV1ProxyHealthPrefixCoolingGet<ThrowOnError extends boolean = false>(options?: Options<GetPrefixCoolingApiV1ProxyHealthPrefixCoolingGetData, ThrowOnError>): RequestResult<GetPrefixCoolingApiV1ProxyHealthPrefixCoolingGetResponses, GetPrefixCoolingApiV1ProxyHealthPrefixCoolingGetErrors, ThrowOnError, 'data'> {
+        return (options?.client ?? client).get<GetPrefixCoolingApiV1ProxyHealthPrefixCoolingGetResponses, GetPrefixCoolingApiV1ProxyHealthPrefixCoolingGetErrors, ThrowOnError, 'data'>({
+            responseStyle: 'data',
+            url: '/api/v1/proxy_health/prefix_cooling',
+            ...options
+        });
+    }
+    
+    /**
+     * 受控清除指定前缀的风控隔离（必须填写操作人与理由，写审计日志）
+     */
+    public static clearPrefixCoolingApiV1ProxyHealthPrefixCoolingClearPost<ThrowOnError extends boolean = false>(options: Options<ClearPrefixCoolingApiV1ProxyHealthPrefixCoolingClearPostData, ThrowOnError>): RequestResult<ClearPrefixCoolingApiV1ProxyHealthPrefixCoolingClearPostResponses, ClearPrefixCoolingApiV1ProxyHealthPrefixCoolingClearPostErrors, ThrowOnError, 'data'> {
+        return (options.client ?? client).post<ClearPrefixCoolingApiV1ProxyHealthPrefixCoolingClearPostResponses, ClearPrefixCoolingApiV1ProxyHealthPrefixCoolingClearPostErrors, ThrowOnError, 'data'>({
+            responseStyle: 'data',
+            url: '/api/v1/proxy_health/prefix_cooling/clear',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
         });
     }
     
