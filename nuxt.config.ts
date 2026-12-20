@@ -278,6 +278,11 @@ export default defineNuxtConfig({
       process.env.SSR_API_TARGET ??
       process.env.PRERENDER_API_TARGET ??
       'http://localhost:23336',
+    /**
+     * action-icons 运行时目录（默认相对进程 cwd，Docker WORKDIR=/app 即 /app/action-icons）。
+     * 由 server/middleware/action-icons.ts 流式返回 /action-icons/**。
+     */
+    actionIconsDir: process.env.ACTION_ICONS_DIR ?? 'action-icons',
     public: {
       minLayoutWidth: 690
     }
