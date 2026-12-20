@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref, computed, watch } from 'vue'
+import { useRouter } from 'vue-router'
+import { RouteName } from '@/models/router/index.ts'
 import { storeToRefs } from 'pinia'
 import { ElMessage } from 'element-plus'
 import userApi from '@/api/user/user_api.ts'
@@ -16,7 +18,14 @@ import { formatDate } from '@/utils/dateFormat'
 // 直接读取 pinia user_nav store（由 App.vue 的 isLogin -> save_user_nav 写入），
 // 避免经由 provide/inject 单例 ref 的响应式同步时序问题。
 const userNavStore = useUserNavStore()
+const router = useRouter()
 const { user_nav: userNavRef } = storeToRefs(userNavStore)
+
+/** 用户中心 → 中奖查询（用当前登录 UID 预填） */
+function goWinnerQuery() {
+  const uid = String(navInfo.value?.uid ?? userNavRef.value?.uid ?? '')
+  void router.push({ name: RouteName.LOTTERY_WINNER_QUERY, query: uid ? { uid } : {} })
+}
 
 // 本地 nav 副本：所有 nav 字段均从此读取，确保顶部卡片与下方表格
 // 始终基于同一份数据，避免两侧因 store 同步时机差异而出现不一致。
@@ -244,6 +253,14 @@ onMounted(() => {
             <span class="user-center-profile-card__sub text-sm text-text-secondary">
               @{{ navInfo?.user_name || '—' }} · UID {{ navInfo?.uid ?? '—' }}
             </span>
+            <el-button
+              class="user-center-profile-card__winner-query"
+              type="primary"
+              plain
+              @click="goWinnerQuery"
+            >
+              查询我的中奖记录
+            </el-button>
           </div>
           <div class="user-center-profile-card__level flex flex-col items-end gap-1 min-w-65 md:ml-auto">
             <el-popover

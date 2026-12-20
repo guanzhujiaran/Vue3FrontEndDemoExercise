@@ -211,6 +211,18 @@ const routes: CustomRouteRecordRaw[] = [
         }
       },
       {
+        // 中奖查询：按 UID 查公开中奖记录。noindex 由 src/config/seo.ts 的 ROUTE_SEO 声明
+        path: 'winner-query',
+        name: RouteName.LOTTERY_WINNER_QUERY,
+        component: () => import('@/views/WinnerQueryView.vue'),
+        meta: {
+          title: RouteName.LOTTERY_WINNER_QUERY,
+          description: '按 B 站 UID 查询已收录抽奖中的公开中奖记录',
+          showInHome: false,
+          isHeaderShow: true
+        }
+      },
+      {
         path: 'card-detail',
         name: RouteName.LOTTERY_CARD_DETAIL,
         component: () => import('@/views/LotteryCardDetailView.vue'),

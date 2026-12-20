@@ -128,6 +128,12 @@ export const ROUTE_SEO: Record<string, RouteSeoOverride> = {
       'B站直播抽奖数据：按直播间采集的金宝箱、天选时刻、红包与人气红包，含抽奖状态、开始结束时间与奖品信息。',
     keywords: ['直播抽奖', '天选时刻', '金宝箱', '直播红包', '人气红包', 'B站直播']
   },
+  // 中奖查询是工具页，查询条件与结果不稳定，不进搜索索引（noindex,follow）
+  [RouteName.LOTTERY_WINNER_QUERY]: {
+    description: '按 B 站 UID 查询已收录官方/预约/充电抽奖中的公开中奖记录。',
+    keywords: ['中奖查询', 'B站中奖', 'UID 中奖记录'],
+    noindex: true
+  },
   [RouteName.LOTTERY_CARD_DETAIL]: {
     description: 'B站抽奖卡片详情：开奖时间、奖品清单、参与条件与原动态跳转，支持点赞收藏与评论。',
     keywords: ['抽奖详情', '开奖时间', '奖品清单', 'B站抽奖'],

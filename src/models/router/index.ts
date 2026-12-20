@@ -117,6 +117,7 @@ export enum RouteName {
   // 抽奖数据子路由
   SCRAPY_STAT = '爬虫状态',
   BILI_ATARI_RANKING = 'B站中奖名人堂',
+  LOTTERY_WINNER_QUERY = '中奖查询',
   BILI_DATA = 'B站抽奖数据', // 这个是父级菜单，也作为路由 name
   LOTTERY_HOME = '抽奖首页',
   // B站抽奖数据子路由

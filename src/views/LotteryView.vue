@@ -118,6 +118,7 @@ const navGroups = computed<BiliSideNavGroup[]>(() => [
     shortTitle: '榜单',
     items: [
       { name: RouteName.BILI_ATARI_RANKING, title: '中奖名人堂', icon: Trophy },
+      { name: RouteName.LOTTERY_WINNER_QUERY, title: '中奖查询', icon: Trophy },
       { name: RouteName.DATA_REPORT_LIST, title: '数据报告', icon: DataAnalysis }
     ]
   },

@@ -28,10 +28,17 @@
                 @click="gotoBiliUserSpace(ActivedUserLotteryResult.user_info.uid)"
                 class="cursor-pointer hover:scale-105 transition-transform duration-200"
               ></UserAvatarBox>
-              <div class="user-info">
+              <div class="user-info flex flex-1 flex-col">
                 <p class="text-xl font-bold text-white mb-1">{{ ActivedUserLotteryResult.user_info.name }}</p>
                 <p class="text-text-secondary">UID: {{ ActivedUserLotteryResult.user_info.uid }}</p>
               </div>
+              <el-button
+                class="winner-query-entry"
+                type="primary"
+                @click="goWinnerQuery(ActivedUserLotteryResult.user_info.uid, activedParams)"
+              >
+                中奖查询
+              </el-button>
             </div>
           </template>
           <template #default>
@@ -60,6 +67,8 @@ import {
   type RankingPartition
 } from '@/models/api/lottery/lotdata.ts'
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { RouteName } from '@/models/router/index.ts'
 import biliMessage from '@/utils/message'
 import type { BaseRankItem } from '@/models/compo/ranking/Ranking.ts'
 import BiliBaseRanking from '@/components/CommonCompo/Bili-Ranking-Compo/BiliBaseRanking.vue'
@@ -68,6 +77,20 @@ import { gotoBiliUserSpace } from '@/utils/PageOpen/BiliJump.ts'
 import BiliAtariResultSlot from '@/components/lottery_data/BiliAtariResultSlot.vue'
 
 const isLoadingLotteryResult = ref(false)
+const router = useRouter()
+
+/** 从名人堂弹窗直达中奖查询页，保留当前筛选条件 */
+function goWinnerQuery(uid: number | string, params: Record<string, unknown>) {
+  void router.push({
+    name: RouteName.LOTTERY_WINNER_QUERY,
+    query: {
+      uid: String(uid),
+      lot_type: String(params['lot_type'] ?? LotteryRankLotType.total),
+      rank_type: String(params['rank_type'] ?? LotteryRankType.total),
+      date: String(params['date'] ?? LotteryRankDateType.total)
+    }
+  })
+}
 const ranking_partitions = ref<RankingPartition[]>([
   {
     partitionName: '抽奖类型',

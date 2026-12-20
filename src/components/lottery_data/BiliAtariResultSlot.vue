@@ -9,7 +9,13 @@ import {
 import lotteryDataStatisticApi from '@/api/lottery_data/bili/lottery_data_statistic_api.ts'
 import biliMessage from '@/utils/message'
 import type { PrizeResult } from '@/models/api/lottery/lottery_prize_result.ts'
-import { BiliImg } from '@/assets/img/BiliImg.ts'
+import {
+  filterPrizeResults,
+  getLotteryType,
+  getPrizeDescription as parsePrizeDescription,
+  getPrizeImage as parsePrizeImage,
+  getPrizeLevel as parsePrizeLevel
+} from '@/composables/useLotteryPrizeResult.ts'
 import { gotoOpusDynamic, getBiliLotteryResultUrl } from '@/utils/PageOpen/BiliJump.ts'
 import { IMG_REFERRER_POLICY, LINK_REL, LINK_REFERRER_POLICY, openExternalLink } from '@/utils/PageOpen/linkPolicy'
 import { useDebounceFn } from '@vueuse/core'
@@ -78,64 +84,19 @@ watch([() => props.uid, () => props.lot_type, () => props.rank_type], () => {
   handle_lottery_result()
 })
 
-const getFilteredPrizeItems = computed((): PrizeResult[] => {
-  const filteredItems: PrizeResult[] = []
+const getFilteredPrizeItems = computed((): PrizeResult[] =>
+  filterPrizeResults(data.value?.prize_result, String(props.uid))
+)
 
-  if (!data.value?.prize_result) return filteredItems
-
-  for (const prize of data.value.prize_result) {
-    const firstPrizeItem = prize.lottery_result.first_prize_result.find(
-      (item) => item.uid === props.uid
-    )
-    const secondPrizeItem = prize.lottery_result.second_prize_result?.find(
-      (item) => item.uid === props.uid
-    )
-    const thirdPrizeItem = prize.lottery_result.third_prize_result?.find(
-      (item) => item.uid === props.uid
-    )
-
-    if (firstPrizeItem || secondPrizeItem || thirdPrizeItem) {
-      filteredItems.push(prize)
-    }
-  }
-
-  return filteredItems
-})
-
+// 保留模板里原有的调用签名，实际解析逻辑统一走 composable（与中奖查询页同源）
 const getPrizeLevel = (prize: PrizeResult): string => {
-  if (prize.lottery_result.first_prize_result.some((item) => item.uid === props.uid)) {
-    return '一等奖'
-  } else if (
-    prize.lottery_result.second_prize_result?.some((item) => item.uid === props.uid)
-  ) {
-    return '二等奖'
-  } else if (
-    prize.lottery_result.third_prize_result?.some((item) => item.uid === props.uid)
-  ) {
-    return '三等奖'
-  }
-  return ''
+  const level = parsePrizeLevel(prize, String(props.uid))
+  return level === 'first' ? '一等奖' : level === 'second' ? '二等奖' : level === 'third' ? '三等奖' : ''
 }
-
-const getPrizeDescription = (prize: PrizeResult): string => {
-  return prize.first_prize_cmt || prize.second_prize_cmt || prize.third_prize_cmt || '无描述'
-}
-
-const getPrizeImage = (prize: PrizeResult): string => {
-  return (
-    prize.first_prize_pic ||
-    prize.second_prize_pic ||
-    prize.third_prize_pic ||
-    BiliImg.ranking.prize_default
-  )
-}
-const getLotteryType = (prize: PrizeResult): string => {
-  return prize.business_type === 1
-    ? '官方抽奖'
-    : prize.business_type === 10
-      ? '预约抽奖'
-      : '充电抽奖'
-}
+const getPrizeDescription = (prize: PrizeResult): string =>
+  parsePrizeDescription(prize, parsePrizeLevel(prize, String(props.uid)))
+const getPrizeImage = (prize: PrizeResult): string =>
+  parsePrizeImage(prize, parsePrizeLevel(prize, String(props.uid)))
 const gotoLotteryDetail = (prize: PrizeResult) => {
   const url = getBiliLotteryResultUrl(prize.business_id, prize.business_type)
   if (url) {
