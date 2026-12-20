@@ -51,3 +51,6 @@ playwright/.cache/
 # 例外：SEO 分享图（Open Graph / Twitter Card）必须随站点一起部署，
 # 否则社交平台与搜索引擎抓到的 og:image 是 404。
 !public/og-image.png
+
+# 构建期由 scripts/generate-seo-details.mjs 从只读查询容器生成（每次 build 重写）
+src/config/seo-details.generated.json

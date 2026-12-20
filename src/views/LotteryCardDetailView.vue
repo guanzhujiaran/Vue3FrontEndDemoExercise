@@ -14,7 +14,7 @@ import { fetchInteractionStatusOne, InteractionBizTypeEnum } from '@/api/notify/
 import type { InteractionStatusItem } from '@/api/notify/moment-api'
 import type { AnyLotteryData } from '@/models/api/lottery/lottery_card.ts'
 import { usePageSeo } from '@/composables/usePageSeo.ts'
-import { SITE_URL } from '@/config/seo.ts'
+import { buildLotteryDetailSeo } from '@/composables/useLotteryDetailSeo.ts'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -39,9 +39,33 @@ const focusRpid = computed(() => String(route.query.rpid ?? '') || null)
 // 不再依赖 localStorage 旧缓存传参：store 缓存降级为「id 一致性兜底」，
 // 接口成功后回写刷新缓存（旧结构 sid 数据自愈为规范 lottery_id 数据）
 const fetchedDetail = ref<AnyLotteryData | null>(null)
-const detailLoading = ref(false)
 const detailLoadFailed = ref(false)
-let loadSeq = 0
+
+/**
+ * SSR + SWR：详情在服务端取数并内联进初始 HTML（分享链接、搜索引擎直接可见奖品/开奖时间）。
+ * `watch: [lotteryId]` 让站内切换 id 时由 Nuxt 自动重新取数；客户端重试走 refreshDetail。
+ */
+const { data: ssrDetailResp, pending: ssrPending, refresh: refreshDetail } = await useAsyncData(
+  'lottery-card-detail',
+  () =>
+    lotteryId.value
+      ? lotteryDataBaseApi.getLotteryDetailById(lotteryId.value)
+      : Promise.resolve(null),
+  { server: true, default: () => null, watch: [lotteryId] }
+)
+const detailLoading = computed(() => ssrPending.value)
+
+function applyDetail(resp: (typeof ssrDetailResp)['value']) {
+  if (resp?.code === 0 && resp.data) {
+    fetchedDetail.value = resp.data as unknown as AnyLotteryData
+    lotteryDetailStore.setDetail(resp.data as unknown as AnyLotteryData)
+    detailLoadFailed.value = false
+  } else {
+    fetchedDetail.value = null
+    detailLoadFailed.value = true
+  }
+}
+watch(ssrDetailResp, applyDetail, { immediate: true })
 
 const detailData = computed<AnyLotteryData | null>(() => {
   if (fetchedDetail.value) return fetchedDetail.value
@@ -67,56 +91,20 @@ const upMid = computed(() => {
 const bodyKey = computed(() => lotteryId.value || 'empty')
 
 async function loadDetail() {
-  if (!lotteryId.value) return
-  const seq = ++loadSeq
-  detailLoading.value = true
   detailLoadFailed.value = false
-  try {
-    const resp = await lotteryDataBaseApi.getLotteryDetailById(lotteryId.value)
-    if (seq !== loadSeq) return
-    if (resp.code === 0 && resp.data) {
-      fetchedDetail.value = resp.data as unknown as AnyLotteryData
-      lotteryDetailStore.setDetail(resp.data as unknown as AnyLotteryData)
-    } else {
-      detailLoadFailed.value = true
-    }
-  } catch {
-    if (seq === loadSeq) detailLoadFailed.value = true
-  } finally {
-    if (seq === loadSeq) detailLoading.value = false
-  }
+  await refreshDetail()
 }
 
 watch(lotteryId, () => {
   fetchedDetail.value = null
   detailLoadFailed.value = false
-  void loadDetail()
 })
-void loadDetail()
 
 // ============ 页面级 SEO：用接口返回的真实内容覆盖分享卡片与搜索结果 ============
 const normalizedDetail = computed(() =>
   detailData.value ? normalizeLotteryData(detailData.value) : null
 )
-usePageSeo(() => {
-  const n = normalizedDetail.value
-  if (!n) return null
-  const title = n.title?.trim() || 'B站抽奖'
-  const displayType = n.displayType || 'B站抽奖'
-  const url = `${SITE_URL}/app/lot-data/card-detail?id=${lotteryId.value}`
-  return {
-    title: `${displayType}：${title}`,
-    description: `${displayType}「${title}」的开奖时间、奖品与参与条件，一键跳转原动态查看与参与。`,
-    schemaOrg: {
-      '@type': 'SocialMediaPosting',
-      headline: `${displayType}：${title}`,
-      articleSection: displayType,
-      inLanguage: 'zh-CN',
-      url,
-      author: n.senderInfo?.name ? { '@type': 'Person', name: n.senderInfo.name } : undefined
-    }
-  }
-})
+usePageSeo(() => buildLotteryDetailSeo(normalizedDetail.value, lotteryId.value, 'card'))
 
 // 详情页互动状态（bizType=lottery）：走单资源接口并累计浏览，供卡片回显浏览数/点赞/收藏等
 const status = ref<InteractionStatusItem | null>(null)

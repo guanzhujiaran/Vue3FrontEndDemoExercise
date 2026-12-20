@@ -57,7 +57,7 @@ const metaOf = (record: RouteRecordNormalized): CustomRouteMeta =>
 /** 取当前路由的 SEO 覆盖（路由级 + 页面级） */
 const resolveOverride = (route: RouteLocationNormalizedLoaded): RouteSeoOverride => {
   const name = String(route.name ?? '')
-  return { ...(ROUTE_SEO[name] ?? {}), ...(getPageSeo() ?? {}) }
+  return { ...(ROUTE_SEO[name] ?? {}), ...(getPageSeo(route.path) ?? {}) }
 }
 
 /**
@@ -157,6 +157,7 @@ export function useRouteSeo() {
       description: buildSeoDescription(route, override),
       keywords: joinKeywords(override.keywords),
       ogType: override.ogType,
+      ogImage: override.ogImage,
       canonical: buildCanonicalUrl(route),
       noIndex: shouldNoIndex(route, override)
     }
@@ -172,9 +173,11 @@ export function useRouteSeo() {
     keywords: () => seo.value.keywords,
     ogType: () => seo.value.ogType,
     ogUrl: () => seo.value.canonical,
-    // og:image 本身声明在 nuxt.config 的 app.head，但那里补不了 secure_url；
-    // HTTPS 站点补上可让部分抓取器直接走安全地址。
-    ogImageSecureUrl: () => OG_IMAGE,
+    // og:image 本身声明在 nuxt.config 的 app.head（站点默认图），但那里补不了 secure_url；
+    // 详情页通过 usePageSeo 覆盖为活动专属图，这里同步覆盖 url / secure_url，
+    // 避免 app.head 的默认图与页面级 OG 图并存导致抓取器拿到站点默认图。
+    ogImage: () => seo.value.ogImage || OG_IMAGE,
+    ogImageSecureUrl: () => seo.value.ogImage || OG_IMAGE,
     // robots meta 由这里统一输出：SSR 写进 HTML，SPA 导航时也会跟着更新。
     // robots.txt 仍由 @nuxtjs/robots 生成（nuxt.config 里 metaTag: false，避免两条 meta）。
     robots: () => (seo.value.noIndex ? ROBOTS_NO_INDEX : ROBOTS_INDEX)

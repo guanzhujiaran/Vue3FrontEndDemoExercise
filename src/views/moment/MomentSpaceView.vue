@@ -303,6 +303,8 @@ import { formatDate } from '@/utils/dateFormat'
 import { useUserNavStore } from '@/stores/user_nav'
 import { BiliImg } from '@/assets/img/BiliImg'
 import biliMessage from '@/utils/message'
+import { usePageSeo } from '@/composables/usePageSeo.ts'
+import { SITE_URL } from '@/config/seo_routes.ts'
 import userApi from '@/api/user/user_api.ts'
 import { isLogin } from '@/api/user/utils.ts'
 import BiliErrorRouteTo from '@/components/CommonCompo/Bili-Feedback-Compo/BiliErrorRouteTo.vue'
@@ -334,6 +336,38 @@ const routeMid = computed(() => (route.params.mid ? String(route.params.mid) : n
 const currentMid = computed(() => userNavStore.user_nav.uid || '')
 const spaceMid = computed(() => routeMid.value ?? currentMid.value)
 const isOwnSpace = computed(() => routeMid.value === null || routeMid.value === currentMid.value)
+
+/**
+ * 空间页 SSR：只取公开资料用于 SEO（初始 HTML 的 title/description 带 UP 主昵称与简介）。
+ * 页面 DOM 仍由 `mounted` 门控，避免登录态异步导致 hydration mismatch；
+ * 客户端的完整资料加载仍走下面的 loadProfile，不重复请求由 Nuxt payload 复用。
+ */
+const { data: ssrSpaceInfo } = await useAsyncData(
+  'space-profile',
+  () => (routeMid.value ? fetchUserSpaceInfo(routeMid.value) : Promise.resolve(null)),
+  { server: true, default: () => null, watch: [routeMid] }
+)
+usePageSeo(() => {
+  const mid = routeMid.value
+  if (!mid) return null
+  const info = ssrSpaceInfo.value?.data
+  if (!info) return null
+  const name = String(info.name ?? '').trim() || `用户 ${mid}`
+  const sign = String(info.sign ?? '').replace(/\s+/g, ' ').trim()
+  return {
+    title: `${name} 的 B 站用户空间`,
+    description: `${name} 的公开 B 站用户空间：动态、收藏与互动记录${sign ? `。简介：${sign.slice(0, 80)}` : '。'}`,
+    ogType: 'website',
+    schemaOrg: {
+      '@type': 'SocialMediaPosting',
+      headline: `${name} 的 B 站用户空间`,
+      articleSection: '用户空间',
+      inLanguage: 'zh-CN',
+      url: `${SITE_URL}/app/space/${mid}`,
+      author: { '@type': 'Person', name }
+    }
+  }
+})
 
 /**
  * 是否已挂载（SSR / 水合门控）。

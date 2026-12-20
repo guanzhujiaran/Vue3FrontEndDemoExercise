@@ -41,8 +41,24 @@ export interface BreadcrumbNode {
   itemListElement: { '@type': 'ListItem'; position: number; name: string; item?: string }[]
 }
 
+/**
+ * 抽奖活动节点：详情页用 Event 表达「奖品 + 开奖时间 + UP 主」，
+ * 让搜索引擎与社交抓取器能从初始 HTML 的 JSON-LD 里直接读到活动要素。
+ * 时间由调用方转成 ISO 8601（schema.org 约定），不做本地时区猜测。
+ */
+export interface EventNode {
+  '@type': 'Event'
+  name: string
+  startDate: string
+  description: string
+  url: string
+  image?: string
+  performer?: { '@type': 'Person'; name: string }
+  organizer?: { '@type': 'Person'; name: string }
+}
+
 /** 交给 `useSchemaOrg()` 的自定义节点（`@context` / `@graph` 由模块补） */
-export type SchemaOrgNode = ItemListNode | SocialMediaPostingNode | BreadcrumbNode
+export type SchemaOrgNode = ItemListNode | SocialMediaPostingNode | BreadcrumbNode | EventNode
 
 /** 页面级 SEO 字段（页面覆盖 / 路由覆盖共用） */
 export interface PageSeo {
@@ -54,6 +70,8 @@ export interface PageSeo {
   keywords?: string[]
   /** OG 类型：内容详情页用 article，其余用 website */
   ogType?: 'website' | 'article'
+  /** 页面专属分享图（绝对 URL）；缺省用站点默认 og-image.png */
+  ogImage?: string
   /** 追加到 Schema.org 默认图的节点，可传单个或数组 */
   schemaOrg?: SchemaOrgNode | SchemaOrgNode[]
 }
@@ -135,6 +153,17 @@ export const ROUTE_SEO: Record<string, RouteSeoOverride> = {
   [RouteName.CHANGE_LOG]: {
     description: 'BiliExplosion 更新日志：各版本的功能新增、体验优化与问题修复记录。',
     keywords: ['更新日志', '版本记录', 'changelog']
+  },
+  // 合规页不再回落到路由 meta 的短文案（线上曾错误继承列表页「当前收录 N 条」）
+  [RouteName.DISCLAIMER]: {
+    description:
+      'BiliExplosion 免责声明：本站是独立于哔哩哔哩的非官方第三方数据工具，数据来自公开接口，不索取账号密码或 Cookie，使用与内容责任边界说明。',
+    keywords: ['免责声明', '非官方工具', '数据说明']
+  },
+  [RouteName.PRIVACY_POLICY]: {
+    description:
+      'BiliExplosion 隐私政策：说明本站收集哪些必要信息、Cookie 与本地存储的使用方式、第三方服务边界及用户权利。',
+    keywords: ['隐私政策', '个人信息', 'Cookie 说明']
   },
   // 数据报告（周报 / 月报）：系统按抽奖数据自动生成，是站点的原创数据解读内容
   [RouteName.DATA_REPORT_LIST]: {

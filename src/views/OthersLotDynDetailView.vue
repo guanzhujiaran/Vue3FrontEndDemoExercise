@@ -12,7 +12,7 @@ import { fetchInteractionStatusOne, InteractionBizTypeEnum } from '@/api/notify/
 import type { InteractionStatusItem } from '@/api/notify/moment-api'
 import type { AnyLotteryData } from '@/models/api/lottery/lottery_card.ts'
 import { usePageSeo } from '@/composables/usePageSeo.ts'
-import { SITE_URL } from '@/config/seo.ts'
+import { buildLotteryDetailSeo } from '@/composables/useLotteryDetailSeo.ts'
 
 const route = useRoute()
 
@@ -33,9 +33,29 @@ const focusRpid = computed(() => String(route.query.rpid ?? '') || null)
 
 // ============ 卡片详情：按 URL 中的 dynId 调 GetOthersLotDynDetail 拉取 ============
 const fetchedDetail = ref<AnyLotteryData | null>(null)
-const detailLoading = ref(false)
 const detailLoadFailed = ref(false)
-let loadSeq = 0
+
+/** SSR + SWR：第三方动态详情同样把正文/奖品/开奖时间内联进初始 HTML */
+const { data: ssrDetailResp, pending: ssrPending, refresh: refreshDetail } = await useAsyncData(
+  'others-dyn-detail',
+  () =>
+    dynId.value
+      ? lotteryDataBaseApi.getOthersLotDynDetailById(dynId.value)
+      : Promise.resolve(null),
+  { server: true, default: () => null, watch: [dynId] }
+)
+const detailLoading = computed(() => ssrPending.value)
+
+function applyDetail(resp: (typeof ssrDetailResp)['value']) {
+  if (resp?.code === 0 && resp.data) {
+    fetchedDetail.value = resp.data as unknown as AnyLotteryData
+    detailLoadFailed.value = false
+  } else {
+    fetchedDetail.value = null
+    detailLoadFailed.value = true
+  }
+}
+watch(ssrDetailResp, applyDetail, { immediate: true })
 
 const detailData = computed<AnyLotteryData | null>(() => fetchedDetail.value)
 
@@ -49,62 +69,23 @@ const upMid = computed(() => {
 const bodyKey = computed(() => dynId.value || 'empty')
 
 async function loadDetail() {
-  if (!dynId.value) return
-  const seq = ++loadSeq
-  detailLoading.value = true
   detailLoadFailed.value = false
-  try {
-    const resp = await lotteryDataBaseApi.getOthersLotDynDetailById(dynId.value)
-    if (seq !== loadSeq) return
-    if (resp.code === 0 && resp.data) {
-      fetchedDetail.value = resp.data as unknown as AnyLotteryData
-    } else {
-      fetchedDetail.value = null
-      detailLoadFailed.value = true
-    }
-  } catch {
-    if (seq === loadSeq) {
-      fetchedDetail.value = null
-      detailLoadFailed.value = true
-    }
-  } finally {
-    if (seq === loadSeq) detailLoading.value = false
-  }
+  await refreshDetail()
 }
 
 watch(dynId, () => {
   fetchedDetail.value = null
   detailLoadFailed.value = false
-  void loadDetail()
 })
-void loadDetail()
 
 // ============ 页面级 SEO：用接口返回的真实内容覆盖分享卡片与搜索结果 ============
-usePageSeo(() => {
-  // 详情为 OthersLotDynItem 结构（含 authorName / dynContent），此处只取 SEO 用到的字段
-  const data = detailData.value as
-    | { authorName?: string | null; dynContent?: string | null }
-    | null
-    | undefined
-  if (!data) return null
-  const author = data.authorName?.trim() || 'B站用户'
-  const content = (data.dynContent ?? '').replace(/\s+/g, ' ').trim()
-  const url = `${SITE_URL}/app/lot-data/others-dyn-detail?dynId=${dynId.value}`
-  return {
-    title: `${author}的第三方抽奖动态`,
-    description: content
-      ? `${author}的抽奖动态：${content.slice(0, 110)}`
-      : `${author} 在B站发布的第三方抽奖动态，查看开奖信息、参与条件与评论区。`,
-    schemaOrg: {
-      '@type': 'SocialMediaPosting',
-      headline: `${author}的第三方抽奖动态`,
-      articleSection: '抽奖动态',
-      inLanguage: 'zh-CN',
-      url,
-      author: { '@type': 'Person', name: author }
-    }
-  }
-})
+usePageSeo(() =>
+  buildLotteryDetailSeo(
+    detailData.value ? normalizeLotteryData(detailData.value) : null,
+    dynId.value,
+    'dyn'
+  )
+)
 
 // ============ 详情页互动状态（bizType=others_lot_dyn）：单资源接口并累计浏览 ============
 const status = ref<InteractionStatusItem | null>(null)

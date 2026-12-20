@@ -103,6 +103,64 @@ const OG_IMAGE_ALT = existsSync(OG_IMAGE_ALT_PATH)
   : SITE_NAME
 
 /**
+ * 详情页 URL 清单：由 `scripts/generate-seo-details.mjs` 在构建前从只读查询容器（23336）
+ * 拉取「进行中 + 最近收录」生成。文件缺失 / 损坏时降级为空清单，绝不阻塞构建。
+ * 每个记录的 lastmod 来自后端数据同步时间，不与构建时间混用。
+ */
+const SEO_DETAILS_PATH = path.resolve(__dirname, 'src/config/seo-details.generated.json')
+interface SeoDetailRecord {
+  loc: string
+  lastmod: string
+  group: string
+  month: string
+}
+let seoDetails: { generatedAt: string; records: SeoDetailRecord[] } = {
+  generatedAt: SITEMAP_LASTMOD,
+  records: []
+}
+try {
+  if (existsSync(SEO_DETAILS_PATH)) {
+    const parsed = JSON.parse(readFileSync(SEO_DETAILS_PATH, 'utf8')) as {
+      generatedAt?: string
+      records?: SeoDetailRecord[]
+    }
+    if (Array.isArray(parsed.records)) {
+      seoDetails = {
+        generatedAt: parsed.generatedAt ?? SITEMAP_LASTMOD,
+        records: parsed.records
+      }
+    }
+  }
+} catch (error) {
+  console.warn('[seo] 详情页 URL 清单读取失败，降级为空：', error)
+}
+
+/**
+ * sitemap 分片：静态页一个分片，详情页按「类型 + 月份」分片。
+ * 分片名只保留 ASCII 安全字符，避免 sitemap 文件名出现 query / 中文。
+ */
+const STATIC_SITEMAP_URLS = SEO_INDEXABLE_ROUTES.map((route) => ({
+  loc: route,
+  lastmod: SITEMAP_LASTMOD,
+  changefreq: SITEMAP_CHANGEFREQ[route] ?? SITEMAP_CHANGEFREQ['*'],
+  priority: SITEMAP_PRIORITY[route] ?? SITEMAP_PRIORITY['*']
+}))
+const DETAIL_SITEMAPS: Record<string, { urls: typeof STATIC_SITEMAP_URLS }> = {}
+for (const record of seoDetails.records) {
+  const name = `${record.group}-${record.month}`.replace(/[^a-zA-Z0-9-]+/g, '-')
+  ;(DETAIL_SITEMAPS[name] ??= { urls: [] }).urls.push({
+    loc: record.loc,
+    lastmod: record.lastmod,
+    changefreq: 'daily',
+    priority: '0.6'
+  })
+}
+const SITEMAPS: Record<string, { urls: typeof STATIC_SITEMAP_URLS }> = {
+  static: { urls: STATIC_SITEMAP_URLS },
+  ...DETAIL_SITEMAPS
+}
+
+/**
  * hey-api 的 vite 插件在 `configResolved` 阶段实时拉取后端 `openapi.json` 生成 SDK，
  * 拉不到就直接抛错，导致 `nuxt dev` / `nuxt build` 整个起不来。
  *
@@ -205,6 +263,14 @@ export default defineNuxtConfig({
    *   切换「宽列（4 列）」与「窄列（2 列）」布局，避免窄容器下卡片被挤压变形。
    */
   runtimeConfig: {
+    /**
+     * SSR / OG 路由的只读查询目标：生产填只读查询容器（23336 等价地址），
+     * 绝不能指向 23333 生产爬虫。构建期由 PRERENDER_API_TARGET / SSR_API_TARGET 注入。
+     */
+    ssrApiTarget:
+      process.env.SSR_API_TARGET ??
+      process.env.PRERENDER_API_TARGET ??
+      'http://localhost:23336',
     public: {
       minLayoutWidth: 690
     }
@@ -301,8 +367,10 @@ export default defineNuxtConfig({
     agentSkills: false,
     apiCatalog: false,
     llmsTxt: {
-      // 只收录 sitemap 中的可索引页，登录 / 管理端页面不进 AI 索引
+      // 只收录 sitemap 中的可索引页，登录 / 管理端页面不进 AI 索引。
+      // 显式限定 static 分片：详情页有 2000+ 条，不能为每条都生成 .md（构建体积会爆炸）。
       pages: 'sitemap',
+      sitemaps: ['static'],
       // 页面链接指向 Markdown 副本，agent 不必解析 HTML
       markdownLinks: true,
       // 只在 `.md` 顶部插入 llms.txt 指路；HTML 不再注入视觉隐藏链接。
@@ -333,6 +401,20 @@ export default defineNuxtConfig({
   skewProtection: false,
 
   /**
+   * 混合渲染：列表页继续由 nitro.prerender 产出静态 HTML（数据内联、concurrency=1），
+   * 详情页走 Nitro SSR + SWR，让分享链接的初始 HTML 自带奖品 / 开奖时间 / UP 主。
+   *
+   * `swr` 表示首屏在服务端渲染后缓存 1 小时（空间页 10 分钟），缓存命中不再实时打后端，
+   * 满足「OG 图与详情页可缓存、不能每请求实时渲染」的约束。
+   * 注意：只有 `nuxt build` 才会产出常驻 Nitro 服务；`nuxt generate` 下这些规则不生效。
+   */
+  routeRules: {
+    '/app/lot-data/card-detail': { ssr: true, swr: 3600 },
+    '/app/lot-data/others-dyn-detail': { ssr: true, swr: 3600 },
+    '/app/space/**': { ssr: true, swr: 600 }
+  },
+
+  /**
    * sitemap 模块：`nuxt generate` 时由 Nitro 预渲染出 `dist/client/sitemap.xml`，
    * 路由清单唯一来源仍是 `src/config/seo_routes.ts`，与 `nitro.prerender.routes` 同源。
    * 模块还会把预渲染路由自动并入并去重；这里的 urls 负责补 lastmod / changefreq / priority。
@@ -349,12 +431,9 @@ export default defineNuxtConfig({
     // 关闭预渲染页面 `<img>` 的自动图片条目：首页只有第三方访问计数图片
     // （count.getloli.com），不该作为站点自有图片写进 sitemap。
     discoverImages: false,
-    urls: SEO_INDEXABLE_ROUTES.map((route) => ({
-      loc: route,
-      lastmod: SITEMAP_LASTMOD,
-      changefreq: SITEMAP_CHANGEFREQ[route] ?? SITEMAP_CHANGEFREQ['*'],
-      priority: SITEMAP_PRIORITY[route] ?? SITEMAP_PRIORITY['*']
-    }))
+    // 多分片：静态页 + 详情页（按类型/月）。模块自动生成 /sitemap_index.xml 汇总，
+    // 详情页 lastmod 来自构建期拉取的数据同步时间，而不是本次构建时间（见 generate-seo-details.mjs）。
+    sitemaps: SITEMAPS
   },
 
   // Element Plus 样式已在 assets/app-tailwind.css 里全量引入（并参与 Tailwind 分层），
