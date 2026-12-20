@@ -28,7 +28,7 @@ const prizeSummary = (data: NormalizedLottery): string => {
 
 /** 活动专属 OG 图地址（由 Nitro 路由生成，带长缓存，不做每请求实时渲染） */
 export const detailOgImage = (kind: DetailKind, id: string): string =>
-  `${SITE_URL}/og/lottery/${kind}/${encodeURIComponent(id)}.svg`
+  `${SITE_URL}/og/lottery/${kind}/${encodeURIComponent(id)}`
 
 /**
  * 构造详情页 SEO 覆盖。数据未就绪时返回 null，由调用方回落到路由级文案。

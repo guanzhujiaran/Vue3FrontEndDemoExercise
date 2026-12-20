@@ -1,0 +1,23 @@
+# 构建上下文瘦身：这些目录不参与镜像构建
+node_modules/
+dist/
+.output/
+.nuxt/
+.nitro/
+.cache/
+.vite/
+.git/
+.history/
+.lh/
+.lingma/
+.trae/
+.vscode/
+.idea/
+e2e/
+docs/
+action-icons/
+openapi-ts-error-*.log
+*.log
+.env.development
+.env.local
+.env.*.local

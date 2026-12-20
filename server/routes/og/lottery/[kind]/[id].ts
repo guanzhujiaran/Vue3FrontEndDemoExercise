@@ -7,6 +7,9 @@
  *
  * 数据源固定为只读查询容器（runtimeConfig.ssrApiTarget），不打 23333 生产爬虫。
  */
+// 显式导入：Nitro 产物里 server route 的 `$fetch` 不会自动注入，缺了会在 try/catch 里静默降级
+import { $fetch } from 'ofetch'
+
 const esc = (value: unknown): string =>
   String(value ?? '')
     .replace(/&/g, '&amp;')
@@ -56,7 +59,15 @@ export default defineEventHandler(async (event) => {
       'B站抽奖活动',
     46
   )
-  const author = clip(String(item?.authorName ?? 'B站用户').replace(/\s+/g, ' ').trim(), 24)
+  const author = clip(
+    String(
+      item?.authorName ??
+        (raw.sender_uid != null ? `UID ${raw.sender_uid}` : 'B站用户')
+    )
+      .replace(/\s+/g, ' ')
+      .trim(),
+    24
+  )
   const prizes = item?.extra_info?.prize_names ?? []
   const firstPrize = String(raw.first_prize_cmt ?? '').trim()
   const prize = clip(

@@ -227,7 +227,14 @@ const sdkTargets = [
   }
 ] as const
 
-const apiSdkPlugins = sdkTargets.map(({ input, output, runtimeConfigPath }) =>
+/**
+ * 镜像构建 / 离线 CI 没有后端可拉 openapi.json：设置 SKIP_SDK_GEN=1 直接复用仓库里
+ * 已提交的生成结果，既避免插件在失败时改写 types.gen.ts，也能让构建产物可复现。
+ * 需要更新 SDK 时不要设该变量（或在有后端的机器上单独生成后提交）。
+ */
+const apiSdkPlugins = process.env.SKIP_SDK_GEN === '1'
+  ? []
+  : sdkTargets.map(({ input, output, runtimeConfigPath }) =>
   tolerantSdkGen(
     input,
     heyApiPlugin({
@@ -341,10 +348,23 @@ export default defineNuxtConfig({
    * 扫描器会误报 403 / 建议加尾斜杠，故显式排除。
    */
   linkChecker: {
+    // 镜像构建 / 离线 CI 里 link-checker 的内部抓取会 ENOTFOUND，用该开关跳过；
+    // 本地构建仍保持检查（failOnError: true）。
+    runOnBuild: process.env.SKIP_LINK_CHECK !== '1',
     // 官方 guide 建议把链接检查作为发布门禁：当前 12 个预渲染页 0 error，
     // 出现死链时直接阻断构建（外链不抓取，不会受第三方波动影响）。
     failOnError: true,
-    excludeLinks: ['/api/**', '/action-icons/**', '/app/lot-data', '/app/lot-data/bili-data']
+    excludeLinks: [
+      '/api/**',
+      '/action-icons/**',
+      '/app/lot-data',
+      '/app/lot-data/bili-data',
+      // 动态详情改为运行时 SSR+SWR，构建期不预渲染；link-checker 抓它们需要后端可达，
+      // 在镜像构建 / 离线 CI 里会误报，故排除（静态收录页仍全量检查）。
+      '/app/lot-data/card-detail**',
+      '/app/lot-data/others-dyn-detail**',
+      '/og/**'
+    ]
   },
 
   /**
