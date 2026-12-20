@@ -70,6 +70,142 @@ export type AdminStatusResponse = {
 };
 
 /**
+ * AppealItem
+ */
+export type AppealItem = {
+    /**
+     * Id
+     */
+    id: number;
+    bizType: InteractionBizTypeEnum;
+    /**
+     * Bizid
+     */
+    bizId: string;
+    /**
+     * Mid
+     */
+    mid: number;
+    /**
+     * Reason
+     */
+    reason: string;
+    status: AppealStatusEnum;
+    /**
+     * Reviewermid
+     */
+    reviewerMid?: number | null;
+    /**
+     * Reviewremark
+     */
+    reviewRemark?: string | null;
+    /**
+     * Createdat
+     */
+    createdAt: number;
+    /**
+     * Reviewedat
+     */
+    reviewedAt?: number | null;
+    /**
+     * Originalreason
+     */
+    originalReason?: string | null;
+    /**
+     * Resourcesummary
+     */
+    resourceSummary?: string | null;
+    /**
+     * Mid Str
+     */
+    readonly mid_str: string | null;
+    /**
+     * Reviewermid Str
+     */
+    readonly reviewerMid_str: string | null;
+};
+
+/**
+ * AppealListResp
+ */
+export type AppealListResp = {
+    /**
+     * Items
+     */
+    items: Array<AppealItem>;
+    /**
+     * Total
+     */
+    total: number;
+};
+
+/**
+ * AppealReviewReq
+ */
+export type AppealReviewReq = {
+    /**
+     * Appealid
+     */
+    appealId: number;
+    /**
+     * Approve
+     */
+    approve: boolean;
+    /**
+     * Remark
+     */
+    remark?: string | null;
+};
+
+/**
+ * AppealStatusEnum
+ *
+ * 枚举选项：
+ * - PENDING: 1
+ * - APPROVED: 2
+ * - REJECTED: 3
+ */
+export const AppealStatusEnum = {
+    /**
+     * PENDING
+     */
+    PENDING: 1,
+    /**
+     * APPROVED
+     */
+    APPROVED: 2,
+    /**
+     * REJECTED
+     */
+    REJECTED: 3
+} as const;
+
+/**
+ * AppealStatusEnum
+ *
+ * 枚举选项：
+ * - PENDING: 1
+ * - APPROVED: 2
+ * - REJECTED: 3
+ */
+export type AppealStatusEnum = typeof AppealStatusEnum[keyof typeof AppealStatusEnum];
+
+/**
+ * AppealSubmitReq
+ */
+export type AppealSubmitReq = {
+    bizType: InteractionBizTypeEnum;
+    /**
+     * Bizid
+     */
+    bizId: string;
+    /**
+     * Reason
+     */
+    reason: string;
+};
+
+/**
  * AuditActionResp
  *
  * 通用审核动作响应：回显定位键，操作结果细节由各资源自行返回。
@@ -11175,6 +11311,36 @@ export type StandardResponseAdminStatusResponse = {
 };
 
 /**
+ * StandardResponse[AppealItem]
+ */
+export type StandardResponseAppealItem = {
+    /**
+     * Code
+     */
+    code?: number;
+    /**
+     * Msg
+     */
+    msg?: string;
+    data?: AppealItem | null;
+};
+
+/**
+ * StandardResponse[AppealListResp]
+ */
+export type StandardResponseAppealListResp = {
+    /**
+     * Code
+     */
+    code?: number;
+    /**
+     * Msg
+     */
+    msg?: string;
+    data?: AppealListResp | null;
+};
+
+/**
  * StandardResponse[AuditActionResp]
  */
 export type StandardResponseAuditActionResp = {
@@ -13798,6 +13964,68 @@ export type AdminStatusResponseWritable = {
      * Mid
      */
     mid?: number;
+};
+
+/**
+ * AppealItem
+ */
+export type AppealItemWritable = {
+    /**
+     * Id
+     */
+    id: number;
+    bizType: InteractionBizTypeEnum;
+    /**
+     * Bizid
+     */
+    bizId: string;
+    /**
+     * Mid
+     */
+    mid: number;
+    /**
+     * Reason
+     */
+    reason: string;
+    status: AppealStatusEnum;
+    /**
+     * Reviewermid
+     */
+    reviewerMid?: number | null;
+    /**
+     * Reviewremark
+     */
+    reviewRemark?: string | null;
+    /**
+     * Createdat
+     */
+    createdAt: number;
+    /**
+     * Reviewedat
+     */
+    reviewedAt?: number | null;
+    /**
+     * Originalreason
+     */
+    originalReason?: string | null;
+    /**
+     * Resourcesummary
+     */
+    resourceSummary?: string | null;
+};
+
+/**
+ * AppealListResp
+ */
+export type AppealListRespWritable = {
+    /**
+     * Items
+     */
+    items: Array<AppealItemWritable>;
+    /**
+     * Total
+     */
+    total: number;
 };
 
 /**
@@ -18321,6 +18549,36 @@ export type StandardResponseAdminStatusResponseWritable = {
      */
     msg?: string;
     data?: AdminStatusResponseWritable | null;
+};
+
+/**
+ * StandardResponse[AppealItem]
+ */
+export type StandardResponseAppealItemWritable = {
+    /**
+     * Code
+     */
+    code?: number;
+    /**
+     * Msg
+     */
+    msg?: string;
+    data?: AppealItemWritable | null;
+};
+
+/**
+ * StandardResponse[AppealListResp]
+ */
+export type StandardResponseAppealListRespWritable = {
+    /**
+     * Code
+     */
+    code?: number;
+    /**
+     * Msg
+     */
+    msg?: string;
+    data?: AppealListRespWritable | null;
 };
 
 /**
@@ -24324,6 +24582,344 @@ export type AuditRejectApiV1AuditRejectPostResponses = {
 };
 
 export type AuditRejectApiV1AuditRejectPostResponse = AuditRejectApiV1AuditRejectPostResponses[keyof AuditRejectApiV1AuditRejectPostResponses];
+
+export type SubmitAppealApiV1AuditAppealPostData = {
+    body: AppealSubmitReq;
+    headers?: {
+        /**
+         * X-Bili-Mid
+         */
+        'x-bili-mid'?: string | null;
+        /**
+         * X-Bili-Jwt
+         */
+        'x-bili-jwt'?: string | null;
+        /**
+         * X-Bili-Level
+         */
+        'x-bili-level'?: string | null;
+        /**
+         * X-Bili-Role
+         */
+        'x-bili-role'?: string;
+        /**
+         * X-Bili-Permissions
+         */
+        'x-bili-permissions'?: string | null;
+        /**
+         * X-Bili-User-Name
+         */
+        'x-bili-user-name'?: string | null;
+        /**
+         * X-Bili-Uname
+         */
+        'x-bili-uname'?: string | null;
+        /**
+         * X-Bili-Sign
+         */
+        'x-bili-sign'?: string | null;
+        /**
+         * X-Bili-Sex
+         */
+        'x-bili-sex'?: string | null;
+        /**
+         * X-Bili-Email
+         */
+        'x-bili-email'?: string | null;
+        /**
+         * X-Bili-Vip-Status
+         */
+        'x-bili-vip-status'?: string | null;
+        /**
+         * X-Bili-Vip-Type
+         */
+        'x-bili-vip-type'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/audit/appeal';
+};
+
+export type SubmitAppealApiV1AuditAppealPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SubmitAppealApiV1AuditAppealPostError = SubmitAppealApiV1AuditAppealPostErrors[keyof SubmitAppealApiV1AuditAppealPostErrors];
+
+export type SubmitAppealApiV1AuditAppealPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: StandardResponseAppealItem;
+};
+
+export type SubmitAppealApiV1AuditAppealPostResponse = SubmitAppealApiV1AuditAppealPostResponses[keyof SubmitAppealApiV1AuditAppealPostResponses];
+
+export type MyAppealsApiV1AuditAppealMineGetData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Bili-Mid
+         */
+        'x-bili-mid'?: string | null;
+        /**
+         * X-Bili-Jwt
+         */
+        'x-bili-jwt'?: string | null;
+        /**
+         * X-Bili-Level
+         */
+        'x-bili-level'?: string | null;
+        /**
+         * X-Bili-Role
+         */
+        'x-bili-role'?: string;
+        /**
+         * X-Bili-Permissions
+         */
+        'x-bili-permissions'?: string | null;
+        /**
+         * X-Bili-User-Name
+         */
+        'x-bili-user-name'?: string | null;
+        /**
+         * X-Bili-Uname
+         */
+        'x-bili-uname'?: string | null;
+        /**
+         * X-Bili-Sign
+         */
+        'x-bili-sign'?: string | null;
+        /**
+         * X-Bili-Sex
+         */
+        'x-bili-sex'?: string | null;
+        /**
+         * X-Bili-Email
+         */
+        'x-bili-email'?: string | null;
+        /**
+         * X-Bili-Vip-Status
+         */
+        'x-bili-vip-status'?: string | null;
+        /**
+         * X-Bili-Vip-Type
+         */
+        'x-bili-vip-type'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Status
+         */
+        status?: AppealStatusEnum | null;
+        /**
+         * Offset
+         */
+        offset?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/audit/appeal/mine';
+};
+
+export type MyAppealsApiV1AuditAppealMineGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type MyAppealsApiV1AuditAppealMineGetError = MyAppealsApiV1AuditAppealMineGetErrors[keyof MyAppealsApiV1AuditAppealMineGetErrors];
+
+export type MyAppealsApiV1AuditAppealMineGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: StandardResponseAppealListResp;
+};
+
+export type MyAppealsApiV1AuditAppealMineGetResponse = MyAppealsApiV1AuditAppealMineGetResponses[keyof MyAppealsApiV1AuditAppealMineGetResponses];
+
+export type AdminAppealsApiV1AuditAppealAdminListGetData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Bili-Mid
+         */
+        'x-bili-mid'?: string | null;
+        /**
+         * X-Bili-Jwt
+         */
+        'x-bili-jwt'?: string | null;
+        /**
+         * X-Bili-Level
+         */
+        'x-bili-level'?: string | null;
+        /**
+         * X-Bili-Role
+         */
+        'x-bili-role'?: string;
+        /**
+         * X-Bili-Permissions
+         */
+        'x-bili-permissions'?: string | null;
+        /**
+         * X-Bili-User-Name
+         */
+        'x-bili-user-name'?: string | null;
+        /**
+         * X-Bili-Uname
+         */
+        'x-bili-uname'?: string | null;
+        /**
+         * X-Bili-Sign
+         */
+        'x-bili-sign'?: string | null;
+        /**
+         * X-Bili-Sex
+         */
+        'x-bili-sex'?: string | null;
+        /**
+         * X-Bili-Email
+         */
+        'x-bili-email'?: string | null;
+        /**
+         * X-Bili-Vip-Status
+         */
+        'x-bili-vip-status'?: string | null;
+        /**
+         * X-Bili-Vip-Type
+         */
+        'x-bili-vip-type'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Status
+         */
+        status?: AppealStatusEnum | null;
+        /**
+         * Biztype
+         */
+        bizType?: number | null;
+        /**
+         * Start Ts
+         */
+        start_ts?: number | null;
+        /**
+         * End Ts
+         */
+        end_ts?: number | null;
+        /**
+         * Offset
+         */
+        offset?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/audit/appeal/admin/list';
+};
+
+export type AdminAppealsApiV1AuditAppealAdminListGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AdminAppealsApiV1AuditAppealAdminListGetError = AdminAppealsApiV1AuditAppealAdminListGetErrors[keyof AdminAppealsApiV1AuditAppealAdminListGetErrors];
+
+export type AdminAppealsApiV1AuditAppealAdminListGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: StandardResponseAppealListResp;
+};
+
+export type AdminAppealsApiV1AuditAppealAdminListGetResponse = AdminAppealsApiV1AuditAppealAdminListGetResponses[keyof AdminAppealsApiV1AuditAppealAdminListGetResponses];
+
+export type AdminReviewApiV1AuditAppealAdminReviewPostData = {
+    body: AppealReviewReq;
+    headers?: {
+        /**
+         * X-Bili-Mid
+         */
+        'x-bili-mid'?: string | null;
+        /**
+         * X-Bili-Jwt
+         */
+        'x-bili-jwt'?: string | null;
+        /**
+         * X-Bili-Level
+         */
+        'x-bili-level'?: string | null;
+        /**
+         * X-Bili-Role
+         */
+        'x-bili-role'?: string;
+        /**
+         * X-Bili-Permissions
+         */
+        'x-bili-permissions'?: string | null;
+        /**
+         * X-Bili-User-Name
+         */
+        'x-bili-user-name'?: string | null;
+        /**
+         * X-Bili-Uname
+         */
+        'x-bili-uname'?: string | null;
+        /**
+         * X-Bili-Sign
+         */
+        'x-bili-sign'?: string | null;
+        /**
+         * X-Bili-Sex
+         */
+        'x-bili-sex'?: string | null;
+        /**
+         * X-Bili-Email
+         */
+        'x-bili-email'?: string | null;
+        /**
+         * X-Bili-Vip-Status
+         */
+        'x-bili-vip-status'?: string | null;
+        /**
+         * X-Bili-Vip-Type
+         */
+        'x-bili-vip-type'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/audit/appeal/admin/review';
+};
+
+export type AdminReviewApiV1AuditAppealAdminReviewPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AdminReviewApiV1AuditAppealAdminReviewPostError = AdminReviewApiV1AuditAppealAdminReviewPostErrors[keyof AdminReviewApiV1AuditAppealAdminReviewPostErrors];
+
+export type AdminReviewApiV1AuditAppealAdminReviewPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: StandardResponseAppealItem;
+};
+
+export type AdminReviewApiV1AuditAppealAdminReviewPostResponse = AdminReviewApiV1AuditAppealAdminReviewPostResponses[keyof AdminReviewApiV1AuditAppealAdminReviewPostResponses];
 
 export type TopicAuditListApiV1CommunityTopicAuditListGetData = {
     body?: never;

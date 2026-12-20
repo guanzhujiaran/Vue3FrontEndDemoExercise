@@ -28,6 +28,7 @@ const navGroups = computed<BiliSideNavGroup[]>(() => [
       { name: RouteName.USER_CENTER_DASHBOARD, title: '仪表盘', icon: HomeFilled },
       { name: RouteName.USER_INFO_CONFIG, title: '个人资料', icon: User },
       { name: RouteName.USER_CENTER_RECORDS, title: '我的记录', icon: Tickets },
+      { name: RouteName.USER_APPEAL, title: '我的申诉', icon: Tickets },
       { name: RouteName.USER_CENTER_BLOCKLIST, title: '黑名单', icon: CircleClose },
       { name: RouteName.USER_CENTER_DEACTIVATE, title: '账号注销', icon: Warning }
     ]

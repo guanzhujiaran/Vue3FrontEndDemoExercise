@@ -92,6 +92,18 @@ const user_center_routes = [
     }
   },
   {
+    path: 'appeal',
+    name: RouteName.USER_APPEAL,
+    component: () => import('@/views/MyAppealView.vue'),
+    meta: {
+      title: RouteName.USER_APPEAL,
+      description: '查看内容申诉进度并发起申诉',
+      isHeaderShow: false,
+      requiresLogin: true,
+      icon: IconList
+    }
+  },
+  {
     path: 'deactivate',
     name: RouteName.USER_CENTER_DEACTIVATE,
     component: () =>
@@ -1142,6 +1154,17 @@ const routes: CustomRouteRecordRaw[] = [
         component: () => import('@/views/admin/UserProfileAuditView.vue'),
         meta: {
           title: '资料审核',
+          requiresAdmin: true,
+          hidden: true
+        }
+      },
+      {
+        // 申诉审核队列：仅消息管理端 root 可见
+        path: 'appeal-audit',
+        name: 'ADMIN_APPEAL_AUDIT',
+        component: () => import('@/views/admin/AdminAppealAuditView.vue'),
+        meta: {
+          title: '申诉审核',
           requiresAdmin: true,
           hidden: true
         }

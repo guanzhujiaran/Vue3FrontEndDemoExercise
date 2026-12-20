@@ -112,7 +112,8 @@ const navGroups = computed<NavGroup[]>(() => {
       items: [
         { name: 'ADMIN_USER_AVATAR_AUDIT', title: '头像审核', icon: Avatar },
         { name: 'ADMIN_USER_FOLDER_COVER_AUDIT', title: '封面审核', icon: icShoucang },
-        { name: 'ADMIN_USER_PROFILE_AUDIT', title: '资料审核', icon: EditPen }
+        { name: 'ADMIN_USER_PROFILE_AUDIT', title: '资料审核', icon: EditPen },
+        { name: 'ADMIN_APPEAL_AUDIT', title: '申诉审核', icon: EditPen }
       ]
     })
   }

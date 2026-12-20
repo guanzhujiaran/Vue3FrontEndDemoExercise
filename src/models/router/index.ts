@@ -114,6 +114,7 @@ export enum RouteName {
   USER_CENTER_DASHBOARD = '用户中心仪表盘',
   USER_CENTER_BLOCKLIST = '用户黑名单',
   USER_CENTER_DEACTIVATE = '账号注销',
+  USER_APPEAL = '我的申诉',
   // 抽奖数据子路由
   SCRAPY_STAT = '爬虫状态',
   BILI_ATARI_RANKING = 'B站中奖名人堂',
