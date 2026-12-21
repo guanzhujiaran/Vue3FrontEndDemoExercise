@@ -11910,6 +11910,12 @@ export type WorkflowAdminListItemResponse = {
      */
     log_debug?: boolean | null;
     /**
+     * Log Debug Until
+     *
+     * 调试模式到期时间（到期自动关闭，前端可选展示）
+     */
+    log_debug_until?: string | null;
+    /**
      * Resume On Restart
      */
     resume_on_restart?: boolean;
@@ -12396,6 +12402,12 @@ export type WorkflowDetailResponse = {
      */
     log_debug?: boolean | null;
     /**
+     * Log Debug Until
+     *
+     * 调试模式到期时间（到期自动关闭，前端可选展示）
+     */
+    log_debug_until?: string | null;
+    /**
      * Resume On Restart
      */
     resume_on_restart?: boolean;
@@ -12872,6 +12884,12 @@ export type WorkflowListItemResponse = {
      * Log Debug
      */
     log_debug?: boolean | null;
+    /**
+     * Log Debug Until
+     *
+     * 调试模式到期时间（到期自动关闭，前端可选展示）
+     */
+    log_debug_until?: string | null;
     /**
      * Resume On Restart
      */
