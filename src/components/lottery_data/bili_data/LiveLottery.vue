@@ -341,6 +341,8 @@
         </template>
       </BiliPaginationDataView>
     </section>
+
+    <LotteryGuidePanel category="live" />
   </FlexContainer>
 </template>
 
@@ -361,6 +363,7 @@ import { ssrFilterKeyOf } from '@/utils/useLotteryData.ts'
 import { useBiliLotteryRecord } from '@/stores/bili_lottery_record.ts'
 import { FEEDBACK_SOURCE } from '@/api/notify/message_feedback'
 import InfoCircleIcon from '@/assets/svgs/audit/ic_info-circle.svg?component'
+import LotteryGuidePanel from '@/components/editorial/LotteryGuidePanel.vue'
 import BiliScrapyStatusMini from './BiliScrapyStatusMini.vue'
 import LotteryFilterBar from './LotteryFilterBar.vue'
 import LotteryDataTableToolbar from './LotteryDataTableToolbar.vue'

@@ -5,6 +5,9 @@ import type { ScrapyStatus, OfficialScrapyStatus } from '@/models/api/lottery/lo
 import type { ScrapyTypeEnum } from '@/api/bili_lottery_data/hey-api'
 import lottery_database_bili_api from '@/api/lottery_data/bili/lottery_database_bili_api'
 
+/** 采集状态仅本地开发可见；生产公开页面不展示运维信息 */
+const showDevStatus = import.meta.dev
+
 type CrawlerKey = 'official' | 'reserve' | 'topic' | 'others' | 'dyn' | 'live'
 
 const props = withDefaults(
@@ -78,7 +81,9 @@ onMounted(() => {
   -->
   <ClientOnly>
 
-  <div class="bili-scrapy-status-mini rounded-lg border border-border-light bg-bg-page px-4 py-2.5">
+  <!-- 采集任务运行状态是运维信息，不向公开页面展示（避免「爬虫已停止」等状态影响访客与审核）；
+       本地开发时保留以便调试 -->
+  <div v-if="showDevStatus" class="bili-scrapy-status-mini rounded-lg border border-border-light bg-bg-page px-4 py-2.5">
     <div class="flex items-center justify-between gap-3">
       <div class="flex items-center gap-2">
         <span

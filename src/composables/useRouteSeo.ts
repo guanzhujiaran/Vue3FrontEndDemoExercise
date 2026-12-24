@@ -44,12 +44,8 @@ import {
 } from '@/config/seo.ts'
 import { getPageSeo } from '@/composables/usePageSeo.ts'
 
-/** 不参与收录的路由 name（回调页 / 测试页 / 404） */
-const ALWAYS_NO_INDEX_NAMES = new Set<string>([
-  RouteName.NOT_FOUND,
-  'CASDOOR_CALLBACK',
-  'test'
-])
+/** 不参与收录的路由 name（回调页 / 404） */
+const ALWAYS_NO_INDEX_NAMES = new Set<string>([RouteName.NOT_FOUND, 'CASDOOR_CALLBACK'])
 
 const metaOf = (record: RouteRecordNormalized): CustomRouteMeta =>
   (record.meta ?? {}) as CustomRouteMeta
@@ -103,7 +99,7 @@ const buildSeoDescription = (route: RouteLocationNormalizedLoaded, override: Pag
   return DEFAULT_DESCRIPTION
 }
 
-/** 需要 noindex 的场景：404 / 回调 / 测试页 / 登录与管理员页面 / 缺必要 query 的详情页 */
+/** 需要 noindex 的场景：404 / 回调 / 登录与管理员页面 / 缺必要 query 的详情页 */
 const shouldNoIndex = (route: RouteLocationNormalizedLoaded, override: RouteSeoOverride): boolean => {
   const name = String(route.name ?? '')
   if (ALWAYS_NO_INDEX_NAMES.has(name)) return true

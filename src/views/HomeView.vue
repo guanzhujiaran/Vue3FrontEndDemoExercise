@@ -8,6 +8,7 @@ import SubmitFeedbackModal from '@/components/lottery_data/bili_data/SubmitFeedb
 import HomeLatestComments from '@/components/home/HomeLatestComments.vue'
 import HomeLotteryStats from '@/components/home/HomeLotteryStats.vue'
 import HomeDataReports from '@/components/home/HomeDataReports.vue'
+import LotteryGuidePanel from '@/components/editorial/LotteryGuidePanel.vue'
 import UpcomingLotteryMarquee from '@/components/lottery_data/bili_data/UpcomingLotteryMarquee.vue'
 import HotLotteryList from '@/components/lottery_data/bili_data/HotLotteryList.vue'
 import { openGlobalLoginModalKey } from '@/models/inject/inject_type.ts'
@@ -259,6 +260,11 @@ const handleLogoutClick = () => {
       </div>
     </section>
 
+    <!-- 板块 7：原创数据说明（帮助访客与审核者理解本站口径，随静态 HTML 下发） -->
+    <section class="home-editorial mx-5 mt-10 lg:mx-10 lg:mt-14">
+      <LotteryGuidePanel v-reveal category="home" />
+    </section>
+
     <!-- 页脚 -->
     <footer class="home-footer mt-12 border-t border-border-lighter bg-fill-light/50 lg:mt-16">
       <div v-reveal class="mx-auto max-w-6xl px-5 py-8">
@@ -309,6 +315,13 @@ const handleLogoutClick = () => {
                   class="home-footer__link text-sm! text-text-regular! no-underline transition-colors hover:text-primary!"
                   href="/app/rpa-intro" @click="onSpaLinkClick($event, () => goTo('/app/rpa-intro'))">
                   RPA 功能介绍
+                </el-link>
+              </li>
+              <li>
+                <el-link
+                  class="home-footer__link text-sm! text-text-regular! no-underline transition-colors hover:text-primary!"
+                  href="/app/about" @click="onSpaLinkClick($event, () => goTo('/app/about'))">
+                  关于我们
                 </el-link>
               </li>
               <li>

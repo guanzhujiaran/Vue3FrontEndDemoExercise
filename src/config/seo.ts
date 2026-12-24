@@ -160,6 +160,11 @@ export const ROUTE_SEO: Record<string, RouteSeoOverride> = {
     description: 'BiliExplosion 更新日志：各版本的功能新增、体验优化与问题修复记录。',
     keywords: ['更新日志', '版本记录', 'changelog']
   },
+  [RouteName.ABOUT]: {
+    description:
+      '关于 BiliExplosion：由个人独立运营的非官方第三方 B 站公开抽奖数据工具，介绍站点定位、数据来源与统计口径、原创内容范围及联系反馈方式。',
+    keywords: ['关于我们', '站点介绍', '联系方式', '数据口径', '非官方第三方工具']
+  },
   // 合规页不再回落到路由 meta 的短文案（线上曾错误继承列表页「当前收录 N 条」）
   [RouteName.DISCLAIMER]: {
     description:

@@ -91,6 +91,7 @@ export const SEO_INDEXABLE_ROUTES: readonly string[] = [
   '/app/rpa-intro',
   '/app/lot-data/bili-data/report',
   '/app/changelog',
+  '/app/about',
   '/app/privacy-policy',
   '/app/disclaimer'
 ]

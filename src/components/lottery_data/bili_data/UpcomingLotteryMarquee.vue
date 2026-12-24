@@ -190,25 +190,26 @@ function remainText(ts: number): string {
   return `还剩 ${minutes}分`
 }
 
-/** 抽奖数据统计卡：复用 summary 的统计行（口径仅 lotdata 三类：official/reserve/charge） */
+/** 从 summary 响应计算统计卡数值（口径仅 lotdata 三类：official/reserve/charge） */
+function extractSummary(data: any): Record<string, number | null> {
+  const rows = (data?.rows ?? []).filter((row: any) =>
+    ['official', 'reserve', 'charge'].includes(row.key)
+  )
+  const sumOf = (pick: (row: any) => number | null) =>
+    rows.reduce((acc: number, row: any) => acc + (pick(row) ?? 0), 0)
+  return {
+    not_drawn: sumOf((r) => r.not_drawn),
+    soon_24h: sumOf((r) => r.drawing_soon_24h),
+    pending_result: sumOf((r) => r.pending_result),
+    grand_prize: sumOf((r) => r.grand_prize)
+  }
+}
+
+/** 抽奖数据统计卡：挂载后刷新，首屏值由 SSR 预渲染写入 */
 async function loadSummary() {
   try {
     const resp = await lotteryDataBaseApi.getLotterySummary()
-    if (resp.code === 0 && resp.data) {
-      const rows = (resp.data.rows ?? []).filter((row) =>
-        ['official', 'reserve', 'charge'].includes(row.key)
-      )
-      const sumOf = (pick: (row: (typeof rows)[number]) => number | null) =>
-        rows.reduce((acc, row) => acc + (pick(row) ?? 0), 0)
-      summaryCounts.value = {
-        not_drawn: sumOf((r) => r.not_drawn),
-        soon_24h: sumOf((r) => r.drawing_soon_24h),
-        pending_result: sumOf((r) => r.pending_result),
-        grand_prize: sumOf((r) => r.grand_prize)
-      }
-    } else {
-      summaryCounts.value = {}
-    }
+    summaryCounts.value = resp.code === 0 && resp.data ? extractSummary(resp.data) : {}
   } catch {
     // 静默：统计卡只是旁路信息，拉取失败不影响明细展示
     summaryCounts.value = {}
@@ -225,6 +226,43 @@ let loadedSignature = ''
 
 function requestSignature(): string {
   return `${currentPage.value}|${pageSize.value}|${props.lotteryType ?? ''}`
+}
+
+/**
+ * 首屏在 SSR / 预渲染阶段取数：统计卡与即将开奖卡片随静态 HTML 一起下发，
+ * 搜索引擎无需执行 JS 就能看到真实数据，而不是「— / 正在加载」空壳。
+ */
+const { data: ssrData } = await useAsyncData(`upcoming-lottery-${props.lotteryType ?? 'all'}`, async () => {
+  try {
+    const [summaryResp, upcomingResp] = await Promise.all([
+      lotteryDataBaseApi.getLotterySummary(),
+      lotteryDataBaseApi.getUpcomingLottery({
+        pageNum: 1,
+        pageSize: pageSize.value,
+        key: props.lotteryType,
+        withinHours: UPCOMING_WINDOW_SECONDS / 3600
+      })
+    ])
+    return {
+      summary: summaryResp.code === 0 && summaryResp.data ? extractSummary(summaryResp.data) : null,
+      total: upcomingResp.code === 0 && upcomingResp.data ? (upcomingResp.data.total ?? 0) : 0,
+      details:
+        upcomingResp.code === 0 && upcomingResp.data
+          ? (upcomingResp.data.items ?? [])
+              .filter((item: any) => item.raw)
+              .map((item: any) => ({ raw: item.raw, extra_info: item.extra_info ?? null }))
+          : []
+    }
+  } catch {
+    return null
+  }
+})
+if (ssrData.value) {
+  if (ssrData.value.summary) summaryCounts.value = ssrData.value.summary
+  total.value = ssrData.value.total
+  details.value = ssrData.value.details
+  loading.value = false
+  loadedSignature = `1|${pageSize.value}|${props.lotteryType ?? ''}`
 }
 
 /**

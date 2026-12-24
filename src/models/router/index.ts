@@ -152,7 +152,9 @@ export enum RouteName {
 
   // 法律与合规页面
   PRIVACY_POLICY = '隐私政策',
-  DISCLAIMER = '免责声明'
+  DISCLAIMER = '免责声明',
+  // 站点介绍与联系方式（AdSense 审核要求的清晰站点身份入口）
+  ABOUT = '关于我们'
 }
 
 export type { CustomRouteRecordRaw, CustomRouteMeta }

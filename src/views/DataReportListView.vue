@@ -8,6 +8,7 @@ import {
 } from '@/api/lottery_data/bili/data_report_api'
 import { RouteName } from '@/models/router'
 import { formatDate } from '@/utils/dateFormat'
+import ReportGuidePanel from '@/components/editorial/ReportGuidePanel.vue'
 
 const router = useRouter()
 
@@ -181,5 +182,7 @@ const emptyDescription = computed(() =>
         </div>
       </el-card>
     </div>
+
+    <ReportGuidePanel class="mt-8" />
   </div>
 </template>

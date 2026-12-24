@@ -123,17 +123,6 @@ const user_center_routes = [
  */
 const routes: CustomRouteRecordRaw[] = [
   {
-    path: '/test',
-    name: 'test',
-    component: () => import('@/views/a.vue'),
-    meta: {
-      title: 'test',
-      description: 'test',
-      isHeaderShow: import.meta.env.DEV,
-      order: 0
-    }
-  },
-  {
     path: '/',
     name: RouteName.HOME,
     component: () => import('@/views/HomeView.vue'),
@@ -143,6 +132,18 @@ const routes: CustomRouteRecordRaw[] = [
       description: '应用首页',
       isHeaderShow: true,
       order: 1
+    }
+  },
+  {
+    // 独立公开的站点介绍与联系页：说明运营主体、数据来源、统计口径与反馈方式
+    path: '/app/about',
+    name: RouteName.ABOUT,
+    component: () => import('@/views/AboutView.vue'),
+    meta: {
+      title: '关于我们',
+      description: '了解 BiliExplosion 的运营主体、数据来源与统计口径、原创内容与常见问题，以及联系与反馈方式。',
+      isHeaderShow: false,
+      order: 8
     }
   },
   {

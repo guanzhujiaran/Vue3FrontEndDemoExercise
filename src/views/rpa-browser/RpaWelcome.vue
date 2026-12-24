@@ -168,6 +168,24 @@
       </div>
     </section>
 
+    <!-- 常见问题：原创使用说明，帮助读者判断工作流是否适合自己 -->
+    <section class="rpa-welcome__faq flex flex-col gap-3">
+      <div class="rpa-welcome__section-head flex flex-col gap-1">
+        <h3 class="rpa-welcome__section-title text-xl font-bold text-text-primary">常见问题</h3>
+        <el-text class="rpa-welcome__section-desc block self-stretch text-sm text-text-secondary">
+          关于成本、安全边界与运行方式的几处常见疑问。
+        </el-text>
+      </div>
+      <div class="rpa-welcome__faq-list flex flex-col gap-3">
+        <el-card v-for="faq in rpaFaqs" :key="faq.question" class="rpa-welcome__faq-card" shadow="never">
+          <h4 class="rpa-welcome__faq-question m-0 text-base font-bold text-text-primary">{{ faq.question }}</h4>
+          <el-text class="rpa-welcome__faq-answer mt-2 block text-sm leading-7 text-text-regular">
+            {{ faq.answer }}
+          </el-text>
+        </el-card>
+      </div>
+    </section>
+
     <!-- 底部主 CTA -->
     <section
       class="rpa-welcome__cta flex flex-col gap-4 rounded-2xl border border-primary-light-8 bg-primary-light-9 p-6 md:flex-row md:items-center md:justify-between">
@@ -364,6 +382,39 @@ const actionCategories: WelcomeActionCategory[] = [
   { key: 'notify', title: '通知', items: '站内系统通知 + 外部推送' },
   { key: 'resource', title: '资源结果标记', items: '记录业务主键，避免重复处理' },
   { key: 'llm', title: 'LLM 相关动作', items: '调用大模型处理文本' }
+]
+
+interface WelcomeFaq {
+  question: string
+  answer: string
+}
+
+const rpaFaqs: WelcomeFaq[] = [
+  {
+    question: '工作流执行会消耗大模型 token 吗？',
+    answer:
+      '执行引擎本身不调用任何大模型，只按编排好的动作序列驱动浏览器。只有你在画布里显式加入了 LLM 动作，且运行流程走到该节点时，才会产生模型请求与 token 消耗。'
+  },
+  {
+    question: '为什么一定要先创建浏览器指纹？',
+    answer:
+      '浏览器指纹决定了一个独立的执行环境：代理、平台版本、窗口参数都随指纹保存，每个实例同一时刻只跑一条工作流。把不同账号放在不同实例里，可以避免互相抢占登录态与运行队列。'
+  },
+  {
+    question: '执行过程中卡住了怎么排查？',
+    answer:
+      '可以先看实时视频流确认页面停在哪一步，再到运行记录与操作日志里定位失败动作及失败分类。条件分支与循环支持单步调试，建议先用小批量数据跑通再定时上线。'
+  },
+  {
+    question: '一次编排能复用给多个账号吗？',
+    answer:
+      '可以。同一份工作流可以绑定到不同的浏览器实例上分别运行；如果动作或工作流被设为公开，还能在社区广场被他人 Fork，并在上游更新后同步改动。'
+  },
+  {
+    question: '定时触发和手动运行共用记录吗？',
+    answer:
+      '共用。无论点「立即运行」还是由 cron 表达式触发，走的都是同一份工作流定义，运行记录、操作日志与资源结果标记也统一归集，方便按时间线回溯。'
+  }
 ]
 
 const tips: WelcomeTip[] = [

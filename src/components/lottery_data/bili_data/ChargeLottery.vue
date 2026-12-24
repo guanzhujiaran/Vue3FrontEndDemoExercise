@@ -110,6 +110,8 @@
         </template>
       </BiliPaginationDataView>
     </section>
+
+    <LotteryGuidePanel category="charge" />
   </FlexContainer>
 </template>
 
@@ -120,6 +122,7 @@ import { useRefreshAfterMount } from '@/composables/useRefreshAfterMount.ts'
 import { buildItemListNode } from '@/config/seo.ts'
 import { collectSsrData, getSsrData } from '@/app/ssrData'
 import { ssrDataKeyOf, ssrFilterKeyOf, useLotteryData } from '@/utils/useLotteryData.ts'
+import LotteryGuidePanel from '@/components/editorial/LotteryGuidePanel.vue'
 import BiliScrapyStatusMini from './BiliScrapyStatusMini.vue'
 import UpcomingLotteryMarquee from './UpcomingLotteryMarquee.vue'
 import BiliLotterySimpleList from './BiliLotterySimpleList.vue'

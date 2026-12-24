@@ -8,6 +8,7 @@ import { useInject, KeysEnum } from '@/models/base/provide_model.ts'
 import type { UserNavModel } from '@/models/user/user_model.ts'
 import { openGlobalLoginModalKey } from '@/models/inject/inject_type.ts'
 import { onSpaLinkClick } from '@/utils/PageOpen/spaLink.ts'
+import LotteryGuidePanel from '@/components/editorial/LotteryGuidePanel.vue'
 
 // 卡片链接的真实 href（带上 router base），爬虫据此发现站内页面
 const resolveHref = (path: string) => router.resolve(path).href
@@ -247,6 +248,8 @@ const goTo = (item: NavigationItem) => {
         </div>
       </div>
     </section>
+
+    <LotteryGuidePanel category="home" class="mt-8" />
   </div>
 </template>
 

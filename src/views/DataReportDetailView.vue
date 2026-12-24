@@ -20,6 +20,7 @@ import ResourceInteractionBar from '@/components/interaction/ResourceInteraction
 import LotteryCommentSection from '@/components/lottery_data/LotteryCommentSection.vue'
 import DataReportTrends from '@/components/lottery_data/DataReportTrends.vue'
 import DataReportTypeChart from '@/components/lottery_data/DataReportTypeChart.vue'
+import ReportGuidePanel from '@/components/editorial/ReportGuidePanel.vue'
 import { usePageSeo } from '@/composables/usePageSeo'
 import { formatDate, formatMonthDayTime } from '@/utils/dateFormat'
 import { LINK_REFERRER_POLICY, LINK_REL } from '@/utils/PageOpen/linkPolicy'
@@ -523,6 +524,7 @@ const tocItems = computed<ReportSectionItem[]>(() => {
     items.push({ id: 'report-third', label: '第三方动态' })
   }
   if (hasUpcoming.value) items.push({ id: 'report-upcoming', label: '下期值得蹲' })
+  items.push({ id: 'report-methodology', label: '统计口径' })
   items.push({ id: 'report-interactions', label: '互动评论', align: 'end' })
   return items
 })
@@ -1471,7 +1473,15 @@ async function copyShareLink() {
         </div>
       </section>
 
-      <!-- 板块 10：互动与评论 -->
+      <!-- 板块 10：统计口径与原创说明 -->
+      <section
+        id="report-methodology"
+        class="app-section data-report-section data-report-methodology mx-auto grid w-full max-w-4xl content-center px-5 py-10 lg:px-8"
+      >
+        <ReportGuidePanel />
+      </section>
+
+      <!-- 板块 11：互动与评论 -->
       <footer
         id="report-interactions"
         class="app-section app-section--end data-report-section data-report-interactions mx-auto w-full max-w-4xl border-t border-border-lighter px-5 py-8 lg:px-8"

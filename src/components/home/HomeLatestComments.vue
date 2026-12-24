@@ -82,20 +82,39 @@ function goComment(item: CommentItem, type: InteractionBizTypeEnum) {
   }
 }
 
+function applyGroups(data: CommentLatestResp) {
+  groups.value = data.groups ?? []
+  totalCount.value = (groups.value || []).reduce(
+    (sum: number, g: CommentLatestGroup) => sum + (g.comments?.length || 0),
+    0
+  )
+}
+
+/** 首屏评论随预渲染 HTML 下发，避免静态页面只剩空态 */
+const { data: ssrData } = await useAsyncData('home-latest-comments', async () => {
+  try {
+    const resp = await commentApi.latest(undefined, limitPerType)
+    return (resp?.data ?? null) as CommentLatestResp | null
+  } catch {
+    return null
+  }
+})
+if (ssrData.value) applyGroups(ssrData.value)
+
 async function load() {
   if (loading.value) return
   loading.value = true
   try {
     const resp = await commentApi.latest(undefined, limitPerType)
-    const data = (resp?.data ?? {}) as CommentLatestResp
-    groups.value = data.groups ?? []
-    totalCount.value = (groups.value || []).reduce((sum: number, g: CommentLatestGroup) => sum + (g.comments?.length || 0), 0)
+    applyGroups((resp?.data ?? {}) as CommentLatestResp)
   } finally {
     loading.value = false
   }
 }
 
-onMounted(load)
+onMounted(() => {
+  void load()
+})
 </script>
 
 <template>

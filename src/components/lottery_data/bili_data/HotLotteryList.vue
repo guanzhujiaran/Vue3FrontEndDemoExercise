@@ -139,7 +139,7 @@ const rankBy = ref<HotLotteryRankBy>('site')
 const recentViewerMap = ref<Record<string, number>>({})
 /** 当前页互动态：一次批量拉取后注入卡片列表，不按卡片逐个请求 */
 const statusMap = ref<Record<string, InteractionStatusItem> | null>(null)
-const loading = ref(true)
+const loading = ref(false)
 
 /**
  * 末页占位卡数量：把卡片区补满一整页，翻到末页 / 卡片被剔除时容器高度不变。
@@ -166,6 +166,51 @@ const emptyText = computed(() =>
  */
 let inflightSignature = ''
 
+type HotLotteryResponse = Awaited<ReturnType<typeof fetchHotLotteries>>
+
+function applyHotResponse(resp: HotLotteryResponse | null) {
+  total.value = Number(resp?.total ?? 0)
+  const items = resp?.items ?? []
+  // 卡片缺失的项后端已剔除，这里再兜一层（弱依赖降级时不会渲染空壳卡片）
+  details.value = items
+    .map((item) => item.card)
+    .filter((card): card is HotLotteryCard => Boolean(card))
+  loadedPageSize.value = pageSize.value
+  recentViewerMap.value = Object.fromEntries(
+    items.map((item) => [String(item.bizId), Number(item.recentViewCount ?? 0)])
+  )
+}
+
+async function loadStatusMap() {
+  statusMap.value = details.value.length
+    ? await fetchInteractionStatusMap(lotteryCardInteractionTargets(details.value))
+    : {}
+}
+
+/**
+ * 首屏在 SSR / 预渲染阶段取数：热门榜卡片随静态 HTML 一起下发，
+ * 搜索引擎不会只抓到「正在加载热门抽奖…」空壳。
+ */
+const { data: ssrData } = await useAsyncData('home-hot-lotteries', async () => {
+  try {
+    return await fetchHotLotteries({
+      windowDays: props.windowDays,
+      page: 1,
+      pageSize: props.pageSize,
+      rankBy: 'site'
+    })
+  } catch {
+    return null
+  }
+})
+if (ssrData.value) {
+  applyHotResponse(ssrData.value)
+  loading.value = false
+  inflightSignature = `site|${props.windowDays}|1|${pageSize.value}`
+} else {
+  loading.value = true
+}
+
 async function load() {
   const signature = `${rankBy.value}|${props.windowDays}|${currentPage.value}|${pageSize.value}`
   if (signature === inflightSignature) return
@@ -178,20 +223,9 @@ async function load() {
       pageSize: pageSize.value,
       rankBy: rankBy.value,
     })
-    total.value = Number(resp?.total ?? 0)
-    const items = resp?.items ?? []
-    // 卡片缺失的项后端已剔除，这里再兜一层（弱依赖降级时不会渲染空壳卡片）
-    details.value = items
-      .map((item) => item.card)
-      .filter((card): card is HotLotteryCard => Boolean(card))
-    loadedPageSize.value = pageSize.value
-    recentViewerMap.value = Object.fromEntries(
-      items.map((item) => [String(item.bizId), Number(item.recentViewCount ?? 0)])
-    )
+    applyHotResponse(resp)
     // 一次批量拉当前页互动态（按 bizType 分组 + 后端 50 上限分片）
-    statusMap.value = details.value.length
-      ? await fetchInteractionStatusMap(lotteryCardInteractionTargets(details.value))
-      : {}
+    await loadStatusMap()
     // 数据变少导致当前页越界（如卡片被删 / 切到更大的每页条数）→ 回落最后一页重查
     const maxPage = Math.max(1, Math.ceil(total.value / pageSize.value))
     if (currentPage.value > maxPage) {
@@ -210,6 +244,7 @@ async function load() {
 }
 
 onMounted(() => {
+  if (ssrData.value) void loadStatusMap()
   void load()
 })
 

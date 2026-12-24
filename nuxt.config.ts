@@ -329,7 +329,7 @@ export default defineNuxtConfig({
    * 这样 SSR 与 SPA 客户端导航都会跟着路由更新，且纯静态托管不需要在 nginx 补 `X-Robots-Tag`。
    */
   robots: {
-    disallow: ['/app/casdoor-callback', '/test'],
+    disallow: ['/app/casdoor-callback'],
     metaTag: false
   },
 
@@ -486,6 +486,11 @@ export default defineNuxtConfig({
     head: {
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1.0' },
+        /**
+         * 保持全站 no-referrer：跳 B 站等外链不携带本站 Origin，避免被来源风控；
+         * AdSense 审核依赖站点内容与 ads.txt / google-adsense-account 验证，不放宽也不影响审核。
+         * 若将来获批后广告请求需要 Referer，再仅对 pagead2.googlesyndication.com 做局部放行。
+         */
         { name: 'referrer', content: 'no-referrer' },
         { name: 'format-detection', content: 'telephone=no' },
         { name: 'author', content: 'BiliExplosion（非官方第三方数据工具）' },

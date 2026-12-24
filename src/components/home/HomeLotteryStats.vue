@@ -28,7 +28,7 @@
         show-icon
       >
         <template #default>
-          <el-button class="home-lottery-stats__retry" type="primary" link @click="load">
+          <el-button class="home-lottery-stats__retry" type="primary" link @click="load(true)">
             重新加载
           </el-button>
         </template>
@@ -116,7 +116,7 @@ const TREND_LEGEND = [
 /** 开奖趋势只统计 lotdata 三类（与后端 draw_trend 口径一致） */
 const DRAW_TREND_LEGEND = TREND_LEGEND.filter((item) => item.key !== 'others_dyn')
 
-const loading = ref(true)
+const loading = ref(false)
 const error = ref(false)
 const rows = ref<LotterySummaryRow[]>([])
 const trend = ref<LotteryTrendPoint[]>([])
@@ -138,26 +138,56 @@ function isPositive(value: number | null): boolean {
   return typeof value === 'number' && value > 0
 }
 
-async function load() {
-  loading.value = true
+type SummaryData = {
+  rows?: LotterySummaryRow[]
+  trend?: LotteryTrendPoint[]
+  draw_trend?: LotteryTrendPoint[]
+  generated_at?: number | null
+}
+
+function apply(data: SummaryData | null) {
+  if (!data) return
+  rows.value = data.rows || []
+  trend.value = data.trend || []
+  drawTrend.value = data.draw_trend || []
+  generatedAt.value = data.generated_at ?? null
+}
+
+/**
+ * 首屏在 SSR / 预渲染阶段取数：统计表与生成时间随静态 HTML 下发，
+ * 搜索引擎抓到的是真实数字，而不是「统计时间：— / 加载中」空壳。
+ */
+const { data: ssrData } = await useAsyncData('home-lottery-summary', async () => {
+  try {
+    const res = await lotteryDataBaseApi.getLotterySummary()
+    return res.code === 0 && res.data ? res.data : null
+  } catch {
+    return null
+  }
+})
+apply(ssrData.value)
+if (!ssrData.value) loading.value = true
+
+/** 预渲染快照会随时间陈旧：挂载后按最新数据再拉一次（失败时保留首屏内容） */
+async function load(showLoading = false) {
+  if (showLoading) loading.value = true
   error.value = false
   try {
     const res = await lotteryDataBaseApi.getLotterySummary()
     if (res.code === 0 && res.data) {
-      rows.value = res.data.rows || []
-      trend.value = res.data.trend || []
-      drawTrend.value = res.data.draw_trend || []
-      generatedAt.value = res.data.generated_at ?? null
-    } else {
+      apply(res.data)
+    } else if (!rows.value.length) {
       error.value = true
     }
   } catch {
     // 统计区块只是首页的旁路信息，失败不打断其它模块
-    error.value = true
+    if (!rows.value.length) error.value = true
   } finally {
     loading.value = false
   }
 }
 
-onMounted(load)
+onMounted(() => {
+  void load()
+})
 </script>
