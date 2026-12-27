@@ -310,6 +310,8 @@ export function subscribeWorkflowRunProgress(
 
   const pollOnce = async () => {
     if (closed) return
+    // 标签页不可见时不轮询刷新，回到前台后由下一轮恢复
+    if (typeof document !== 'undefined' && document.hidden) return
     const result = await businessHandler<WorkflowRunLogDetailResponse>(
       工作流管理Service.getWorkflowRunApiV1RpaBrowserControlWorkflowsRunsGetPost({
         body: { run_id: runId },

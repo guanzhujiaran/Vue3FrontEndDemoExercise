@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { Refresh } from '@element-plus/icons-vue'
 import {
   管理员管理Service,
@@ -13,6 +13,7 @@ import { businessHandler, type BusinessResponse } from '@/utils/businessHandler'
 import { formatDuration } from '@/utils/dateFormat'
 import LoadingWrap from '@/components/message/LoadingWrap.vue'
 import EmptyState from '@/components/message/EmptyState.vue'
+import { usePagePolling } from '@/composables/usePagePolling'
 
 /**
  * 浏览器启动队列总览（管理端）
@@ -34,7 +35,6 @@ const waitingSessions = ref<BrowserLaunchQueueWaitingItem[]>([])
 const loading = ref(false)
 const autoRefresh = ref(true)
 const lastUpdatedAt = ref(0)
-let refreshTimer: ReturnType<typeof setInterval> | null = null
 
 const load = async () => {
   if (!isAdmin.value) return
@@ -53,22 +53,6 @@ const load = async () => {
   }
   loading.value = false
 }
-
-const stopAutoRefresh = () => {
-  if (refreshTimer) {
-    clearInterval(refreshTimer)
-    refreshTimer = null
-  }
-}
-
-const startAutoRefresh = () => {
-  stopAutoRefresh()
-  if (autoRefresh.value) {
-    refreshTimer = setInterval(load, AUTO_REFRESH_INTERVAL_MS)
-  }
-}
-
-watch(autoRefresh, () => startAutoRefresh())
 
 const memory = computed(() => queue.value?.memory)
 const browserMemory = computed(() => queue.value?.browser_memory)
@@ -125,16 +109,16 @@ function idOf(value: string | undefined, fallback: number): string {
   return value || String(fallback)
 }
 
+usePagePolling(load, {
+  intervalMs: AUTO_REFRESH_INTERVAL_MS,
+  enabled: () => isAdmin.value && autoRefresh.value
+})
+
 onMounted(async () => {
   await adminStore.fetchStatus()
   if (isAdmin.value) {
     load()
-    startAutoRefresh()
   }
-})
-
-onUnmounted(() => {
-  stopAutoRefresh()
 })
 </script>
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { onMounted, ref } from 'vue'
 import dayjs from 'dayjs'
 import { useWindowSize } from '@vueuse/core'
 import Placeholder from '@/components/opus-detail/RightPannel/PannelItems/Placeholder.vue'
@@ -13,6 +13,7 @@ import {
 import biliMessage, { ElMessageBox } from '@/utils/message'
 import { formatDuration } from '@/utils/dateFormat'
 import { Refresh, Clock, Timer, Check, Close, Loading } from '@element-plus/icons-vue'
+import { usePagePolling } from '@/composables/usePagePolling'
 
 const props = withDefaults(
   defineProps<{
@@ -481,6 +482,18 @@ const handle_show_scrapy_data = (scrapy_data: ScrapyStatus | any) => {
       return indexA - indexB
     })
 }
+const isAutoRefresh = ref(false)
+// 自动刷新：仅用户当前停留在本页时轮询（标签页切后台或路由切走后暂停）
+usePagePolling(
+  () => {
+    void handle_get_scrapy_status()
+    // 调度状态同样会被外部改变（别的管理员操作 / 服务自行停止），一并刷新，
+    // 否则按钮可用性会一直停在页面打开时的状态
+    if (props.showAdminActions) void load_scheduled_services()
+  },
+  { intervalMs: 10_000, enabled: () => isAutoRefresh.value }
+)
+
 // ============ 首屏数据：setup 阶段取，SSR / 预渲染的 HTML 才有内容 ============
 /**
  * 爬虫状态列表由服务端在渲染时取好并进入 Nuxt payload，
@@ -523,35 +536,6 @@ onMounted(() => {
   if (props.showAdminActions) {
     load_scheduled_services()
   }
-  startAutoRefresh()
-})
-const isAutoRefresh = ref(false)
-let autoRefreshTimer: number | undefined
-const startAutoRefresh = () => {
-  if (!autoRefreshTimer && isAutoRefresh.value) {
-    autoRefreshTimer = window.setInterval(() => {
-      handle_get_scrapy_status()
-      // 调度状态同样会被外部改变（别的管理员操作 / 服务自行停止），一并刷新，
-      // 否则按钮可用性会一直停在页面打开时的状态
-      if (props.showAdminActions) load_scheduled_services()
-    }, 10e3) // 每隔10秒刷新一次
-  }
-}
-const stopAutoRefresh = () => {
-  if (autoRefreshTimer) {
-    clearInterval(autoRefreshTimer)
-    autoRefreshTimer = undefined
-  }
-}
-watch(isAutoRefresh, (newValue) => {
-  if (newValue) {
-    startAutoRefresh()
-  } else {
-    stopAutoRefresh()
-  }
-})
-onBeforeUnmount(() => {
-  stopAutoRefresh() // 清理定时器防止内存泄漏
 })
 </script>
 

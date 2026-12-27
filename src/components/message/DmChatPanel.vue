@@ -206,7 +206,8 @@
 
 <script setup lang="ts">
 import { IMG_REFERRER_POLICY } from '@/utils/PageOpen/linkPolicy'
-import { computed, nextTick, onActivated, onDeactivated, onMounted, onUnmounted, ref } from 'vue'
+import { usePagePolling } from '@/composables/usePagePolling'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ArrowLeft, MoreFilled } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -281,7 +282,6 @@ const listContainerRef = ref<ChatListContainer | null>(null)
 // 实时性要求不高，降低请求频率减轻前后端负担
 const POLL_INTERVAL = 15000
 const pollLoading = ref(false)
-let pollTimer: ReturnType<typeof setInterval> | null = null
 
 const talkerMid_str = computed(() => String(props.talkerMid))
 
@@ -529,18 +529,6 @@ async function pollLoad() {
   }
 }
 
-function startPolling() {
-  stopPolling()
-  pollTimer = setInterval(pollLoad, POLL_INTERVAL)
-}
-
-function stopPolling() {
-  if (pollTimer !== null) {
-    clearInterval(pollTimer)
-    pollTimer = null
-  }
-}
-
 async function onSend() {
   const text = draft.value.trim()
   if (!text || sending.value) return
@@ -671,12 +659,10 @@ onMounted(async () => {
     load()
   }
 })
-// 进入对应聊天界面仅启动 5s 轮询；切走或缓存被回收时停止轮询。
+// 进入对应聊天界面才启动 5s 轮询；切走、切到后台标签页或缓存被回收时停止。
 // 注意：激活时不做立即刷新，避免每次切换页面都额外发一次请求——
 // 实时性由轮询间隔（首轮在 5s 后触发）保证，而非在切换瞬间拉取。
-onActivated(startPolling)
-onDeactivated(stopPolling)
-onUnmounted(stopPolling)
+usePagePolling(pollLoad, { intervalMs: POLL_INTERVAL })
 
 defineExpose({ load })
 </script>

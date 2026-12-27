@@ -419,12 +419,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import FlexContainer from '@/components/CommonCompo/Bili-Container-Compo/FlexContainer.vue'
 import BiliPageHeader from '@/components/CommonCompo/Bili-Container-Compo/BiliPageHeader.vue'
 import membershipApi, { MEMBERSHIP_CODE } from '@/api/browser/membership_api'
 import { formatDuration } from '@/utils/dateFormat'
+import { usePagePolling } from '@/composables/usePagePolling'
 import type {
   DurationAccountResponse,
   DurationLedgerItem,
@@ -847,8 +848,7 @@ function formatSeconds(raw: string | number): string {
 const PAYMENT_PENDING_KEY = 'rpa_payment_pending_at'
 const PAYMENT_POLL_INTERVAL_MS = 5000
 const PAYMENT_POLL_MAX_MS = 15 * 60 * 1000
-// 用 number 而不是 ReturnType<typeof window.setInterval>：node 类型会让它退化成 NodeJS.Timeout
-let paymentPollTimer: number | undefined
+const paymentPollingEnabled = ref(false)
 
 /**
  * Casdoor 商店页（商品列表页）：`{server}/products?organization=xx&application=xx`
@@ -872,13 +872,6 @@ function markPaymentPending() {
 
 function clearPaymentPending() {
   localStorage.removeItem(PAYMENT_PENDING_KEY)
-}
-
-function stopPaymentPolling() {
-  if (paymentPollTimer !== undefined) {
-    window.clearInterval(paymentPollTimer)
-    paymentPollTimer = undefined
-  }
 }
 
 /**
@@ -927,35 +920,42 @@ async function handleFallbackConfirm(): Promise<boolean> {
  * 支付中轮询：存在未过期的「支付中」标记时，定时让后端主动查单核销，
  * 成功入账或超过最长等待时间后自动停止。
  */
-function startPaymentPolling() {
+/** 读取未过期的「支付中」标记；不存在 / 非法 / 超时返回 false（超时顺带清理标记） */
+function hasValidPaymentPending(): boolean {
   const raw = localStorage.getItem(PAYMENT_PENDING_KEY)
-  if (!raw) return
+  if (!raw) return false
   const startedAt = Number(raw)
-  if (!Number.isFinite(startedAt)) {
+  if (!Number.isFinite(startedAt) || Date.now() - startedAt > PAYMENT_POLL_MAX_MS) {
     clearPaymentPending()
+    return false
+  }
+  return true
+}
+
+async function pollPayment() {
+  if (!hasValidPaymentPending()) {
+    paymentPollingEnabled.value = false
     return
   }
-  if (Date.now() - startedAt > PAYMENT_POLL_MAX_MS) {
-    clearPaymentPending()
-    return
-  }
-  stopPaymentPolling()
-  paymentPollTimer = window.setInterval(async () => {
-    if (Date.now() - startedAt > PAYMENT_POLL_MAX_MS) {
-      stopPaymentPolling()
+  try {
+    const granted = await handleFallbackConfirm()
+    if (granted) {
+      paymentPollingEnabled.value = false
       clearPaymentPending()
-      return
     }
-    try {
-      const granted = await handleFallbackConfirm()
-      if (granted) {
-        stopPaymentPolling()
-        clearPaymentPending()
-      }
-    } catch {
-      // 网络抖动 / Casdoor 暂不可用：下一轮继续，后端与定时任务均有幂等兜底
-    }
-  }, PAYMENT_POLL_INTERVAL_MS)
+  } catch {
+    // 网络抖动 / Casdoor 暂不可用：下一轮继续，后端与定时任务均有幂等兜底
+  }
+}
+
+// 支付核销轮询：仅用户当前停留在本页时运行（切走 / 后台标签页暂停）
+usePagePolling(pollPayment, {
+  intervalMs: PAYMENT_POLL_INTERVAL_MS,
+  enabled: () => paymentPollingEnabled.value
+})
+
+function startPaymentPolling() {
+  paymentPollingEnabled.value = hasValidPaymentPending()
 }
 
 onMounted(async () => {
@@ -971,9 +971,5 @@ onMounted(async () => {
   } else {
     startPaymentPolling()
   }
-})
-
-onUnmounted(() => {
-  stopPaymentPolling()
 })
 </script>

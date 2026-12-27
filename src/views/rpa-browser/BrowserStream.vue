@@ -21,6 +21,7 @@ import { useBrowserSessionState } from '@/composables/useBrowserSessionState'
 import { useBrowserSessionEvents, type BrowserSessionStatusSnapshot } from '@/composables/useBrowserSessionEvents'
 import { useRpaFeedback } from '@/composables/useRpaFeedback'
 import { useI18n } from 'vue-i18n'
+import { usePagePolling } from '@/composables/usePagePolling'
 
 const route = useRoute()
 const router = useRouter()
@@ -288,20 +289,6 @@ const isLaunchingQueue = computed(
 )
 const queueWaitingSeconds = ref(0)
 const cancellingQueue = ref(false)
-let queuePollTimer: ReturnType<typeof setInterval> | null = null
-let queueTickTimer: ReturnType<typeof setInterval> | null = null
-
-const stopQueuePolling = () => {
-  if (queuePollTimer) {
-    clearInterval(queuePollTimer)
-    queuePollTimer = null
-  }
-  if (queueTickTimer) {
-    clearInterval(queueTickTimer)
-    queueTickTimer = null
-  }
-}
-
 const loadLaunchQueue = async () => {
   const result = await businessHandler<BrowserLaunchQueueStatusResponse>(
     浏览器会话控制Service.browserLaunchQueueStatusApiV1RpaBrowserControlQueueStatusPost({
@@ -341,28 +328,25 @@ const loadLaunchQueue = async () => {
 
   // 已不在队列中且未启动：排队结束（超时 / 被取消 / 服务端重启丢队列）
   if (launchQueue.value.in_queue) return
-  stopQueuePolling()
   onQueueEnded(t('rpa.queueEnded'))
   biliMessage.warning(t('rpa.queueEnded'))
 }
 
-const startQueuePolling = () => {
-  stopQueuePolling()
-  queueWaitingSeconds.value = launchQueue.value?.queue_waiting_seconds ?? 0
-  loadLaunchQueue()
-  queuePollTimer = setInterval(loadLaunchQueue, QUEUE_POLL_INTERVAL_MS)
-  queueTickTimer = setInterval(() => {
+// 进入 / 退出排队态自动启停轮询（同时覆盖「刷新页面时已在排队」的场景）；
+// 轮询仅在当前页面可见且处于激活状态时运行，切走或切到后台标签页即暂停
+usePagePolling(loadLaunchQueue, {
+  intervalMs: QUEUE_POLL_INTERVAL_MS,
+  enabled: () => isQueued.value,
+  immediate: true
+})
+usePagePolling(
+  () => {
     queueWaitingSeconds.value += 1
-  }, 1000)
-}
-
-// 进入 / 退出排队态时自动启停轮询（同时覆盖「刷新页面时已在排队」的场景）
+  },
+  { intervalMs: 1000, enabled: () => isQueued.value }
+)
 watch(isQueued, (queued) => {
-  if (queued) {
-    startQueuePolling()
-  } else {
-    stopQueuePolling()
-  }
+  if (queued) queueWaitingSeconds.value = launchQueue.value?.queue_waiting_seconds ?? 0
 })
 
 /** 取消排队：后端把「关闭会话」视为取消排队，浏览器不会再启动 */
@@ -386,7 +370,6 @@ const handleCancelQueue = async () => {
 
     if (response?.code === 0) {
       launchQueue.value = null
-      stopQueuePolling()
       onSessionStopped()
       biliMessage.success(t('rpa.queueCancelled'))
     } else {
@@ -401,7 +384,6 @@ const handleCancelQueue = async () => {
 }
 
 onUnmounted(() => {
-  stopQueuePolling()
   stopSessionEvents()
   if (livePanelAnimTimer) {
     clearTimeout(livePanelAnimTimer)

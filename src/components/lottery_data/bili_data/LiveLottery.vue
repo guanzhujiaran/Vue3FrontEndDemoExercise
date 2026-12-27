@@ -361,6 +361,7 @@ import lotteryDataBaseApi, { type FilterParamMeta } from '@/api/lottery_data/bil
 import { collectSsrData, getSsrData } from '@/app/ssrData'
 import { ssrFilterKeyOf } from '@/utils/useLotteryData.ts'
 import { useBiliLotteryRecord } from '@/stores/bili_lottery_record.ts'
+import { usePagePolling } from '@/composables/usePagePolling'
 import { FEEDBACK_SOURCE } from '@/api/notify/message_feedback'
 import InfoCircleIcon from '@/assets/svgs/audit/ic_info-circle.svg?component'
 import LotteryGuidePanel from '@/components/editorial/LotteryGuidePanel.vue'
@@ -433,6 +434,12 @@ const filterValues = ref<Record<string, any>>({})
 const statusMode = ref<'ongoing' | 'all'>('ongoing')
 const autoRefresh = ref(true)
 
+// 自动刷新：仅用户当前停留在本页（标签页可见且组件处于激活状态）时轮询
+usePagePolling(() => load(true), {
+  intervalMs: POLL_INTERVAL_MS,
+  enabled: () => autoRefresh.value
+})
+
 /** 三视图与其他抽奖页共用持久化状态 */
 const ClickedBiliLotteryId = useBiliLotteryRecord()
 const viewMode = ref<'card' | 'table' | 'simple'>(ClickedBiliLotteryId.lottery_view_mode)
@@ -441,7 +448,6 @@ const viewMode = ref<'card' | 'table' | 'simple'>(ClickedBiliLotteryId.lottery_v
 const nowSec = ref(0)
 const countdownReady = ref(false)
 let countdownTimer: number | undefined
-let pollTimer: number | undefined
 let activatedOnce = false
 
 /** 卡片容器与列数：按容器实际可用宽度计算，保证「行内张数 = 网格列数」 */
@@ -982,31 +988,10 @@ function stopCountdown() {
   countdownReady.value = false
 }
 
-function startPolling() {
-  if (pollTimer !== undefined) return
-  pollTimer = window.setInterval(() => {
-    // 后台标签页不发无意义请求，回到前台后由下一次 tick 继续
-    if (document.hidden) return
-    void load(true)
-  }, POLL_INTERVAL_MS)
-}
-
-function stopPolling() {
-  if (pollTimer !== undefined) {
-    window.clearInterval(pollTimer)
-    pollTimer = undefined
-  }
-}
-
 watch(() => filterValues.value.status, (value) => {
   // 元数据尚未就绪时保持默认「仅进行中」，不被 undefined 重置为全部
   if (value === undefined) return
   statusMode.value = value == null || value === '' ? 'all' : 'ongoing'
-})
-
-watch(autoRefresh, (enabled) => {
-  if (enabled) startPolling()
-  else stopPolling()
 })
 
 watch(page, () => {
@@ -1067,7 +1052,6 @@ onMounted(async () => {
   void load()
   void loadStats()
   startCountdown()
-  if (autoRefresh.value) startPolling()
 })
 
 onActivated(() => {
@@ -1075,18 +1059,15 @@ onActivated(() => {
   activatedOnce = true
   void nextTick(recalcColumns)
   startCountdown()
-  if (autoRefresh.value) startPolling()
 })
 
 onDeactivated(() => {
   stopCountdown()
-  stopPolling()
 })
 
 onUnmounted(() => {
   resizeObserver?.disconnect()
   resizeObserver = undefined
   stopCountdown()
-  stopPolling()
 })
 </script>
