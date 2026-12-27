@@ -166,7 +166,7 @@
             <el-tag :type="replyOk ? 'success' : 'danger'" size="small">
               reply.code = {{ replyCode }}
             </el-tag>
-            <el-tag size="small" type="info">{{ result.duration_ms }}ms</el-tag>
+            <el-tag size="small" type="info">{{ formatDuration(result.duration_ms) }}</el-tag>
           </div>
           <el-button size="small" @click="copyResult">复制</el-button>
         </div>
@@ -196,6 +196,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { Refresh } from '@element-plus/icons-vue'
 import rpcDebugApi from '@/api/community/rpc_debug_api'
 import type { RpcDebugMethodItem, RpcInvokeResultItem } from '@/models/admin/rpc_debug_model'
+import { formatDuration } from '@/utils/dateFormat'
 
 const methods = ref<RpcDebugMethodItem[]>([])
 const loadingMethods = ref(false)

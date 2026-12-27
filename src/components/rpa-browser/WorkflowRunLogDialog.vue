@@ -13,6 +13,7 @@ import { useUserNavStore } from '@/stores/user_nav'
 import { businessHandler } from '@/utils/businessHandler'
 import { deleteWorkflowResources } from '@/api/browser/workflow_resource_api'
 import { runStatusTagType, runStatusText } from '@/utils/rpa/runDisplay'
+import { formatDuration } from '@/utils/dateFormat'
 import WorkflowRunProgressBar from './WorkflowRunProgressBar.vue'
 import {
   subscribeWorkflowRunProgress,
@@ -394,9 +395,8 @@ function formatTime(t?: string | null) {
   return new Date(t).toLocaleString('zh-CN')
 }
 
-function formatDuration(ms?: number) {
-  if (ms === undefined || ms === null) return '-'
-  return ms >= 1000 ? `${(ms / 1000).toFixed(2)}s` : `${ms.toFixed(0)}ms`
+function durationText(ms?: number) {
+  return formatDuration(ms)
 }
 
 watch(
@@ -460,7 +460,7 @@ onBeforeUnmount(closeAllSubscriptions)
                   </el-tag>
                   <span class="text-sm">{{ log.action_name || log.action_id }}</span>
                   <span class="text-xs text-color-secondary font-mono">{{ log.action_id }}</span>
-                  <span class="text-xs text-color-secondary">{{ formatDuration(log.execution_time * 1000) }}</span>
+                  <span class="text-xs text-color-secondary">{{ durationText(log.execution_time * 1000) }}</span>
                   <span v-if="log.error_message" class="text-xs text-danger break-all">{{ log.error_message }}</span>
                 </div>
               </template>
@@ -573,7 +573,7 @@ onBeforeUnmount(closeAllSubscriptions)
           </template>
         </el-table-column>
         <el-table-column label="耗时" width="110">
-          <template #default="{ row }">{{ formatDuration(row.duration_ms) }}</template>
+          <template #default="{ row }">{{ durationText(row.duration_ms) }}</template>
         </el-table-column>
         <el-table-column label="开始时间" min-width="180">
           <template #default="{ row }">{{ formatTime(row.started_at) }}</template>

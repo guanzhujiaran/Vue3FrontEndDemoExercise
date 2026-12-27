@@ -10,6 +10,7 @@ import {
 import { useMessageAdminStore } from '@/stores/message_admin'
 import { hasRpaAdminPerm } from '@/views/message/messageAdmin'
 import { businessHandler, type BusinessResponse } from '@/utils/businessHandler'
+import { formatDuration } from '@/utils/dateFormat'
 import LoadingWrap from '@/components/message/LoadingWrap.vue'
 import EmptyState from '@/components/message/EmptyState.vue'
 
@@ -103,11 +104,7 @@ function formatMb(value?: number | null): string {
 }
 
 function formatSeconds(seconds?: number): string {
-  const total = Math.max(0, Math.round(seconds ?? 0))
-  if (total < 60) return `${total} 秒`
-  const minutes = Math.floor(total / 60)
-  const rest = total % 60
-  return rest ? `${minutes} 分 ${rest} 秒` : `${minutes} 分`
+  return formatDuration(seconds ?? 0, 's')
 }
 
 function formatTime(timestamp: number): string {

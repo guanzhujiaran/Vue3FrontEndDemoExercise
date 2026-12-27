@@ -3,6 +3,7 @@ import { ref, computed, watch } from 'vue'
 import { 操作日志管理Service } from '@/api/browser/hey-api'
 import { useUserNavStore } from '@/stores/user_nav'
 import { businessHandler } from '@/utils/businessHandler'
+import { formatDuration } from '@/utils/dateFormat'
 
 /**
  * 执行链路弹窗
@@ -130,10 +131,6 @@ const depthLabel = (depth: number) => {
   return `第 ${depth} 层`
 }
 
-const formatDuration = (ms: number) => {
-  if (ms >= 1000) return `${(ms / 1000).toFixed(2)}s`
-  return `${Math.round(ms)}ms`
-}
 </script>
 
 <template>

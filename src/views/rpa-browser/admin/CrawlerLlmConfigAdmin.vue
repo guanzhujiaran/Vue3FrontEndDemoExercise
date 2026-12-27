@@ -405,7 +405,7 @@ import {
   Search,
 } from '@element-plus/icons-vue'
 import biliMessage from '@/utils/message'
-import { formatDateTime } from '@/utils/dateFormat'
+import { formatDateTime, formatDuration } from '@/utils/dateFormat'
 import {
   buildLlmSaveItems,
   groupLlmConfigs,
@@ -1113,10 +1113,10 @@ function handleRemoveRow(index: number) {
 
 /** 测试结果 → 一行可读文案（成功显示耗时，失败显示状态码 + 原因） */
 function describeTestResult(result: CrawlerLlmTestResp): string {
-  const ms = `${result.latency_ms}ms`
-  if (result.ok) return `可用（HTTP ${result.status_code ?? 200}，${ms}）`
+  const cost = formatDuration(Number(result.latency_ms))
+  if (result.ok) return `可用（HTTP ${result.status_code ?? 200}，${cost}）`
   const code = result.status_code ? `HTTP ${result.status_code}` : '未发出请求'
-  return `不可用（${code}，${ms}）：${result.error || '未知错误'}`
+  return `不可用（${code}，${cost}）：${result.error || '未知错误'}`
 }
 
 /**

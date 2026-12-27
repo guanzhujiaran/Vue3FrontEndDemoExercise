@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Close, Loading, Timer, Trophy } from '@element-plus/icons-vue'
 import { LaunchQueueStateEnum, type BrowserLaunchQueueStatusResponse } from '@/api/browser/hey-api'
+import { formatDuration } from '@/utils/dateFormat'
 
 /**
  * 浏览器启动排队面板（内存准入）
@@ -98,10 +99,10 @@ const hasMaxWait = computed(() => (props.queue?.max_wait_seconds ?? 0) > 0)
       <div class="mb-2 flex items-center justify-between text-sm text-text-secondary">
         <span class="launch-queue-panel__waiting flex items-center gap-1">
           <el-icon><Timer /></el-icon>
-          {{ t('rpa.queueWaiting', { seconds: waitingSeconds }) }}
+          {{ t('rpa.queueWaiting', { duration: formatDuration(waitingSeconds, 's') }) }}
         </span>
         <span v-if="hasMaxWait" class="launch-queue-panel__max-wait">
-          {{ t('rpa.queueMaxWait', { seconds: queue?.max_wait_seconds ?? 0 }) }}
+          {{ t('rpa.queueMaxWait', { duration: formatDuration(queue?.max_wait_seconds ?? 0, 's') }) }}
         </span>
       </div>
       <el-progress

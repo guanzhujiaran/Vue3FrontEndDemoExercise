@@ -6,6 +6,7 @@ import { Refresh, Search, Document, Delete, Lock, Unlock } from '@element-plus/i
 import { useMessageAdminStore } from '@/stores/message_admin'
 import { businessHandler } from '@/utils/businessHandler'
 import { runStatusTagType, runStatusText } from '@/utils/rpa/runDisplay'
+import { formatDuration } from '@/utils/dateFormat'
 import {
   listWorkflowsAdmin,
   setWorkflowEnabledAdmin,
@@ -134,9 +135,8 @@ function formatTime(t?: string | null) {
   if (!t) return '-'
   return new Date(t).toLocaleString('zh-CN')
 }
-function formatDuration(ms?: number) {
-  if (ms === undefined || ms === null) return '-'
-  return ms >= 1000 ? `${(ms / 1000).toFixed(1)}s` : `${ms}ms`
+function durationText(ms?: number) {
+  return formatDuration(ms)
 }
 
 // ── 表格列 ───────────────────────────────────────────
@@ -535,7 +535,7 @@ onMounted(async () => {
             <template #default="{ row }">成功 {{ row.success_count }}/{{ row.total }}</template>
           </el-table-column>
           <el-table-column label="耗时" width="90">
-            <template #default="{ row }">{{ formatDuration(row.duration_ms) }}</template>
+            <template #default="{ row }">{{ durationText(row.duration_ms) }}</template>
           </el-table-column>
           <el-table-column label="开始时间" width="170">
             <template #default="{ row }">{{ formatTime(row.started_at) }}</template>

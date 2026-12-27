@@ -11,6 +11,7 @@ import {
   type CrawlerServiceAction
 } from '@/api/lottery_data/bili/crawler_service_api.ts'
 import biliMessage, { ElMessageBox } from '@/utils/message'
+import { formatDuration } from '@/utils/dateFormat'
 import { Refresh, Clock, Timer, Check, Close, Loading } from '@element-plus/icons-vue'
 
 const props = withDefaults(
@@ -295,12 +296,7 @@ const formatValue = (key: string, value: any) => {
     speed: (v: number) => `${v.toFixed(4)} 个/秒`,
     count: (v: number) => v.toLocaleString(),
     bool: (v: boolean) => (v ? '运行中' : '已停止'),
-    duration: (v: number) => {
-      const hours = Math.floor(v / 3600)
-      const minutes = Math.floor((v % 3600) / 60)
-      const seconds = Math.floor(v % 60)
-      return `${hours}小时${minutes}分${seconds}秒`
-    },
+    duration: (v: number) => formatDuration(v, 's'),
     params: (v: any) => {
       if (!v) return '无'
       const payload = paramPayload(v)

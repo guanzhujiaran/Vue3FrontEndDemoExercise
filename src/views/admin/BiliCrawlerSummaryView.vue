@@ -146,6 +146,7 @@ import lotteryDataBaseApi, {
   type LotteryTrendPoint
 } from '@/api/lottery_data/bili/lottery_database_bili_api'
 import biliMessage from '@/utils/message'
+import { formatDuration } from '@/utils/dateFormat'
 import LoadingWrap from '@/components/message/LoadingWrap.vue'
 import ScrapyStatus from '@/components/lottery_data/bili_data/ScrapyStatus.vue'
 import UpcomingLotteryMarquee from '@/components/lottery_data/bili_data/UpcomingLotteryMarquee.vue'
@@ -226,11 +227,11 @@ const freshness = computed(() => {
     return { type: 'success' as const, text: `数据新鲜：最新收录于 ${fmtTime(latestCreatedAt.value)}` }
   }
   if (lagHours <= 6) {
-    return { type: 'warning' as const, text: `数据可能滞后：最新收录于 ${fmtTime(latestCreatedAt.value)}（约 ${lagHours.toFixed(1)} 小时前）` }
+    return { type: 'warning' as const, text: `数据可能滞后：最新收录于 ${fmtTime(latestCreatedAt.value)}（约 ${formatDuration(lagHours * 3600, 's')}前）` }
   }
   return {
     type: 'error' as const,
-    text: `数据疑似停更：最新收录于 ${fmtTime(latestCreatedAt.value)}（约 ${lagHours.toFixed(1)} 小时前），请检查爬虫`
+    text: `数据疑似停更：最新收录于 ${fmtTime(latestCreatedAt.value)}（约 ${formatDuration(lagHours * 3600, 's')}前），请检查爬虫`
   }
 })
 

@@ -82,7 +82,7 @@
           <span class="push-settings-view__tip text-text-placeholder">（全局默认配置，对所有工作流生效）</span>
         </h3>
         <p class="push-settings-view__section-desc mb-4 text-xs text-text-placeholder">
-          按渠道填写密钥/地址，未填写的渠道不会发送。填写完成后点击底部「保存配置」——会先用当前内容测试推送，测试通过后才会保存；也可单独点「测试推送」先行验证。
+          按渠道填写密钥/地址，未填写的渠道不会发送；清空全部字段后保存即可停用所有站外渠道。填写了渠道参数时点击底部「保存配置」会先用当前内容测试推送，测试通过后才会保存；也可单独点「测试推送」先行验证。
         </p>
 
         <el-collapse v-model="activeGroups">
@@ -107,11 +107,9 @@
               </span>
             </template>
 
-            <!-- form 包裹：渠道密钥为密码输入框，Chromium 要求位于 form 内；@submit.prevent 防回车提交 -->
-            <form
-              class="push-settings-view__fields grid grid-cols-1 gap-x-6 gap-y-4 md:grid-cols-2"
-              @submit.prevent
-            >
+            <!-- 不使用 <form>：避免 Chromium 密码管理器把这些渠道密钥当成登录表单自动填充；
+                 密码框另设 autocomplete="new-password"，防止折叠/展开时回填已保存的站点凭据 -->
+            <div class="push-settings-view__fields grid grid-cols-1 gap-x-6 gap-y-4 md:grid-cols-2">
               <div
                 v-for="field in group.fields"
                 :key="field.key"
@@ -135,11 +133,12 @@
                   v-model="form[field.key]"
                   :type="field.type === 'password' ? 'password' : 'text'"
                   :show-password="field.type === 'password'"
+                  :autocomplete="field.type === 'password' ? 'new-password' : 'off'"
                   :placeholder="field.placeholder"
                   clearable
                 />
               </div>
-            </form>
+            </div>
           </el-collapse-item>
         </el-collapse>
       </div>
@@ -435,7 +434,7 @@ function configuredCount(group: ChannelGroup): number {
   return group.fields.filter(isFieldConfigured).length
 }
 
-/** 是否至少配置了一个渠道（保存前的本地校验，避免保存空配置） */
+/** 是否填写了至少一项渠道参数（仅用于决定是否需要测试推送，不阻止清空配置） */
 function hasConfiguredChannel(): boolean {
   return CHANNEL_GROUPS.some((g) => configuredCount(g) > 0)
 }
@@ -572,28 +571,31 @@ async function testCurrentConfig(options: { showPassToast?: boolean } = {}): Pro
 }
 
 async function handleSave() {
-  if (!hasConfiguredChannel()) {
-    ElMessage.warning('请至少填写一个推送渠道的密钥或地址')
-    return
-  }
-  // 先测试，测试通过后再保存
-  const passed = await testCurrentConfig({ showPassToast: false })
-  if (!passed) {
-    // 测试未通过：需用户显式确认后才跳过测试直接保存（应对推送服务临时不可用）
-    try {
-      await ElMessageBox.confirm('测试推送未通过。仍要保存当前配置吗？', '测试未通过', {
-        type: 'warning',
-        confirmButtonText: '仍要保存',
-        cancelButtonText: '取消'
-      })
-    } catch {
-      return
+  // 允许清空全部渠道配置：没有可测试渠道时跳过测试推送，直接落库清空（否则后端会报「无可用推送渠道」）
+  if (hasConfiguredChannel()) {
+    // 先测试，测试通过后再保存
+    const passed = await testCurrentConfig({ showPassToast: false })
+    if (!passed) {
+      // 测试未通过：需用户显式确认后才跳过测试直接保存（应对推送服务临时不可用）
+      try {
+        await ElMessageBox.confirm('测试推送未通过。仍要保存当前配置吗？', '测试未通过', {
+          type: 'warning',
+          confirmButtonText: '仍要保存',
+          cancelButtonText: '取消'
+        })
+      } catch {
+        return
+      }
     }
   }
   await upsertConfig()
 }
 
 async function handleTest() {
+  if (!hasConfiguredChannel()) {
+    ElMessage.warning('当前未填写任何推送渠道，无需测试；清空配置请直接点「保存配置」')
+    return
+  }
   await testCurrentConfig()
 }
 

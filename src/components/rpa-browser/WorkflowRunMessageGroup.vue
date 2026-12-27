@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import ArrowCollapseIcon from '@/assets/svgs/space/arrow_collapse.svg?component'
 import CopyIcon from '@/assets/svgs/space/copy.svg?component'
 import biliMessage from '@/utils/message'
+import { formatDuration } from '@/utils/dateFormat'
 import WorkflowRunMessageItem from './WorkflowRunMessageItem.vue'
 import { copyToClipboard } from '@/utils/rpa/clipboard'
 import {
@@ -75,10 +76,7 @@ const roundLabel = computed(() =>
 /** 本轮耗时（首条消息到最近一条消息，秒） */
 const costText = computed(() => {
   const seconds = Math.max(0, props.node.lastTs - props.node.firstTs)
-  if (!seconds) return ''
-  return seconds >= 60
-    ? `${(seconds / 60).toFixed(1)}m`
-    : `${seconds.toFixed(1)}s`
+  return seconds ? formatDuration(seconds, 's') : ''
 })
 
 /** 组内渲染行：消息 + 路径上的子分组 + 被折叠轮次的占位行 */

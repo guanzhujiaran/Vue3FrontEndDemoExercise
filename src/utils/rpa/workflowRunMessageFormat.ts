@@ -1,4 +1,5 @@
 import type { WorkflowRunLogEvent } from '@/api/browser/workflow_run_api'
+import { formatDuration } from '@/utils/dateFormat'
 
 /**
  * 运行消息文案的结构化解构 + 返回内容美化。
@@ -22,7 +23,7 @@ export interface RunMessageView {
   badge: string
   /** 主文案：动作 / 步骤名（已去掉位置、耗时、错误） */
   title: string
-  /** 耗时（`1.2s` / `320ms`）；无则空串 */
+  /** 耗时（`1秒` / `1分钟40秒` / `320毫秒`）；无则空串 */
   cost: string
   /** 失败原因（独立成行展示）；无则空串 */
   reason: string
@@ -53,13 +54,12 @@ const RUN_FINISHED_PREFIX = /^运行结束[：:]\s*/
 /** 返回内容里「参数: {json}」的标签前缀 */
 const PARAM_PREFIX = /^参数[:：]\s*/
 
-/** 毫秒 → `320ms` / `1.2s`；无耗时返回空串 */
+/** 毫秒 → `320毫秒` / `1分钟40秒`；无耗时返回空串 */
 export function formatCost(durationMs: number | null | undefined): string {
   if (typeof durationMs !== 'number' || !Number.isFinite(durationMs) || durationMs < 0) {
     return ''
   }
-  if (durationMs < 1000) return `${Math.round(durationMs)}ms`
-  return `${(durationMs / 1000).toFixed(1)}s`
+  return formatDuration(durationMs)
 }
 
 /** 尝试把单行 JSON 缩进展开；不是 JSON 时返回 null */
@@ -116,7 +116,7 @@ export function formatRunMessage(event: WorkflowRunLogEvent): RunMessageView {
   const costMatched = COST_SUFFIX.exec(title)
   if (costMatched) {
     title = title.slice(0, costMatched.index).trim()
-    if (!cost) cost = `${costMatched[1]}s`
+    if (!cost) cost = formatDuration(Number(costMatched[1]), 's')
   }
 
   return {

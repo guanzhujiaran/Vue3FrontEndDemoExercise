@@ -116,3 +116,42 @@ export function formatRelativeTime(
   if (year === siteYmd(new Date(now)).year) return `${month}月${dayNum}日`
   return `${year}年${month}月${dayNum}日`
 }
+
+/** 时长输入单位：`ms` 毫秒 / `s` 秒 */
+export type DurationUnit = 'ms' | 's'
+
+/**
+ * 时间长度（耗时 / 运行时长 / 等待时长 / 时长余额）→ 统一按时间进制显示。
+ *
+ * 所有展示时长的入口都走这里，不再出现 `100.0s`、`1m40s`、`01:40` 等同类异形写法：
+ * - `30 秒` → `30秒`，`100 秒` → `1分钟40秒`，`3661 秒` → `1小时1分钟1秒`；
+ * - 不足 1 秒保留毫秒精度（`320毫秒`），避免把 320ms 误显示成 `0秒`；
+ * - 负数保留负号（如时长流水里的消耗项）；非法值返回 `-`。
+ *
+ * @param value 时长数值
+ * @param unit 输入单位，默认 `ms`
+ */
+export function formatDuration(
+  value: number | null | undefined,
+  unit: DurationUnit = 'ms'
+): string {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return '-'
+  const sign = value < 0 ? '-' : ''
+  const totalMs = Math.round(Math.abs(value) * (unit === 'ms' ? 1 : 1000))
+  if (totalMs < 1000) return totalMs === 0 ? '0秒' : `${sign}${totalMs}毫秒`
+
+  let rest = Math.floor(totalMs / 1000)
+  const days = Math.floor(rest / 86_400)
+  rest %= 86_400
+  const hours = Math.floor(rest / 3600)
+  rest %= 3600
+  const minutes = Math.floor(rest / 60)
+  const seconds = rest % 60
+
+  let text = ''
+  if (days > 0) text += `${days}天`
+  if (hours > 0) text += `${hours}小时`
+  if (minutes > 0) text += `${minutes}分钟`
+  if (seconds > 0 || !text) text += `${seconds}秒`
+  return `${sign}${text}`
+}

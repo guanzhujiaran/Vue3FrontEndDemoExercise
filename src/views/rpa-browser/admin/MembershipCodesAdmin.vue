@@ -212,7 +212,7 @@ import { onMounted, ref } from 'vue'
 import membershipApi from '@/api/browser/membership_api'
 import type { RedemptionCodeItem } from '@/api/browser/membership_api'
 import biliMessage from '@/utils/message'
-import { formatDateTime } from '@/utils/dateFormat'
+import { formatDateTime, formatDuration } from '@/utils/dateFormat'
 import PaginationBar from '@/components/message/PaginationBar.vue'
 
 // ============ 生成 ============
@@ -306,12 +306,7 @@ function handlePageSizeChange(size: number) {
 
 // ============ 工具 ============
 function formatSeconds(raw: string | number): string {
-  const total = Math.max(0, Math.floor(Number(raw) || 0))
-  if (total < 60) return `${total} 秒`
-  const hours = Math.floor(total / 3600)
-  const minutes = Math.floor((total % 3600) / 60)
-  if (hours <= 0) return `${minutes} 分钟`
-  return minutes > 0 ? `${hours} 小时 ${minutes} 分钟` : `${hours} 小时`
+  return formatDuration(Math.floor(Number(raw) || 0), 's')
 }
 
 onMounted(() => {

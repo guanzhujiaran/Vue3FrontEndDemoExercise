@@ -4,6 +4,7 @@ import type { ActionPreviewResponse } from '@/api/browser/hey-api'
 import { useUserNavStore } from '@/stores/user_nav'
 import biliMessage from '@/utils/message'
 import { pickBackendMsg } from '@/utils/backendErrorMsg'
+import { formatDuration } from '@/utils/dateFormat'
 import type { DroppedItem, OperationFeedback, OperationKind, ActionResultResponse, StepResultItem, NestedPreviewNode, BranchPathStep } from './debugbox-types'
 
 export function useDebugboxExecution(
@@ -120,7 +121,7 @@ export function useDebugboxExecution(
       }
       const result = response.data as ActionResultResponse | undefined
       if (result?.success) {
-        const summary = `执行成功${result.execution_time != null ? `（${result.execution_time.toFixed(2)}s）` : ''}`
+        const summary = `执行成功${result.execution_time != null ? `（${formatDuration(result.execution_time, 's')}）` : ''}`
         biliMessage.success(summary)
         setOperationFeedback(item.id, 'execute', true, summary, result)
       } else {
@@ -279,7 +280,7 @@ export function useDebugboxExecution(
         carriedVariables = { ...carriedVariables, ...(outcome.result?.variables ?? {}) }
         const time = outcome.result?.execution_time
         setOperationFeedback(item.id, 'execute', true,
-          `执行成功${time != null ? `（${time.toFixed(2)}s）` : ''}`, outcome.result ?? {})
+          `执行成功${time != null ? `（${formatDuration(time, 's')}）` : ''}`, outcome.result ?? {})
         continue
       }
 
@@ -372,7 +373,7 @@ export function useDebugboxExecution(
       }
       const result = response.data as ActionResultResponse | undefined
       if (result?.success) {
-        const summary = `执行成功${result.execution_time != null ? `（${result.execution_time.toFixed(2)}s）` : ''}`
+        const summary = `执行成功${result.execution_time != null ? `（${formatDuration(result.execution_time, 's')}）` : ''}`
         biliMessage.success(summary)
         setOperationFeedback(childKey, 'execute', true, summary, result)
       } else {

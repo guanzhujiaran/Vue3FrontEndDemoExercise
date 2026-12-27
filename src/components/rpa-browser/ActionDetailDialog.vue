@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { ElEmpty } from 'element-plus'
 import { 自定义操作管理Service } from '@/api/browser/hey-api'
 import { businessHandler } from '@/utils/businessHandler'
+import { formatDuration } from '@/utils/dateFormat'
 import { stepsToFlow, type ActionFlowGraph } from '@/utils/rpa/actionFlow'
 import ActionIcon from '@/components/rpa-browser/ActionIcon.vue'
 import ActionFlowView from '@/components/rpa-browser/ActionFlowView.vue'
@@ -198,7 +199,7 @@ watch(
           <span>步骤：{{ stepsCount }}</span>
           <span>输入变量：{{ detail.input_vars?.length ?? 0 }}</span>
           <span>输出变量：{{ detail.output_vars?.length ?? 0 }}</span>
-          <span v-if="detail.timeout">超时：{{ detail.timeout }}s</span>
+          <span v-if="detail.timeout">超时：{{ formatDuration(detail.timeout, 's') }}</span>
           <span>点赞：{{ detail.likes_count ?? 0 }}</span>
           <span>Fork：{{ detail.forks_count ?? 0 }}</span>
         </div>

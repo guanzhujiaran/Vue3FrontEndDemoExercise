@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import type { WorkflowRunProgress } from '@/api/browser/workflow_run_api'
+import { formatDuration } from '@/utils/dateFormat'
 
 /**
  * 工作流运行进度（SSE 快照驱动）。
@@ -113,14 +114,7 @@ const elapsedMs = computed<number>(() => {
   return Math.max((end - startedAtSeconds.value) * 1000, 0)
 })
 
-const elapsedText = computed(() => {
-  const totalSeconds = Math.floor(elapsedMs.value / 1000)
-  const hours = Math.floor(totalSeconds / 3600)
-  const minutes = Math.floor((totalSeconds % 3600) / 60)
-  const seconds = totalSeconds % 60
-  const mmss = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
-  return hours > 0 ? `${hours}:${mmss}` : mmss
-})
+const elapsedText = computed(() => formatDuration(elapsedMs.value))
 
 const totalSteps = computed(() => props.progress?.total_steps ?? 0)
 const completedSteps = computed(() => props.progress?.completed_steps ?? 0)

@@ -424,6 +424,7 @@ import { useRoute, useRouter } from 'vue-router'
 import FlexContainer from '@/components/CommonCompo/Bili-Container-Compo/FlexContainer.vue'
 import BiliPageHeader from '@/components/CommonCompo/Bili-Container-Compo/BiliPageHeader.vue'
 import membershipApi, { MEMBERSHIP_CODE } from '@/api/browser/membership_api'
+import { formatDuration } from '@/utils/dateFormat'
 import type {
   DurationAccountResponse,
   DurationLedgerItem,
@@ -830,19 +831,9 @@ function ledgerTagType(type: string): 'success' | 'danger' | 'warning' | 'info' 
 }
 
 // ============ 工具 ============
-/** 秒数格式化；负数（消耗）保留负号，避免被截断成 0 秒 */
+/** 秒数格式化；负数（消耗）保留负号，统一走时间进制入口 */
 function formatSeconds(raw: string | number): string {
-  const value = Math.floor(Number(raw) || 0)
-  const total = Math.abs(value)
-  let body: string
-  if (total < 60) body = `${total} 秒`
-  else {
-    const hours = Math.floor(total / 3600)
-    const minutes = Math.floor((total % 3600) / 60)
-    if (hours <= 0) body = `${minutes} 分钟`
-    else body = minutes > 0 ? `${hours} 小时 ${minutes} 分钟` : `${hours} 小时`
-  }
-  return value < 0 ? `-${body}` : body
+  return formatDuration(Math.floor(Number(raw) || 0), 's')
 }
 
 // ============ 支付：跳转 Casdoor 商店 + RPA 主动查询核销 ============

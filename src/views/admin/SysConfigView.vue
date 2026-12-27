@@ -253,6 +253,7 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Refresh } from '@element-plus/icons-vue'
 import sysConfigApi from '@/api/community/sys_config_api'
+import { formatDuration } from '@/utils/dateFormat'
 import {
   SYS_CONFIG_KEY_COMMENT_RATE_LIMIT,
   SYS_CONFIG_KEY_FEED_ML,
@@ -314,7 +315,7 @@ function formatTime(value?: string | null): string {
  */
 function ruleText(rule: Partial<CommentRateRule>): string {
   const scopeText = rule.same_content ? '相同内容' : '全部内容'
-  const windowText = `${rule.window_seconds ?? 0}s`
+  const windowText = formatDuration(rule.window_seconds ?? 0, 's')
   return `${windowText} 内${scopeText}最多 ${rule.max_count ?? 0} 条`
 }
 

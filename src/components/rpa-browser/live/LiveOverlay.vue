@@ -2,6 +2,7 @@
 import { VideoPause } from '@element-plus/icons-vue'
 import { useI18n } from 'vue-i18n'
 import type { LiveOverlayState } from '@/models/rpa_browser/live_stream'
+import { formatDuration } from '@/utils/dateFormat'
 
 /**
  * 直播画面覆盖层（各状态互斥，由父组件判定唯一状态后传入）
@@ -42,7 +43,7 @@ const { t } = useI18n()
       <el-icon><VideoPause /></el-icon>
       <div class="mt-4">{{ t('rpa.streamSuspended') }}</div>
       <div v-if="props.idleSeconds !== null && props.idleSeconds !== undefined" class="mt-1 text-sm text-white/80">
-        {{ t('rpa.idleForSeconds', { seconds: props.idleSeconds }) }}
+        {{ t('rpa.idleForSeconds', { duration: formatDuration(props.idleSeconds, 's') }) }}
       </div>
     </div>
     <el-button type="primary" :loading="props.busy" @click="emit('resume')">
@@ -61,7 +62,7 @@ const { t } = useI18n()
         v-if="props.closingCountdown !== null && props.closingCountdown !== undefined"
         class="mt-1 text-sm text-white/80"
       >
-        {{ t('rpa.closingInSeconds', { seconds: props.closingCountdown }) }}
+        {{ t('rpa.closingInSeconds', { duration: formatDuration(props.closingCountdown, 's') }) }}
       </div>
     </div>
     <el-button type="warning" :loading="props.busy" @click="emit('resume')">

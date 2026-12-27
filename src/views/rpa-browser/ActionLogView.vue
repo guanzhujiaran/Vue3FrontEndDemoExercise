@@ -13,6 +13,7 @@ import { useUserNavStore } from '@/stores/user_nav'
 import { businessHandler } from '@/utils/businessHandler'
 import { ElMessageBox } from 'element-plus'
 import { client } from '@/api/browser/hey-api/client.gen'
+import { formatDuration } from '@/utils/dateFormat'
 
 /**
  * 页面支持从别处带批次号直达：`?execution_id=<批次>`。
@@ -450,15 +451,8 @@ const shortId = (id: string | null) => {
   return id.length > 16 ? `${id.slice(0, 8)}…${id.slice(-6)}` : id
 }
 
-/** 耗时（秒）→ 自适应单位文本 */
-const formatDuration = (seconds: number) => {
-  if (!seconds || seconds <= 0) return '0ms'
-  const ms = seconds * 1000
-  if (ms < 1000) return `${Math.round(ms)}ms`
-  if (ms < 60_000) return `${(ms / 1000).toFixed(2)}s`
-  const s = Math.round(ms / 1000)
-  return `${Math.floor(s / 60)}m${s % 60}s`
-}
+/** 耗时（秒）→ 统一时间进制文本 */
+const durationText = (seconds: number) => formatDuration(seconds, 's')
 
 /** 耗时配色：慢操作给警示色，便于扫读定位卡住的步骤 */
 const durationClass = (seconds: number) => {
@@ -837,7 +831,7 @@ watch(
                     class="log-item__duration inline-flex items-center gap-1 rounded-md bg-fill-light px-1.5 py-0.5 tabular-nums"
                     :class="durationClass(item.execution_time)"
                   >
-                    <el-icon :size="12"><Clock /></el-icon>{{ formatDuration(item.execution_time) }}
+                    <el-icon :size="12"><Clock /></el-icon>{{ durationText(item.execution_time) }}
                   </span>
                   <span
                     class="log-item__started-at tabular-nums text-text-secondary"
@@ -941,7 +935,7 @@ watch(
           <div class="log-detail__field"><span class="text-text-secondary">来源：</span>{{ sourceText(detailRecord.source) }}</div>
           <div class="log-detail__field"><span class="text-text-secondary">浏览器ID：</span>{{ detailRecord.browser_id || '-' }}</div>
           <div class="log-detail__field"><span class="text-text-secondary">会话ID：</span>{{ detailRecord.session_id || '-' }}</div>
-          <div class="log-detail__field"><span class="text-text-secondary">执行耗时：</span>{{ formatDuration(detailRecord.execution_time) }}</div>
+          <div class="log-detail__field"><span class="text-text-secondary">执行耗时：</span>{{ durationText(detailRecord.execution_time) }}</div>
           <div class="log-detail__field"><span class="text-text-secondary">嵌套深度：</span>{{ detailRecord.depth }}</div>
           <div class="log-detail__field"><span class="text-text-secondary">开始时间：</span>{{ formatTime(detailRecord.started_at) }}</div>
           <div class="log-detail__field"><span class="text-text-secondary">结束时间：</span>{{ formatTime(detailRecord.finished_at) }}</div>

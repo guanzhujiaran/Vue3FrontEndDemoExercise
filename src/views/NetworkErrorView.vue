@@ -3,6 +3,7 @@ import { ref, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Connection, RefreshRight } from '@element-plus/icons-vue'
 import { useThemeStore } from '@/stores/theme'
+import { formatDuration } from '@/utils/dateFormat'
 
 const { t } = useI18n()
 const themeStore = useThemeStore()
@@ -216,7 +217,7 @@ onUnmounted(() => {
             <template #default="{ row }">
               <el-text v-if="row.status === 'pending'" tag="span">{{ t('network.statusDetecting') }}</el-text>
               <el-text v-else-if="row.status === 'success'" class="text-[var(--el-color-success)]" tag="span">
-                {{ row.latency }}ms
+                {{ formatDuration(row.latency) }}
               </el-text>
               <el-text v-else class="text-[var(--el-color-danger)]" tag="span">{{ t('network.timeout') }}</el-text>
             </template>
