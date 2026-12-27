@@ -18,6 +18,7 @@ import { businessHandler } from '@/utils/businessHandler'
 import { downloadJsonFile } from '@/utils/rpa/jsonShare'
 import type { UserBrowserInfo } from '@/models/rpa_browser'
 import { runStatusTagType, runStatusText } from '@/utils/rpa/runDisplay'
+import { isScheduledTrigger, triggerScheduleText } from '@/utils/rpa/trigger'
 import { RouteName } from '@/models/router/index.ts'
 
 /**
@@ -134,13 +135,7 @@ const formatTime = (t: string | null) => {
   return new Date(t).toLocaleString('zh-CN')
 }
 
-const cronOf = (wf: WorkflowItem) => {
-  const cron = wf.trigger_config?.cron
-  return typeof cron === 'string' ? cron : ''
-}
-
-const triggerText = (wf: WorkflowItem) =>
-  wf.trigger_type === 'cron' ? `定时（${cronOf(wf) || '未配置'}）` : '手动'
+const triggerText = (wf: WorkflowItem) => triggerScheduleText(wf)
 
 /** 上次运行：不给成败结论，只给可数结果（成功循环 N 轮 / 成功 N 步） */
 const lastRunText = (wf: WorkflowItem) =>
@@ -405,7 +400,7 @@ async function handleClearLoginState() {
               <div class="text-xs text-gray-400 mt-1">上次运行：{{ formatTime(wf.last_run_at) }}</div>
             </div>
             <div class="flex items-center gap-2 shrink-0 flex-wrap">
-              <el-tag :type="wf.trigger_type === 'cron' ? 'warning' : 'info'" effect="plain">
+              <el-tag :type="isScheduledTrigger(wf.trigger_type) ? 'warning' : 'info'" effect="plain">
                 {{ triggerText(wf) }}
               </el-tag>
               <el-tag v-if="wf.last_run_status" :type="runStatusTagType(wf.last_run_status)" effect="plain">

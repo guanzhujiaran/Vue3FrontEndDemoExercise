@@ -105,7 +105,7 @@ function onPageSizeChange(size: number) {
 }
 
 // ── 展示映射 ─────────────────────────────────────────
-const triggerText = (t: string) => (t === 'cron' ? '定时' : '手动')
+const triggerText = (t: string) => (t === 'cron' ? '定时' : t === 'random' ? '随机' : '手动')
 /** 运行结果：不给成败结论，只给可数结果（成功循环 N 轮 / 成功 N 步） */
 const runTextOf = (source: {
   status: string | null

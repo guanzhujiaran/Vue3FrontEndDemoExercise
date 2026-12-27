@@ -4,6 +4,12 @@ import { Clock, List, RefreshRight, Timer, VideoPause, VideoPlay } from '@elemen
 import type { WorkflowRunProgress } from '@/api/browser/workflow_run_api'
 import type { WorkflowItem } from '@/models/rpa_browser'
 import { runStatusTagType, runStatusText } from '@/utils/rpa/runDisplay'
+import {
+  hasValidScheduleConfig,
+  isScheduledTrigger,
+  scheduleKindText,
+  triggerScheduleText,
+} from '@/utils/rpa/trigger'
 import WorkflowRunProgressBar from './WorkflowRunProgressBar.vue'
 import ResourceInteractionBar from '@/components/interaction/ResourceInteractionBar.vue'
 import IconRefresh from '@/assets/svgs/space/refresh.svg?component'
@@ -84,13 +90,7 @@ const autoSyncSwitch = computed({
   set: (value: boolean) => emit('toggle-auto-sync', value),
 })
 
-const cronOf = (item: WorkflowItem) => {
-  const cron = item.trigger_config?.cron
-  return typeof cron === 'string' ? cron : ''
-}
-
-const triggerText = (item: WorkflowItem) =>
-  item.trigger_type === 'cron' ? `定时（${cronOf(item) || '未配置'}）` : '手动'
+const triggerText = (item: WorkflowItem) => triggerScheduleText(item)
 
 const formatTime = (t: string | null) => {
   if (!t) return '-'
@@ -106,38 +106,48 @@ const hasTargetBrowser = (item: WorkflowItem): boolean =>
     ? true
     : (item.browser_ids?.length ?? 0) > 0
 
+const isScheduled = computed(() => isScheduledTrigger(props.item.trigger_type))
+/** 调度方式简称：定时 / 随机（手动工作流为空） */
+const scheduleKind = computed(() => scheduleKindText(props.item.trigger_type))
+const isRandomSchedule = computed(() => props.item.trigger_type === 'random')
+
 const scheduleState = computed<ScheduleState>(() => {
   const item = props.item
-  if (item.trigger_type !== 'cron') return 'manual'
+  if (!isScheduledTrigger(item.trigger_type)) return 'manual'
   if (!item.is_enabled) return 'paused'
-  // 启用但 cron 为空 / 无目标浏览器：后端 is_schedulable=false，不会注册定时任务
-  if (!cronOf(item) || !hasTargetBrowser(item)) return 'incomplete'
+  // 启用但触发配置为空 / 无目标浏览器：后端 is_schedulable=false，不会注册调度任务
+  if (!hasValidScheduleConfig(item) || !hasTargetBrowser(item)) return 'incomplete'
   return 'active'
 })
 
-/** 定时状态标签：paused / incomplete 也需要展示，用户才知道为什么没跑 */
+/** 调度状态标签：paused / incomplete 也需要展示，用户才知道为什么没跑 */
 const scheduleTag = computed<{ text: string; type: 'success' | 'info' | 'danger'; tip: string } | null>(() => {
+  const kind = scheduleKind.value
   switch (scheduleState.value) {
     case 'active':
       return {
-        text: '定时已启用',
+        text: `${kind}已启用`,
         type: 'success',
-        tip: '后端调度器已注册该工作流，到达 cron 触发点会自动运行',
+        tip: isRandomSchedule.value
+          ? '后端调度器已注册该工作流，到达随机抽取的时间点会自动运行；每次运行后重新随机下一次'
+          : '后端调度器已注册该工作流，到达 cron 触发点会自动运行',
       }
     case 'paused':
       return {
-        text: '定时已暂停',
+        text: `${kind}已暂停`,
         type: 'info',
-        tip: '已从调度器移除，不会再自动运行；可点「恢复定时」继续，或「立即运行」手动跑一次',
+        tip: `已从调度器移除，不会再自动运行；可点「恢复${kind}」继续，或「立即运行」手动跑一次`,
       }
     case 'incomplete':
       return {
-        text: '定时未生效',
+        text: `${kind}未生效`,
         type: 'danger',
-        tip: '缺少 cron 表达式或目标浏览器，后端不会注册定时任务；请先编辑配置',
+        tip: isRandomSchedule.value
+          ? '缺少随机时间段或目标浏览器，后端不会注册调度任务；请先编辑配置'
+          : '缺少 cron 表达式或目标浏览器，后端不会注册定时任务；请先编辑配置',
       }
     default:
-      // 手动工作流没有定时状态：只表达资源启用状态，避免卡片上看不出是否停用
+      // 手动工作流没有调度状态：只表达资源启用状态，避免卡片上看不出是否停用
       return {
         text: props.item.is_enabled ? '已启用' : '已停用',
         type: props.item.is_enabled ? 'success' : 'info',
@@ -148,18 +158,16 @@ const scheduleTag = computed<{ text: string; type: 'success' | 'info' | 'danger'
   }
 })
 
-/** 定时工作流才提供暂停 / 恢复入口（手动工作流由启用开关控制资源可用性） */
-const isScheduled = computed(() => props.item.trigger_type === 'cron')
-
-/** 时间行：定时生效看下次时间，暂停 / 未生效给出原因，避免「下次：-」的误解 */
+/** 时间行：调度生效看下次时间，暂停 / 未生效给出原因，避免「下次：-」的误解 */
 const scheduleTimeText = computed(() => {
+  const kind = scheduleKind.value
   switch (scheduleState.value) {
     case 'active':
       return `下次：${formatTime(props.item.next_run_at)}`
     case 'paused':
-      return '定时已暂停'
+      return `${kind}已暂停`
     case 'incomplete':
-      return '定时未生效'
+      return `${kind}未生效`
     default:
       return ''
   }
@@ -262,12 +270,16 @@ const syncIconTip = (item: WorkflowItem) => {
         <el-tooltip :content="item.is_public ? '公开' : '私有'" placement="top">
           <el-switch v-model="publicSwitch" inline-prompt active-text="公开" inactive-text="私有" />
         </el-tooltip>
-        <!-- 启用开关：定时工作流语义是「定时开 / 定时关」，手动工作流是资源启停 -->
+        <!-- 启用开关：调度工作流语义是「定时开 / 随机开 …」，手动工作流是资源启停 -->
         <el-tooltip
           :content="isScheduled
             ? (item.is_enabled
-              ? '定时已开启，到达 cron 触发点会自动运行；关闭 = 暂停定时'
-              : '定时已暂停，不会自动运行；打开 = 恢复定时')
+              ? (isRandomSchedule
+                ? '随机调度已开启，到达随机时间点会自动运行；关闭 = 暂停随机'
+                : '定时已开启，到达 cron 触发点会自动运行；关闭 = 暂停定时')
+              : (isRandomSchedule
+                ? '随机调度已暂停，不会自动运行；打开 = 恢复随机'
+                : '定时已暂停，不会自动运行；打开 = 恢复定时'))
             : (item.is_enabled ? '已启用：可被恢复 / 重排任务拉起' : '已停用：后台不会自动拉起该工作流')"
           placement="top"
         >
@@ -276,8 +288,8 @@ const syncIconTip = (item: WorkflowItem) => {
             class="workflow-card__enabled-switch"
             :loading="enabledLoading"
             inline-prompt
-            :active-text="isScheduled ? '定时开' : '启用'"
-            :inactive-text="isScheduled ? '定时关' : '停用'"
+            :active-text="isScheduled ? `${scheduleKind}开` : '启用'"
+            :inactive-text="isScheduled ? `${scheduleKind}关` : '停用'"
           />
         </el-tooltip>
       </div>
@@ -293,7 +305,7 @@ const syncIconTip = (item: WorkflowItem) => {
     <!-- 调度信息（触发方式 / 上次运行 / 下次运行） -->
     <div class="workflow-card__schedule flex flex-col gap-1 text-xs">
       <div class="flex items-center gap-2 flex-wrap">
-        <el-tag :type="item.trigger_type === 'cron' ? 'warning' : 'info'" effect="plain">
+        <el-tag :type="isScheduled ? 'warning' : 'info'" effect="plain">
           {{ triggerText(item) }}
         </el-tag>
         <!-- 定时状态：一眼区分「生效 / 已暂停 / 配置不完整」，避免只看开关猜 -->
@@ -406,10 +418,10 @@ const syncIconTip = (item: WorkflowItem) => {
           plain
           :icon="Timer"
           :loading="enabledLoading"
-          title="暂停后不再按 cron 自动运行；当前正在进行的运行不受影响"
+          :title="isRandomSchedule ? '暂停后不再按随机时间段自动运行；当前正在进行的运行不受影响' : '暂停后不再按 cron 自动运行；当前正在进行的运行不受影响'"
           @click="emit('toggle-enabled', false)"
         >
-          暂停定时
+          暂停{{ scheduleKind }}
         </el-button>
         <el-button
           v-else-if="isScheduled"
@@ -418,10 +430,10 @@ const syncIconTip = (item: WorkflowItem) => {
           plain
           :icon="Timer"
           :loading="enabledLoading"
-          title="按 cron 表达式恢复自动运行"
+          :title="isRandomSchedule ? '按随机时间段恢复自动运行' : '按 cron 表达式恢复自动运行'"
           @click="emit('toggle-enabled', true)"
         >
-          恢复定时
+          恢复{{ scheduleKind }}
         </el-button>
         <el-button :icon="Clock" @click="emit('open-run-log')">运行记录</el-button>
         <el-button :icon="List" @click="emit('open-resource-records')">已处理数据</el-button>

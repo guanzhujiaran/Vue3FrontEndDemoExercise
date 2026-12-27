@@ -388,22 +388,23 @@ onMounted(() => {
 </script>
 
 <template>
-  <FlexContainer class="fingerprint-cyber-container">
-    <BiliPageHeader :title="isEdit ? '编辑指纹' : '创建指纹'" hide-title description="配置你的数字身份">
+  <FlexContainer class="fingerprint-cyber-container min-h-0">
+    <BiliPageHeader :title="isEdit ? '编辑指纹' : '创建指纹'" hide-title description="配置你的数字身份" class="shrink-0">
       <template #extra>
         <el-button :icon="ArrowLeft" @click="handleBack" class="cyber-btn">返回</el-button>
       </template>
     </BiliPageHeader>
 
-    <div class="fingerprint-cyber-content mt-4 w-full rounded-2xl p-4">
+    <div class="fingerprint-cyber-content mt-2 w-full rounded-2xl p-3 flex-1 flex flex-col">
       <div v-if="loading && isEdit" class="w-full">
         <el-skeleton :rows="10" animated></el-skeleton>
       </div>
 
-      <el-form v-else ref="formRef" :model="formData" :rules="formRules" label-position="top" class="w-full cyber-form">
+      <el-form v-else ref="formRef" :model="formData" :rules="formRules" label-position="top" class="w-full cyber-form flex-1 flex flex-col">
         <div class="cyber-grid-bg"></div>
 
         <div class="cyber-cards-container">
+          <div class="cyber-cards-column">
           <el-card class="cyber-card">
             <template #header>
               <div class="flex items-center justify-between">
@@ -486,6 +487,31 @@ onMounted(() => {
             </el-form-item>
           </el-card>
 
+          <el-card class="cyber-card">
+            <template #header>
+              <div class="cyber-title">
+                <span class="cyber-icon animate-pulse-glow">◈</span>
+                <span>语言时区</span>
+              </div>
+            </template>
+
+            <div class="cyber-grid">
+              <el-form-item label="语言">
+                <el-input v-model="formData.lang" placeholder="例如: zh-CN" clearable class="cyber-input" />
+              </el-form-item>
+
+              <el-form-item label="接受语言">
+                <el-input v-model="formData.accept_lang" placeholder="例如: zh-CN,zh;q=0.9,en;q=0.8" clearable class="cyber-input" />
+              </el-form-item>
+            </div>
+
+            <el-form-item label="时区">
+              <el-input v-model="formData.timezone" placeholder="例如: Asia/Shanghai" clearable class="cyber-input" />
+            </el-form-item>
+          </el-card>
+          </div>
+
+          <div class="cyber-cards-column">
           <el-card class="cyber-card">
             <template #header>
               <div class="cyber-title">
@@ -650,29 +676,7 @@ onMounted(() => {
               </el-form-item>
             </div>
           </el-card>
-
-          <el-card class="cyber-card">
-            <template #header>
-              <div class="cyber-title">
-                <span class="cyber-icon animate-pulse-glow">◈</span>
-                <span>语言时区</span>
-              </div>
-            </template>
-
-            <div class="cyber-grid">
-              <el-form-item label="语言">
-                <el-input v-model="formData.lang" placeholder="例如: zh-CN" clearable class="cyber-input" />
-              </el-form-item>
-
-              <el-form-item label="接受语言">
-                <el-input v-model="formData.accept_lang" placeholder="例如: zh-CN,zh;q=0.9,en;q=0.8" clearable class="cyber-input" />
-              </el-form-item>
-            </div>
-
-            <el-form-item label="时区">
-              <el-input v-model="formData.timezone" placeholder="例如: Asia/Shanghai" clearable class="cyber-input" />
-            </el-form-item>
-          </el-card>
+          </div>
         </div>
 
         <div class="cyber-actions">

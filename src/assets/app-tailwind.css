@@ -686,14 +686,29 @@ elementDark放到theme后面是为了确保暗色状态下直接用elementDark�
   }
 
   .cyber-cards-container {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(300px, 1fr));
-    gap: 20px;
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+    flex: 1 0 auto;
+    width: 100%;
     max-width: 1200px;
     margin: 0 auto;
   }
 
+  .cyber-cards-column {
+    display: flex;
+    flex: 1 1 0%;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    min-height: 0;
+  }
+
   .cyber-card {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    min-width: 0;
     background: rgba(10, 10, 20, 0.8);
     border: 1px solid rgba(0, 255, 255, 0.2);
     border-radius: 4px;
@@ -704,13 +719,15 @@ elementDark放到theme后面是为了确保暗色状态下直接用elementDark�
   }
 
   .cyber-card .el-card__header {
+    flex-shrink: 0;
     border-bottom: 1px solid rgba(0, 255, 255, 0.15);
     background: rgba(0, 255, 255, 0.03);
-    padding: 12px 16px;
+    padding: 8px 14px;
   }
 
   .cyber-card .el-card__body {
-    padding: 20px 16px;
+    flex: 1 1 auto;
+    padding: 10px 14px;
   }
 
   .cyber-title {
@@ -731,21 +748,29 @@ elementDark放到theme后面是为了确保暗色状态下直接用elementDark�
   }
 
   .cyber-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--spacing-4);
+    display: flex;
+    gap: 12px;
   }
 
-  /* 窄屏降级：卡片区与表单内两列网格改单列，避免横向溢出被裁 */
+  .cyber-grid > * {
+    flex: 1 1 0%;
+    min-width: 0;
+  }
+
+  /* 窄屏降级：卡片列与表单内两列网格改单列，避免横向溢出被裁 */
   @media (max-width: 1024px) {
     .cyber-cards-container {
-      grid-template-columns: 1fr;
+      flex-direction: column;
+    }
+
+    .cyber-cards-column {
+      flex: 0 0 auto;
     }
   }
 
   @media (max-width: 768px) {
     .cyber-grid {
-      grid-template-columns: 1fr;
+      flex-direction: column;
     }
   }
 
@@ -834,13 +859,13 @@ elementDark放到theme后面是为了确保暗色状态下直接用elementDark�
     display: flex;
     justify-content: flex-end;
     gap: var(--spacing-4);
-    padding: 20px 0;
+    padding: 8px 0 0;
     position: relative;
     z-index: 1;
   }
 
   .cyber-form .el-form-item {
-    margin-bottom: var(--spacing-4);
+    margin-bottom: 10px;
   }
 
   .cyber-form .el-select__selected-item {

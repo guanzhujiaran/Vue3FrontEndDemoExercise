@@ -38,6 +38,11 @@ import {
   varTypeLabel,
 } from '@/utils/workflowVarFields'
 import { validateCronExpression } from '@/utils/rpa/cron'
+import {
+  RANDOM_SCOPE_OPTIONS,
+  isScheduledTrigger,
+  type RandomScope,
+} from '@/utils/rpa/trigger'
 
 /**
  * 工作流编辑弹窗（调度外壳配置面板）
@@ -78,8 +83,14 @@ const workflowName = ref('')
 const workflowDescription = ref('')
 const isPublic = ref(false)
 const isEnabled = ref(true)
-const triggerType = ref<'manual' | 'cron'>('manual')
+const triggerType = ref<'manual' | 'cron' | 'random'>('manual')
 const cronExpression = ref('')
+// 每日随机触发：时间段预设（全日 / 上午 / 下午 / 晚上）或自定义小时区间
+const randomScope = ref<RandomScope>('full_day')
+const randomStartHour = ref(0)
+const randomEndHour = ref(24)
+const randomStartHourOptions = Array.from({ length: 24 }, (_, index) => index)
+const randomEndHourOptions = Array.from({ length: 24 }, (_, index) => index + 1)
 // 运行通知开关「通道 × 时机」2×2：站内 / 站外 各自独立控制「开始 / 结束」
 // （结束 = 成功 / 失败 / 停止；站内无需配置，站外需先在推送设置中配置渠道）
 const notifyInboxOnStart = ref(false)
@@ -102,6 +113,15 @@ watch(triggerType, (type) => {
   if (type === 'cron' && !cronExpression.value.trim()) {
     cronExpression.value = '0 9 * * *'
   }
+})
+
+const randomWindowDescription = computed(() => {
+  const pad = (value: number) => String(value).padStart(2, '0')
+  if (randomScope.value === 'custom') {
+    return `每日 ${pad(randomStartHour.value)}:00-${pad(randomEndHour.value)}:00 之间随机时刻运行一次`
+  }
+  const option = RANDOM_SCOPE_OPTIONS.find((item) => item.value === randomScope.value)
+  return `每日${option?.label || '全日随机（00:00-24:00）'}`
 })
 // 断点恢复：服务重启/异常退出后是否自动从检查点继续（默认关闭，避免非幂等步骤被重跑）
 const resumeOnRestart = ref(false)
@@ -470,9 +490,21 @@ const cronError = computed(() => {
   return ''
 })
 
+const randomError = computed(() => {
+  if (triggerType.value !== 'random') return ''
+  if (randomScope.value !== 'custom') return ''
+  if (randomStartHour.value >= randomEndHour.value) {
+    return '随机时间段的起始小时必须小于结束小时'
+  }
+  return ''
+})
+
 const browserError = computed(() => {
-  if (triggerType.value !== 'cron') return ''
-  return selectedBrowserId.value === null ? '定时触发必须指定执行目标浏览器' : ''
+  if (!isScheduledTrigger(triggerType.value)) return ''
+  if (selectedBrowserId.value !== null) return ''
+  return triggerType.value === 'random'
+    ? '随机触发必须指定执行目标浏览器'
+    : '定时触发必须指定执行目标浏览器'
 })
 
 const formError = computed(
@@ -480,6 +512,7 @@ const formError = computed(
     nameError.value ||
     actionError.value ||
     cronError.value ||
+    randomError.value ||
     browserError.value ||
     inputVarError.value
 )
@@ -530,9 +563,23 @@ watch(
       isPublic.value = props.workflowDetail.is_public ?? false
       isEnabled.value = props.workflowDetail.is_enabled ?? true
       const tt = props.workflowDetail.trigger_type || 'manual'
-      triggerType.value = tt === 'cron' ? 'cron' : 'manual'
+      triggerType.value = tt === 'cron' ? 'cron' : tt === 'random' ? 'random' : 'manual'
       const tc = props.workflowDetail.trigger_config
       cronExpression.value = (tc?.cron as string) || ''
+      const rawScope = tc?.random_scope
+      randomScope.value =
+        typeof rawScope === 'string' &&
+        RANDOM_SCOPE_OPTIONS.some((option) => option.value === rawScope)
+          ? (rawScope as RandomScope)
+          : 'full_day'
+      randomStartHour.value =
+        typeof tc?.start_hour === 'number' && tc.start_hour >= 0 && tc.start_hour <= 23
+          ? tc.start_hour
+          : 0
+      randomEndHour.value =
+        typeof tc?.end_hour === 'number' && tc.end_hour >= 1 && tc.end_hour <= 24
+          ? tc.end_hour
+          : 24
       // 浏览器：优先 browser_ids（多浏览器），回落到 browser_id（单浏览器）
       const ids = props.workflowDetail.browser_ids
       selectedBrowserIds.value =
@@ -573,6 +620,9 @@ watch(
       isEnabled.value = true
       triggerType.value = 'manual'
       cronExpression.value = ''
+      randomScope.value = 'full_day'
+      randomStartHour.value = 0
+      randomEndHour.value = 24
       selectedBrowserIds.value =
         browserList.value.length > 0 ? [browserList.value[0].browser_id] : []
       concurrentExec.value = false
@@ -645,7 +695,18 @@ async function handleSave() {
   if (!canSave.value) return
   saving.value = true
   try {
-    const triggerConfig = triggerType.value === 'cron' ? { cron: cronExpression.value.trim() } : {}
+    const triggerConfig =
+      triggerType.value === 'cron'
+        ? { cron: cronExpression.value.trim() }
+        : triggerType.value === 'random'
+          ? randomScope.value === 'custom'
+            ? {
+                random_scope: 'custom',
+                start_hour: randomStartHour.value,
+                end_hour: randomEndHour.value,
+              }
+            : { random_scope: randomScope.value }
+          : {}
     const isEditing = !!props.workflowDetail
 
     const body: WorkflowSaveBody = {
@@ -776,7 +837,7 @@ function formatTime(t: string | null) {
           <el-tag v-if="lastRunStatus" :type="runStatusTagType(lastRunStatus)" effect="plain">
             {{ lastRunText }}
           </el-tag>
-          <span v-if="triggerType === 'cron'">下次运行：{{ formatTime(nextRunAt) }}</span>
+          <span v-if="isScheduledTrigger(triggerType)">下次运行：{{ formatTime(nextRunAt) }}</span>
         </div>
       </div>
 
@@ -834,6 +895,7 @@ function formatTime(t: string | null) {
           <el-radio-group v-model="triggerType">
             <el-radio value="manual">手动运行</el-radio>
             <el-radio value="cron">定时运行</el-radio>
+            <el-radio value="random">随机运行</el-radio>
           </el-radio-group>
         </div>
         <!-- 定时配置：图形化设置为主，cron 表达式为辅助输入，并预览接下来 N 次运行时间 -->
@@ -843,10 +905,72 @@ function formatTime(t: string | null) {
           :disabled="saving"
           class="workflow-trigger-section__cron w-full"
         />
+        <!-- 随机配置：每天在所选时间段内随机时刻运行一次（与定时二选一） -->
+        <div
+          v-if="triggerType === 'random'"
+          class="workflow-trigger-section__random flex flex-col gap-2"
+        >
+          <div class="workflow-trigger-section__random-row flex items-center gap-2 flex-wrap">
+            <span class="text-xs text-color-secondary">每天在</span>
+            <el-select
+              v-model="randomScope"
+              class="workflow-trigger-section__random-scope w-56"
+              :disabled="saving"
+            >
+              <el-option
+                v-for="option in RANDOM_SCOPE_OPTIONS"
+                :key="option.value"
+                :label="option.label"
+                :value="option.value"
+              />
+            </el-select>
+            <template v-if="randomScope === 'custom'">
+              <el-select
+                v-model="randomStartHour"
+                class="workflow-trigger-section__random-start w-24"
+                :disabled="saving"
+              >
+                <el-option
+                  v-for="value in randomStartHourOptions"
+                  :key="value"
+                  :label="`${String(value).padStart(2, '0')}:00`"
+                  :value="value"
+                />
+              </el-select>
+              <span class="text-xs text-color-secondary">至</span>
+              <el-select
+                v-model="randomEndHour"
+                class="workflow-trigger-section__random-end w-24"
+                :disabled="saving"
+              >
+                <el-option
+                  v-for="value in randomEndHourOptions"
+                  :key="value"
+                  :label="`${String(value).padStart(2, '0')}:00`"
+                  :value="value"
+                />
+              </el-select>
+            </template>
+            <span class="text-xs text-color-secondary">
+              之间随机时刻运行一次；每次运行后会重新随机下一次时间
+            </span>
+          </div>
+          <div class="workflow-trigger-section__random-summary flex items-center gap-2 flex-wrap">
+            <el-tag class="workflow-trigger-section__random-tag" type="info" effect="plain">
+              {{ randomWindowDescription }}
+            </el-tag>
+            <span class="text-xs text-color-secondary">
+              随机模式没有固定 cron 触发点，卡片上的「下次」为本次随机结果
+            </span>
+          </div>
+          <div v-if="randomError" class="workflow-trigger-section__random-error text-xs text-danger">
+            {{ randomError }}
+          </div>
+        </div>
 
         <div class="workflow-trigger-section__browser flex items-center gap-3 flex-wrap">
           <label class="text-xs text-color-secondary whitespace-nowrap">
-            目标浏览器 <span v-if="triggerType === 'cron'" class="text-danger">*</span>
+            目标浏览器 <span v-if="isScheduledTrigger(triggerType)" class="text-danger">*</span>
           </label>
           <el-select
             v-model="selectedBrowserIds"
@@ -866,7 +990,7 @@ function formatTime(t: string | null) {
             />
           </el-select>
           <span class="text-xs text-color-secondary">
-            可选择多个浏览器：每个浏览器各跑一次；定时运行时若浏览器未启动，服务端会自动拉起会话
+            可选择多个浏览器：每个浏览器各跑一次；定时 / 随机运行时若浏览器未启动，服务端会自动拉起会话
           </span>
         </div>
         <div v-if="multiBrowser" class="workflow-trigger-section__concurrent flex items-center gap-2">

@@ -28,6 +28,11 @@ import { businessHandler } from '@/utils/businessHandler'
 import { pickBackendMsg } from '@/utils/backendErrorMsg'
 import biliMessage from '@/utils/message'
 import { errMsg } from '@/utils/rpa/jsonImport'
+import {
+  hasValidScheduleConfig,
+  isScheduledTrigger,
+  scheduleKindText,
+} from '@/utils/rpa/trigger'
 import { runResultText } from '@/utils/rpa/runDisplay'
 import { RouteName } from '@/models/router/index.ts'
 import type { WorkflowItem } from '@/models/rpa_browser'
@@ -268,18 +273,22 @@ const handleTogglePublic = async (item: WorkflowItem, next: boolean) => {
 // ── 启用状态 / 定时控制（暂停 - 恢复）────────────────────
 const enabledLoadingId = ref<number | null>(null)
 
-/** 恢复定时前的前置校验：后端按 cron + 目标浏览器决定是否注册调度任务 */
+/** 恢复调度前的前置校验：后端按触发配置 + 目标浏览器决定是否注册调度任务 */
 const validateScheduleConfig = (item: WorkflowItem): boolean => {
-  const cron = item.trigger_config?.cron
-  if (typeof cron !== 'string' || !cron.trim()) {
-    ElMessage.warning('该工作流未配置 cron 表达式，请先编辑工作流补全定时配置')
+  const kind = scheduleKindText(item.trigger_type)
+  if (!hasValidScheduleConfig(item)) {
+    ElMessage.warning(
+      item.trigger_type === 'random'
+        ? '该工作流未配置随机时间段，请先编辑工作流补全随机配置'
+        : '该工作流未配置 cron 表达式，请先编辑工作流补全定时配置'
+    )
     return false
   }
   const hasBrowser =
     (item.browser_id !== null && item.browser_id !== undefined) ||
     (item.browser_ids?.length ?? 0) > 0
   if (!hasBrowser) {
-    ElMessage.warning('定时运行必须指定目标浏览器，请先编辑工作流选择浏览器')
+    ElMessage.warning(`${kind}运行必须指定目标浏览器，请先编辑工作流选择浏览器`)
     return false
   }
   return true
@@ -287,7 +296,8 @@ const validateScheduleConfig = (item: WorkflowItem): boolean => {
 
 const handleToggleEnabled = async (item: WorkflowItem, next: boolean) => {
   if (enabledLoadingId.value !== null) return
-  const isScheduled = item.trigger_type === 'cron'
+  const isScheduled = isScheduledTrigger(item.trigger_type)
+  const kind = scheduleKindText(item.trigger_type)
   if (next && isScheduled && !validateScheduleConfig(item)) return
 
   // 卡片开关只透传变更意图，这里先本地落值，失败再回弹
@@ -302,9 +312,11 @@ const handleToggleEnabled = async (item: WorkflowItem, next: boolean) => {
       }) as any,
       {
         successMessage: isScheduled
-          ? (next ? '定时已恢复，将按 cron 自动运行' : '定时已暂停，不会再自动运行')
+          ? (next
+            ? `${kind}已恢复，将按${item.trigger_type === 'random' ? '随机时间段' : ' cron '}自动运行`
+            : `${kind}已暂停，不会再自动运行`)
           : (next ? '已启用' : '已停用'),
-        errorMessage: isScheduled ? '修改定时状态失败' : '修改状态失败',
+        errorMessage: isScheduled ? `修改${kind}状态失败` : '修改状态失败',
       }
     )
     if (!result.success) {
@@ -691,7 +703,7 @@ const handleRun = async (item: WorkflowItem) => {
         runId,
         workflowId: item.workflow_id,
         workflowName: item.name,
-        triggerSource: item.trigger_type === 'cron' ? 'schedule' : 'manual',
+        triggerSource: isScheduledTrigger(item.trigger_type) ? 'schedule' : 'manual',
         browserId: item.browser_id,
       }),
     }
@@ -794,7 +806,7 @@ const handleResumeRun = async (item: WorkflowItem) => {
           runId: newRunId,
           workflowId: item.workflow_id,
           workflowName: item.name,
-          triggerSource: item.trigger_type === 'cron' ? 'schedule' : 'manual',
+          triggerSource: isScheduledTrigger(item.trigger_type) ? 'schedule' : 'manual',
           browserId: item.browser_id,
         }),
       }
