@@ -73,6 +73,14 @@ const tabTooltip = (tab: LivePageTab): string => {
           @click="emit('switch', tab.index)"
         >
           <el-icon :size="13" class="live-page-tabs__tab-icon shrink-0"><Monitor /></el-icon>
+          <el-icon
+            v-if="tab.readonly"
+            :size="12"
+            class="live-page-tabs__readonly-icon shrink-0 text-text-placeholder"
+            :title="t('rpa.tabReadonlyTitle')"
+          >
+            <Lock />
+          </el-icon>
           <span class="live-page-tabs__tab-title truncate">{{ tab.title }}</span>
           <span
             v-if="tab.workflowRunning"
@@ -81,26 +89,20 @@ const tabTooltip = (tab: LivePageTab): string => {
             <el-icon :size="10"><Lock /></el-icon>
             {{ t('rpa.workflowRunningBadge') }}
           </span>
-          <el-icon
-            v-else-if="tab.readonly"
-            :size="12"
-            class="live-page-tabs__readonly-icon shrink-0 text-text-placeholder"
-            :title="t('rpa.tabReadonlyTitle')"
-          >
-            <Lock />
-          </el-icon>
         </button>
 
+        <!-- 标签右侧关闭按钮：仿浏览器关闭按钮，悬浮变红 -->
         <el-button
           v-if="!props.readonly && props.tabs.length > 1"
           text
           circle
-          :icon="Close"
-          class="live-page-tabs__close h-6! w-6! shrink-0 p-0! text-text-placeholder! hover:bg-fill! hover:text-text-primary! disabled:opacity-30!"
+          class="live-page-tabs__close ml-0.5! h-5! w-5! shrink-0 self-center p-0! text-text-placeholder! hover:bg-red-500/90! hover:text-white! disabled:opacity-30! disabled:hover:bg-transparent! disabled:hover:text-text-placeholder!"
           :disabled="tab.workflowRunning === true"
           :title="t('rpa.closePageTitle')"
           @click.stop="emit('close', tab.index)"
-        />
+        >
+          <el-icon :size="12"><Close /></el-icon>
+        </el-button>
       </div>
     </div>
 
@@ -118,12 +120,13 @@ const tabTooltip = (tab: LivePageTab): string => {
       <el-button
         text
         circle
-        :icon="Close"
-        class="live-page-tabs__close-current h-8! w-8! shrink-0 p-0! text-text-secondary! hover:bg-fill! hover:text-text-primary! disabled:opacity-30!"
+        class="live-page-tabs__close-current h-8! w-8! shrink-0 p-0! text-text-secondary! hover:bg-red-500/90! hover:text-white! disabled:opacity-30! disabled:hover:bg-transparent! disabled:hover:text-text-secondary!"
         :disabled="!canCloseCurrent"
         :title="t('rpa.closeCurrentPage')"
         @click="emit('close', props.currentIndex)"
-      />
+      >
+        <el-icon :size="14"><Close /></el-icon>
+      </el-button>
     </div>
   </div>
 </template>
