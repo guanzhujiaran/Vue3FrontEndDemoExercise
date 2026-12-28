@@ -7526,6 +7526,12 @@ export type PageInfo = {
      * 是否已关闭
      */
     is_closed?: boolean;
+    /**
+     * Workflow Running
+     *
+     * 是否有工作流正在操作该页面（页面级只读，禁止手动直接操作）
+     */
+    workflow_running?: boolean;
 };
 
 /**
@@ -11648,6 +11654,74 @@ export type WebRtcIceCandidatesRequest = {
      * Candidates
      */
     candidates: Array<WebRtcIceCandidateItem>;
+};
+
+/**
+ * WebRTCInputRequest
+ *
+ * 直播画面直接鼠标 / 点击操作
+ */
+export type WebRtcInputRequest = {
+    /**
+     * Viewer Id
+     *
+     * 观看者标识
+     */
+    viewer_id: string;
+    /**
+     * Action
+     *
+     * 输入类型：move / click / wheel / text / key
+     */
+    action: 'move' | 'click' | 'wheel' | 'text' | 'key';
+    /**
+     * X
+     *
+     * 归一化 X 坐标（0~1，move/click 必填）
+     */
+    x?: number | null;
+    /**
+     * Y
+     *
+     * 归一化 Y 坐标（0~1，move/click 必填）
+     */
+    y?: number | null;
+    /**
+     * Button
+     *
+     * 鼠标按键：left / right / middle
+     */
+    button?: 'left' | 'right' | 'middle';
+    /**
+     * Click Count
+     *
+     * 点击次数（1~3）
+     */
+    click_count?: number;
+    /**
+     * Delta X
+     *
+     * 水平滚动像素（wheel 使用）
+     */
+    delta_x?: number;
+    /**
+     * Delta Y
+     *
+     * 垂直滚动像素（wheel 使用）
+     */
+    delta_y?: number;
+    /**
+     * Text
+     *
+     * 要键入的文本（text 使用）
+     */
+    text?: string;
+    /**
+     * Key
+     *
+     * 按键 / 组合键（key 使用）
+     */
+    key?: string;
 };
 
 /**
@@ -22980,6 +23054,82 @@ export type WebrtcViewerHeartbeatApiV1RpaBrowserControlWebrtcHeartbeatPostErrors
 export type WebrtcViewerHeartbeatApiV1RpaBrowserControlWebrtcHeartbeatPostError = WebrtcViewerHeartbeatApiV1RpaBrowserControlWebrtcHeartbeatPostErrors[keyof WebrtcViewerHeartbeatApiV1RpaBrowserControlWebrtcHeartbeatPostErrors];
 
 export type WebrtcViewerHeartbeatApiV1RpaBrowserControlWebrtcHeartbeatPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
+
+export type DispatchWebrtcInputApiV1RpaBrowserControlWebrtcInputPostData = {
+    body: WebRtcInputRequest;
+    headers?: {
+        /**
+         * X-Bili-Mid
+         */
+        'x-bili-mid'?: string | null;
+        /**
+         * X-Bili-Level
+         */
+        'x-bili-level'?: string | null;
+        /**
+         * X-Bili-Role
+         */
+        'x-bili-role'?: string;
+        /**
+         * X-Bili-Permissions
+         */
+        'x-bili-permissions'?: string | null;
+        /**
+         * X-Bili-User-Name
+         */
+        'x-bili-user-name'?: string;
+        /**
+         * X-Bili-Uname
+         */
+        'x-bili-uname'?: string;
+        /**
+         * X-Bili-Sign
+         */
+        'x-bili-sign'?: string;
+        /**
+         * X-Bili-Sex
+         */
+        'x-bili-sex'?: string;
+        /**
+         * X-Bili-Email
+         */
+        'x-bili-email'?: string;
+        /**
+         * X-Bili-Vip-Status
+         */
+        'x-bili-vip-status'?: string;
+        /**
+         * X-Bili-Vip-Type
+         */
+        'x-bili-vip-type'?: string;
+    };
+    path?: never;
+    query: {
+        /**
+         * Browser Id
+         *
+         * 目标浏览器 id（雪花 id，纯数字；字符串形式也接受）。必须是当前用户自己的浏览器，否则报「浏览器不属于该用户」。
+         */
+        browser_id: number | string;
+    };
+    url: '/api/v1/rpa/browser/control/webrtc/input';
+};
+
+export type DispatchWebrtcInputApiV1RpaBrowserControlWebrtcInputPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DispatchWebrtcInputApiV1RpaBrowserControlWebrtcInputPostError = DispatchWebrtcInputApiV1RpaBrowserControlWebrtcInputPostErrors[keyof DispatchWebrtcInputApiV1RpaBrowserControlWebrtcInputPostErrors];
+
+export type DispatchWebrtcInputApiV1RpaBrowserControlWebrtcInputPostResponses = {
     /**
      * Successful Response
      */

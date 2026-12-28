@@ -3,7 +3,7 @@
 import type { RequestResult } from '../client';
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AddIceCandidateApiV1RpaBrowserControlWebrtcIceCandidatePostData, AddIceCandidateApiV1RpaBrowserControlWebrtcIceCandidatePostErrors, AddIceCandidateApiV1RpaBrowserControlWebrtcIceCandidatePostResponses, AddIceCandidatesApiV1RpaBrowserControlWebrtcIceCandidatesPostData, AddIceCandidatesApiV1RpaBrowserControlWebrtcIceCandidatesPostErrors, AddIceCandidatesApiV1RpaBrowserControlWebrtcIceCandidatesPostResponses, CloseWebrtcStreamApiV1RpaBrowserControlWebrtcClosePostData, CloseWebrtcStreamApiV1RpaBrowserControlWebrtcClosePostErrors, CloseWebrtcStreamApiV1RpaBrowserControlWebrtcClosePostResponses, CreateWebrtcOfferApiV1RpaBrowserControlWebrtcOfferPostData, CreateWebrtcOfferApiV1RpaBrowserControlWebrtcOfferPostErrors, CreateWebrtcOfferApiV1RpaBrowserControlWebrtcOfferPostResponses, GetPagesListApiV1RpaBrowserControlPagesListPostData, GetPagesListApiV1RpaBrowserControlPagesListPostErrors, GetPagesListApiV1RpaBrowserControlPagesListPostResponses, GetWebrtcStatusApiV1RpaBrowserControlWebrtcStatusPostData, GetWebrtcStatusApiV1RpaBrowserControlWebrtcStatusPostErrors, GetWebrtcStatusApiV1RpaBrowserControlWebrtcStatusPostResponses, HandleWebrtcAnswerApiV1RpaBrowserControlWebrtcAnswerPostData, HandleWebrtcAnswerApiV1RpaBrowserControlWebrtcAnswerPostErrors, HandleWebrtcAnswerApiV1RpaBrowserControlWebrtcAnswerPostResponses, ReportWebrtcVisibilityApiV1RpaBrowserControlWebrtcVisibilityPostData, ReportWebrtcVisibilityApiV1RpaBrowserControlWebrtcVisibilityPostErrors, ReportWebrtcVisibilityApiV1RpaBrowserControlWebrtcVisibilityPostResponses, SetWebrtcPausedApiV1RpaBrowserControlWebrtcPausePostData, SetWebrtcPausedApiV1RpaBrowserControlWebrtcPausePostErrors, SetWebrtcPausedApiV1RpaBrowserControlWebrtcPausePostResponses, SetWebrtcQualityApiV1RpaBrowserControlWebrtcQualityPostData, SetWebrtcQualityApiV1RpaBrowserControlWebrtcQualityPostErrors, SetWebrtcQualityApiV1RpaBrowserControlWebrtcQualityPostResponses, WebrtcViewerHeartbeatApiV1RpaBrowserControlWebrtcHeartbeatPostData, WebrtcViewerHeartbeatApiV1RpaBrowserControlWebrtcHeartbeatPostErrors, WebrtcViewerHeartbeatApiV1RpaBrowserControlWebrtcHeartbeatPostResponses } from '../types.gen';
+import type { AddIceCandidateApiV1RpaBrowserControlWebrtcIceCandidatePostData, AddIceCandidateApiV1RpaBrowserControlWebrtcIceCandidatePostErrors, AddIceCandidateApiV1RpaBrowserControlWebrtcIceCandidatePostResponses, AddIceCandidatesApiV1RpaBrowserControlWebrtcIceCandidatesPostData, AddIceCandidatesApiV1RpaBrowserControlWebrtcIceCandidatesPostErrors, AddIceCandidatesApiV1RpaBrowserControlWebrtcIceCandidatesPostResponses, CloseWebrtcStreamApiV1RpaBrowserControlWebrtcClosePostData, CloseWebrtcStreamApiV1RpaBrowserControlWebrtcClosePostErrors, CloseWebrtcStreamApiV1RpaBrowserControlWebrtcClosePostResponses, CreateWebrtcOfferApiV1RpaBrowserControlWebrtcOfferPostData, CreateWebrtcOfferApiV1RpaBrowserControlWebrtcOfferPostErrors, CreateWebrtcOfferApiV1RpaBrowserControlWebrtcOfferPostResponses, DispatchWebrtcInputApiV1RpaBrowserControlWebrtcInputPostData, DispatchWebrtcInputApiV1RpaBrowserControlWebrtcInputPostErrors, DispatchWebrtcInputApiV1RpaBrowserControlWebrtcInputPostResponses, GetPagesListApiV1RpaBrowserControlPagesListPostData, GetPagesListApiV1RpaBrowserControlPagesListPostErrors, GetPagesListApiV1RpaBrowserControlPagesListPostResponses, GetWebrtcStatusApiV1RpaBrowserControlWebrtcStatusPostData, GetWebrtcStatusApiV1RpaBrowserControlWebrtcStatusPostErrors, GetWebrtcStatusApiV1RpaBrowserControlWebrtcStatusPostResponses, HandleWebrtcAnswerApiV1RpaBrowserControlWebrtcAnswerPostData, HandleWebrtcAnswerApiV1RpaBrowserControlWebrtcAnswerPostErrors, HandleWebrtcAnswerApiV1RpaBrowserControlWebrtcAnswerPostResponses, ReportWebrtcVisibilityApiV1RpaBrowserControlWebrtcVisibilityPostData, ReportWebrtcVisibilityApiV1RpaBrowserControlWebrtcVisibilityPostErrors, ReportWebrtcVisibilityApiV1RpaBrowserControlWebrtcVisibilityPostResponses, SetWebrtcPausedApiV1RpaBrowserControlWebrtcPausePostData, SetWebrtcPausedApiV1RpaBrowserControlWebrtcPausePostErrors, SetWebrtcPausedApiV1RpaBrowserControlWebrtcPausePostResponses, SetWebrtcQualityApiV1RpaBrowserControlWebrtcQualityPostData, SetWebrtcQualityApiV1RpaBrowserControlWebrtcQualityPostErrors, SetWebrtcQualityApiV1RpaBrowserControlWebrtcQualityPostResponses, WebrtcViewerHeartbeatApiV1RpaBrowserControlWebrtcHeartbeatPostData, WebrtcViewerHeartbeatApiV1RpaBrowserControlWebrtcHeartbeatPostErrors, WebrtcViewerHeartbeatApiV1RpaBrowserControlWebrtcHeartbeatPostResponses } from '../types.gen';
 
 export class WebRtc视频流Service {
     /**
@@ -219,6 +219,26 @@ export class WebRtc视频流Service {
         return (options.client ?? client).post<WebrtcViewerHeartbeatApiV1RpaBrowserControlWebrtcHeartbeatPostResponses, WebrtcViewerHeartbeatApiV1RpaBrowserControlWebrtcHeartbeatPostErrors, ThrowOnError, 'data'>({
             responseStyle: 'data',
             url: '/api/v1/rpa/browser/control/webrtc/heartbeat',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * 直播画面直接点击 / 鼠标操作
+     *
+     * 把观看者在直播画面上的点击 / 移动 / 滚轮操作派发到其观看的页面。
+     *
+     * 仅浏览器归属者可调用（监管观看为强制只读）；请求携带 ``viewer_id``，
+     * 按观看者当前绑定的页面派发，避免把输入落到其他观看者的页面上。
+     */
+    public static dispatchWebrtcInputApiV1RpaBrowserControlWebrtcInputPost<ThrowOnError extends boolean = false>(options: Options<DispatchWebrtcInputApiV1RpaBrowserControlWebrtcInputPostData, ThrowOnError>): RequestResult<DispatchWebrtcInputApiV1RpaBrowserControlWebrtcInputPostResponses, DispatchWebrtcInputApiV1RpaBrowserControlWebrtcInputPostErrors, ThrowOnError, 'data'> {
+        return (options.client ?? client).post<DispatchWebrtcInputApiV1RpaBrowserControlWebrtcInputPostResponses, DispatchWebrtcInputApiV1RpaBrowserControlWebrtcInputPostErrors, ThrowOnError, 'data'>({
+            responseStyle: 'data',
+            url: '/api/v1/rpa/browser/control/webrtc/input',
             ...options,
             headers: {
                 'Content-Type': 'application/json',

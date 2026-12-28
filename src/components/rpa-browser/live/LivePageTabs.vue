@@ -1,21 +1,21 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Plus, Close } from '@element-plus/icons-vue'
+import { Lock, Monitor, Plus, Close } from '@element-plus/icons-vue'
 import { useI18n } from 'vue-i18n'
 import type { LivePageTab } from '@/models/rpa_browser/live_stream'
 
 /**
- * 直播工具栏：浏览器标签页
+ * 直播浏览器标签栏（仿浏览器标签条）
  *
  * 只负责展示与事件上抛 —— 新建 / 关闭 / 切换页面都是**会话级**操作
  * （一端操作，其余观看者跟随），具体调用在父组件的 `useLivePages` 里。
- * 监管只读模式下不渲染新建 / 关闭按钮。
+ * 只读模式下不渲染新建 / 关闭按钮，标签仍可切换查看其他页面。
  */
 interface Props {
   tabs: LivePageTab[]
   currentIndex: number
   loading?: boolean
-  /** 监管只读模式：隐藏一切写操作入口 */
+  /** 只读模式：隐藏新建 / 关闭按钮 */
   readonly?: boolean
   /** 浏览器会话是否已连接（未连接时禁用新建页） */
   sessionConnected: boolean
@@ -31,65 +31,99 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 
-// ⚠️ el-tabs 的激活态是 `currentName === pane.name` **严格相等**比较，
-// 而 pane 的 :name 是字符串（String(tab.index)）：这里必须同步传字符串，
-// 否则当前标签永远不会高亮，切换在界面上「没反应」。
-const activeTabName = computed(() => String(props.currentIndex))
+/** 当前激活的标签页（右侧快捷关闭按钮作用对象） */
+const currentTab = computed(
+  () => props.tabs.find((tab) => tab.index === props.currentIndex) ?? null
+)
 
-// el-tabs 的 tab-click 回调参数是 TabsPaneContext，用其 paneName（即 :name）还原页面索引
-const handleTabClick = (pane: { paneName?: string | number }) => {
-  const index = Number(pane?.paneName)
-  if (!Number.isFinite(index)) return
-  emit('switch', index)
+const canCloseCurrent = computed(
+  () => !!currentTab.value && props.tabs.length > 1 && currentTab.value.workflowRunning !== true
+)
+
+const tabTooltip = (tab: LivePageTab): string => {
+  const lines = [tab.title]
+  if (tab.url) lines.push(tab.url)
+  if (tab.workflowRunning) lines.push(t('rpa.workflowReadonlyTitle'))
+  else if (tab.readonly) lines.push(t('rpa.tabReadonlyTitle'))
+  return lines.join('\n')
 }
 </script>
 
 <template>
   <div
-    class="live-page-tabs flex flex-wrap items-center gap-2 border-b border-border bg-fill-light px-4 py-2"
+    class="live-page-tabs flex items-end gap-1 border-b border-border bg-fill-light px-2 pt-2"
   >
     <div
-      class="live-page-tabs__scroller min-w-40 flex-1 scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-transparent overflow-x-auto overflow-y-hidden"
+      class="live-page-tabs__scroller flex min-w-0 flex-1 items-end gap-1 overflow-x-auto overflow-y-hidden scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-transparent"
     >
-      <el-tabs
-        :model-value="activeTabName"
-        type="card"
-        class="w-max min-w-full live-page-tabs__tabs"
-        @tab-click="handleTabClick"
+      <div
+        v-for="tab in props.tabs"
+        :key="tab.index"
+        class="live-page-tabs__tab group flex h-8 max-w-56 min-w-32 shrink-0 items-center gap-1 rounded-t-lg border border-b-0 px-2 text-sm transition"
+        :class="
+          tab.index === props.currentIndex
+            ? 'live-page-tabs__tab--active border-border bg-bg text-text-primary'
+            : 'live-page-tabs__tab--inactive border-transparent bg-fill-light text-text-secondary hover:bg-fill'
+        "
       >
-        <el-tab-pane
-          v-for="tab in props.tabs"
-          :key="tab.index"
-          :label="tab.title"
-          :name="String(tab.index)"
+        <button
+          type="button"
+          class="live-page-tabs__tab-main flex min-w-0 flex-1 items-center gap-1.5 text-left"
+          :title="tabTooltip(tab)"
+          @click="emit('switch', tab.index)"
         >
-          <template #label>
-            <div class="live-page-tabs__label flex items-center gap-1">
-              <span>{{ tab.title }}</span>
-              <el-button
-                v-if="!props.readonly && props.tabs.length > 1"
-                size="large"
-                circle
-                :icon="Close"
-                class="p-1!"
-                @click.stop="emit('close', tab.index)"
-              />
-            </div>
-          </template>
-        </el-tab-pane>
-      </el-tabs>
+          <el-icon :size="13" class="live-page-tabs__tab-icon shrink-0"><Monitor /></el-icon>
+          <span class="live-page-tabs__tab-title truncate">{{ tab.title }}</span>
+          <span
+            v-if="tab.workflowRunning"
+            class="live-page-tabs__workflow-badge live-page-tabs__lock-badge inline-flex shrink-0 items-center gap-0.5 rounded bg-warning/15 px-1 py-0.5 text-[10px] font-medium text-warning"
+          >
+            <el-icon :size="10"><Lock /></el-icon>
+            {{ t('rpa.workflowRunningBadge') }}
+          </span>
+          <el-icon
+            v-else-if="tab.readonly"
+            :size="12"
+            class="live-page-tabs__readonly-icon shrink-0 text-text-placeholder"
+            :title="t('rpa.tabReadonlyTitle')"
+          >
+            <Lock />
+          </el-icon>
+        </button>
+
+        <el-button
+          v-if="!props.readonly && props.tabs.length > 1"
+          text
+          circle
+          :icon="Close"
+          class="live-page-tabs__close h-6! w-6! shrink-0 p-0! text-text-placeholder! hover:bg-fill! hover:text-text-primary! disabled:opacity-30!"
+          :disabled="tab.workflowRunning === true"
+          :title="t('rpa.closePageTitle')"
+          @click.stop="emit('close', tab.index)"
+        />
+      </div>
     </div>
 
-    <div class="live-page-tabs__actions flex flex-wrap items-center gap-2">
+    <div v-if="!props.readonly" class="live-page-tabs__actions mb-1 flex shrink-0 items-center gap-1">
       <el-button
-        v-if="!props.readonly"
-        size="large"
+        text
+        circle
         :icon="Plus"
+        class="live-page-tabs__add h-8! w-8! shrink-0 p-0! text-text-secondary! hover:bg-fill! hover:text-text-primary!"
         :loading="props.loading"
         :disabled="!props.sessionConnected"
+        :title="t('rpa.addPage')"
         @click="emit('add')"
-        >{{ t('rpa.addPage') }}</el-button
-      >
+      />
+      <el-button
+        text
+        circle
+        :icon="Close"
+        class="live-page-tabs__close-current h-8! w-8! shrink-0 p-0! text-text-secondary! hover:bg-fill! hover:text-text-primary! disabled:opacity-30!"
+        :disabled="!canCloseCurrent"
+        :title="t('rpa.closeCurrentPage')"
+        @click="emit('close', props.currentIndex)"
+      />
     </div>
   </div>
 </template>

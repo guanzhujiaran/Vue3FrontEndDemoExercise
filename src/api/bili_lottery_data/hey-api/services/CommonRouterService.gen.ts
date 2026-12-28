@@ -44,7 +44,7 @@ export class CommonRouterService {
     /**
      * Debug Memory
      *
-     * 【内部接口】进程内存观测：RSS / VmHWM / cgroup anon 拆分、GC 类型 top20、可选 tracemalloc 分配点 top20（?trace=on|off）。只读、不阻塞事件循环；路径不在网关白名单内，不对外公开。
+     * 【内部接口】进程内存观测：RSS / VmHWM / cgroup anon 拆分、GC 类型 top20、可选 tracemalloc 分配点 top20（?trace=on|off）、开发期定量转储（?dump=1）。只读、不阻塞事件循环；路径不在网关白名单内，不对外公开。
      */
     public static debugMemoryDebugMemoryGet<ThrowOnError extends boolean = false>(options?: Options<DebugMemoryDebugMemoryGetData, ThrowOnError>): RequestResult<DebugMemoryDebugMemoryGetResponses, DebugMemoryDebugMemoryGetErrors, ThrowOnError, 'data'> {
         return (options?.client ?? client).get<DebugMemoryDebugMemoryGetResponses, DebugMemoryDebugMemoryGetErrors, ThrowOnError, 'data'>({

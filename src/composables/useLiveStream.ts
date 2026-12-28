@@ -573,6 +573,7 @@ export function useLiveStream(options: UseLiveStreamOptions) {
     webrtcStatus,
     isStartingStream,
     isReconnecting,
+    viewerId: connection.viewerId,
     qualityLevel,
     effectiveLevel,
     effectiveLevelLabel,

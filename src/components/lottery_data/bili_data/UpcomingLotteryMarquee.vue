@@ -42,9 +42,38 @@
       :EmptyMsg="`24 小时内暂无即将开奖的${typeLabelSuffix}`"
       :ErrorMsg="'即将开奖数据加载失败'"
       :show-mount-toast="false"
+      :scroll-to-content-on-page-change="false"
       @on-mounted="onViewMounted"
       @retry-on-error="loadPage(true)"
     >
+      <!-- 首屏骨架与真实卡片同列数、同卡片形态，避免首次加载时容器高度坍塌 -->
+      <template #skeleton>
+        <div class="upcoming-lottery-marquee__skeleton" aria-label="正在加载即将开奖">
+          <el-skeleton animated>
+            <template #template>
+              <div class="upcoming-lottery-marquee__skeleton-grid grid gap-3" :class="skeletonGridClass">
+                <div
+                  v-for="i in pageSize"
+                  :key="`skeleton-${i}`"
+                  class="lottery-simple-card__skeleton rounded-lg border border-border-light bg-bg-page p-3 min-h-[110px]"
+                >
+                  <div class="mb-2 flex flex-wrap items-center gap-2">
+                    <el-skeleton-item variant="text" class="h-5! w-20! rounded-full!" />
+                    <el-skeleton-item variant="text" class="h-5! w-16! rounded-full!" />
+                  </div>
+                  <el-skeleton-item variant="text" class="mb-2 h-3! w-1/2!" />
+                  <el-skeleton-item variant="text" class="mb-1 h-4! w-full!" />
+                  <el-skeleton-item variant="text" class="mb-2 h-4! w-3/4!" />
+                  <div class="mt-3 flex items-center gap-3">
+                    <el-skeleton-item variant="text" class="h-3! w-16!" />
+                    <el-skeleton-item variant="text" class="h-3! w-12!" />
+                  </div>
+                </div>
+              </div>
+            </template>
+          </el-skeleton>
+        </div>
+      </template>
       <template #contents>
         <BiliLotterySimpleList
           class="upcoming-lottery-marquee__page"
@@ -98,6 +127,10 @@ const pageSize = computed(() => columns.value * 2)
 /** 网格列数 class（Tailwind 无法扫描动态拼接类名，这里预置两种） */
 const pageGridClass = computed(() =>
   columns.value >= 4 ? '[&>div]:grid-cols-4' : '[&>div]:grid-cols-2'
+)
+/** 首屏骨架网格列数：与真实卡片网格保持一致 */
+const skeletonGridClass = computed(() =>
+  columns.value >= 4 ? 'grid-cols-4' : 'grid-cols-2'
 )
 
 // ============ 列数自适应 ============

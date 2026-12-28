@@ -132,6 +132,7 @@ export type AllLotScrapyStatusResp = {
      * Live Lottery Scrapy Status
      */
     live_lottery_scrapy_status: StatsPlugin | ProgressStatusResp | null;
+    bapi_lottery_guard?: BapiLotteryGuardStatus | null;
     /**
      * Extra Fields
      */
@@ -351,6 +352,69 @@ export const BackgroundServiceName = {
  * - DATA_REPORT_YEARLY: DATA_REPORT_YEARLY
  */
 export type BackgroundServiceName = typeof BackgroundServiceName[keyof typeof BackgroundServiceName];
+
+/**
+ * BapiLotteryGuardStatus
+ *
+ * BAPI ``lottery_notice`` 限流 / 连续 null 退避状态（秒级时间戳）。
+ */
+export type BapiLotteryGuardStatus = {
+    /**
+     * Enabled
+     */
+    enabled?: boolean;
+    /**
+     * Max Qps
+     */
+    max_qps?: number;
+    /**
+     * Calls
+     */
+    calls?: number;
+    /**
+     * Hit Count
+     */
+    hit_count?: number;
+    /**
+     * Null Count
+     */
+    null_count?: number;
+    /**
+     * Null Rate
+     */
+    null_rate?: number;
+    /**
+     * Consecutive Nulls
+     */
+    consecutive_nulls?: number;
+    /**
+     * Prefilter Skipped
+     */
+    prefilter_skipped?: number;
+    /**
+     * Backoff Count
+     */
+    backoff_count?: number;
+    /**
+     * Backoff Active
+     */
+    backoff_active?: boolean;
+    /**
+     * Backoff Until Ts
+     */
+    backoff_until_ts?: number;
+    /**
+     * Last Call Ts
+     */
+    last_call_ts?: number;
+    /**
+     * Extra Fields
+     */
+    readonly extra_fields: {
+        [key: string]: unknown;
+    } | null;
+    [key: string]: unknown;
+};
 
 /**
  * BiliLotStatisticInfoResp
@@ -3613,6 +3677,30 @@ export type StatsPlugin = {
      */
     readonly is_running: boolean;
     /**
+     * Round Start
+     *
+     * 当前轮次开始时间（秒级 int 时间戳，0 = 尚未开跑）
+     */
+    readonly round_start: number;
+    /**
+     * Round Deadline
+     *
+     * 当前轮次优雅收尾截止时间（秒级 int 时间戳，0 = 未设置）
+     */
+    readonly round_deadline: number;
+    /**
+     * Round No
+     *
+     * 进程内轮次序号
+     */
+    readonly round_no: number;
+    /**
+     * Is Winding Down
+     *
+     * 是否已达轮次截止、正在优雅收尾
+     */
+    readonly is_winding_down: boolean;
+    /**
      * Last Update Time
      *
      * 最后一次任务完成的时间戳 (Unix timestamp)
@@ -3706,6 +3794,10 @@ export type StatsPlugin = {
      * 只在接口层做投影：``Service/BaseCrawler/resilience.py`` 依赖 ``CONFIG``，
      * 而本模块被 ``Service.BaseCrawler.config`` 在 ``CONFIG`` 初始化期间导入，
      * 顶层 import 会形成循环导入，因此这里用 duck-typing 取快照。
+     *
+     * ``computed_field`` 必须保持同步 property（pydantic 序列化上下文不能 await），
+     * 因此优先调用同步的 ``snapshot_now()``；兼容只有异步 ``snapshot()`` 的旧对象时，
+     * 必须显式关闭协程，避免 ``RuntimeWarning: coroutine was never awaited``。
      */
     readonly breaker: JsonValue;
     /**
@@ -4241,6 +4333,7 @@ export type AllLotScrapyStatusRespWritable = {
      * Live Lottery Scrapy Status
      */
     live_lottery_scrapy_status: StatsPluginWritable | ProgressStatusRespWritable | null;
+    bapi_lottery_guard?: BapiLotteryGuardStatusWritable | null;
     [key: string]: unknown;
 };
 
@@ -4293,6 +4386,63 @@ export type ArticleInfoWritable = {
      * Content
      */
     content: string;
+    [key: string]: unknown;
+};
+
+/**
+ * BapiLotteryGuardStatus
+ *
+ * BAPI ``lottery_notice`` 限流 / 连续 null 退避状态（秒级时间戳）。
+ */
+export type BapiLotteryGuardStatusWritable = {
+    /**
+     * Enabled
+     */
+    enabled?: boolean;
+    /**
+     * Max Qps
+     */
+    max_qps?: number;
+    /**
+     * Calls
+     */
+    calls?: number;
+    /**
+     * Hit Count
+     */
+    hit_count?: number;
+    /**
+     * Null Count
+     */
+    null_count?: number;
+    /**
+     * Null Rate
+     */
+    null_rate?: number;
+    /**
+     * Consecutive Nulls
+     */
+    consecutive_nulls?: number;
+    /**
+     * Prefilter Skipped
+     */
+    prefilter_skipped?: number;
+    /**
+     * Backoff Count
+     */
+    backoff_count?: number;
+    /**
+     * Backoff Active
+     */
+    backoff_active?: boolean;
+    /**
+     * Backoff Until Ts
+     */
+    backoff_until_ts?: number;
+    /**
+     * Last Call Ts
+     */
+    last_call_ts?: number;
     [key: string]: unknown;
 };
 
@@ -7671,6 +7821,12 @@ export type DebugMemoryDebugMemoryGetData = {
          * on=启动 tracemalloc（有性能开销，记得 off）；off=关闭
          */
         trace?: 'on' | 'off' | null;
+        /**
+         * Dump
+         *
+         * true=开发期定量转储（GC 类型 top40 / 永久代基线 / tracemalloc 分配点）
+         */
+        dump?: boolean;
     };
     url: '/debug/memory';
 };

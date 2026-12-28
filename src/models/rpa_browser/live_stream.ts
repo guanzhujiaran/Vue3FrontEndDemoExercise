@@ -38,6 +38,10 @@ export interface LivePageTab {
   index: number
   title: string
   url?: string
+  /** 该页是否处于用户只读模式 */
+  readonly?: boolean
+  /** 该页当前是否有工作流正在运行（页面级强制只读） */
+  workflowRunning?: boolean
 }
 
 /** 清晰度档位下拉项（文案由 i18n 提供，随语言切换刷新） */
@@ -57,6 +61,9 @@ export interface LiveQualityOption {
  * - `none`：播放中，不压任何覆盖层
  */
 export type LiveOverlayState = 'suspended' | 'closing' | 'connecting' | 'stopped' | 'idle' | 'none'
+
+/** 直播画面直接操作的鼠标按键 */
+export type LiveMouseButton = 'left' | 'right' | 'middle'
 
 /** 会话侧状态（来自会话状态 SSE，用于覆盖层与顶栏提示） */
 export interface LiveSessionState {

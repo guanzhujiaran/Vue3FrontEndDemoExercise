@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { inject, onMounted, onUnmounted, provide, ref, watch, type Ref } from 'vue'
+import { computed, inject, onMounted, onUnmounted, provide, ref, watch, type Ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import biliMessage from '@/utils/message'
 import { useLiveStream } from '@/composables/useLiveStream'
+import { useLiveInput } from '@/composables/useLiveInput'
 import { useLivePages } from '@/composables/useLivePages'
 import { useLiveSessionStatus } from '@/composables/useLiveSessionStatus'
 import LivePageTabs from '@/components/rpa-browser/live/LivePageTabs.vue'
+import LiveBrowserToolbar from '@/components/rpa-browser/live/LiveBrowserToolbar.vue'
 import LivePlayer from '@/components/rpa-browser/live/LivePlayer.vue'
 import type { StreamQualityLevelEnum } from '@/api/browser/hey-api'
 
@@ -79,6 +81,7 @@ const pages = useLivePages({
   browserId: () => props.browserId,
   pageIndex: currentPageIndex,
   readonly: () => props.readonly === true,
+  operable: () => props.readonly !== true && !input.isReadonly.value,
   readonlyPages: () => props.readonlyPages,
   isStreaming,
   isSessionConnected,
@@ -86,11 +89,34 @@ const pages = useLivePages({
   restartStream: async () => {
     const connected = await stream.startStreamCore()
     if (!connected) biliMessage.error(t('rpa.startStreamFailed'))
-  }
+  },
+  onPageClosed: (index) => input.notifyPageClosed(index)
+})
+
+// ── 直播画面直接交互（点击 / 鼠标 / 滚轮 / 键盘；只读按页面独立设置）──
+const input = useLiveInput({
+  browserId: () => props.browserId,
+  viewerId: () => stream.viewerId.value,
+  pageIndex: () => pages.currentPageIndex.value,
+  pageWorkflowRunning: () => pages.currentPage.value?.workflowRunning === true,
+  streaming: isStreaming,
+  paused: stream.isPaused,
+  forcedReadonly: () => props.readonly === true
 })
 
 // ── 会话侧状态（观看者人数 / 列表 / 生命周期，来自 SSE）──
 const { viewerCount, viewers, activeStreamsCount, sessionState } = useLiveSessionStatus()
+
+/** 当前观看页地址（页面列表轮询实时同步） */
+const currentUrl = computed(() => pages.currentPage.value?.url ?? '')
+
+/** 标签栏数据：附加每页的用户只读状态（工作流只读来自页面列表） */
+const displayPageTabs = computed(() =>
+  pages.pageTabs.value.map((tab) => ({
+    ...tab,
+    readonly: props.readonly === true || input.isPageUserReadonly(tab.index)
+  }))
+)
 
 watch(stream.webrtcStatus, (status) => {
   emit('webrtc-status-change', status)
@@ -105,7 +131,6 @@ provide('webrtcStatus', stream.webrtcStatus)
 provide('isStreaming', isStreaming)
 
 onMounted(() => {
-  void pages.loadPagesList()
   stream.startVisibilityWatch()
 })
 
@@ -125,14 +150,28 @@ onUnmounted(() => {
     <!-- 本组件不设固定高：外层高度由调用方的分栏决定（直播页 el-splitter 固定 720px），
          这里 h-full 填满，屏幕用 flex-1 自适应剩余高度（视频本身不固定） -->
     <LivePageTabs
-      :tabs="pages.pageTabs.value"
+      :tabs="displayPageTabs"
       :current-index="pages.currentPageIndex.value"
       :loading="pages.isLoadingPages.value"
-      :readonly="props.readonly"
+      :readonly="props.readonly === true"
       :session-connected="isSessionConnected"
       @switch="(index) => pages.handleSwitchPage(index)"
       @add="pages.handleAddPage()"
       @close="(index) => pages.handleClosePage(index)"
+    />
+
+    <LiveBrowserToolbar
+      :current-url="currentUrl"
+      :readonly-mode="input.isReadonly.value"
+      :workflow-locked="input.isWorkflowLocked.value"
+      :forced-readonly="props.readonly === true"
+      :session-connected="isSessionConnected"
+      :navigating="pages.isNavigating.value"
+      @back="pages.handleBack()"
+      @forward="pages.handleForward()"
+      @reload="pages.handleReload()"
+      @navigate="(url) => pages.handleNavigate(url)"
+      @change-readonly="(value: boolean) => input.setReadonly(value)"
     />
 
     <LivePlayer
@@ -152,8 +191,15 @@ onUnmounted(() => {
       :session-state="sessionState"
       :upload-speed="uploadSpeed"
       :download-speed="downloadSpeed"
+      :input-readonly="input.isReadonly.value"
+      :input-forced-readonly="props.readonly === true"
       :can-play="isSessionConnected && !stream.isStartingStream.value"
       :busy="stream.isStartingStream.value"
+      @live-move="(x, y) => input.handleMove(x, y)"
+      @live-click="(x, y, button) => input.handleClick(x, y, button)"
+      @live-wheel="(dx, dy) => input.handleWheel(dx, dy)"
+      @live-text="(text) => input.handleText(text)"
+      @live-key="(key) => input.handleKey(key)"
       @start="stream.startStream()"
       @stop="stream.stopStream()"
       @resume="stream.resumeStream()"

@@ -5,11 +5,13 @@
     <FlexContainer class="min-w-0 gap-5">
       <!-- 首屏（还没有任何数据）时才用骨架屏，避免切换分页时销毁表格 -->
       <div v-if="loading && props.data.length === 0" class="w-full">
-        <div class="grid gap-4" :style="{ gridTemplateColumns: 'repeat(auto-fill, minmax(350px, 1fr))' }">
-          <div v-for="i in 6" :key="i" class="rounded-xl bg-bg/50 backdrop-blur-sm p-5 border border-border-light/30">
-            <el-skeleton :rows="4" animated></el-skeleton>
+        <slot name="skeleton">
+          <div class="grid gap-4" :style="{ gridTemplateColumns: 'repeat(auto-fill, minmax(350px, 1fr))' }">
+            <div v-for="i in 6" :key="i" class="rounded-xl bg-bg/50 backdrop-blur-sm p-5 border border-border-light/30">
+              <el-skeleton :rows="4" animated></el-skeleton>
+            </div>
           </div>
-        </div>
+        </slot>
       </div>
       <!-- 已有数据时保持表格/内容不被销毁，仅用 v-loading 遮罩加载，保留横向滚动位置 -->
       <div
@@ -70,6 +72,8 @@ interface Props {
   showMountToast?: boolean
   // 是否显示分页控件：实时全量列表（无分页语义）可关闭，默认保持原行为
   showPagination?: boolean
+  // 翻页完成后是否滚动定位到内容区顶部，默认开启；无需锚点定位的场景（如即将开奖轮播）可关闭
+  scrollToContentOnPageChange?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -78,7 +82,8 @@ const props = withDefaults(defineProps<Props>(), {
   page_size: 10,
   autoHandleError: true,
   showMountToast: true,
-  showPagination: true
+  showPagination: true,
+  scrollToContentOnPageChange: true
 })
 
 const empty_msg = defineModel<string>('EmptyMsg', { default: '暂无数据' })
@@ -128,7 +133,7 @@ watch(() => props.data, (newData) => {
 }, { immediate: true })
 
 watch(current_page, (newPage, oldPage) => {
-  if (!newPage || !oldPage || newPage === oldPage) {
+  if (!newPage || !oldPage || newPage === oldPage || !props.scrollToContentOnPageChange) {
     return
   }
 
@@ -136,7 +141,13 @@ watch(current_page, (newPage, oldPage) => {
 })
 
 watch(loading, async (newVal, oldVal) => {
-  if (newVal || !oldVal || !shouldScrollToContentStart.value || error.value) {
+  if (
+    newVal ||
+    !oldVal ||
+    !props.scrollToContentOnPageChange ||
+    !shouldScrollToContentStart.value ||
+    error.value
+  ) {
     return
   }
 
