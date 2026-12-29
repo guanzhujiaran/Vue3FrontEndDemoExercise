@@ -91,14 +91,14 @@ const tabTooltip = (tab: LivePageTab): string => {
           </span>
         </button>
 
-        <!-- 标签右侧关闭按钮：仿浏览器关闭按钮，悬浮变红 -->
+        <!-- 标签右侧关闭按钮：仿浏览器关闭按钮，悬浮变红；仅剩一页时禁用（至少保留一个页面） -->
         <el-button
-          v-if="!props.readonly && props.tabs.length > 1"
+          v-if="!props.readonly"
           text
           circle
-          class="live-page-tabs__close ml-0.5! h-5! w-5! shrink-0 self-center p-0! text-text-placeholder! hover:bg-red-500/90! hover:text-white! disabled:opacity-30! disabled:hover:bg-transparent! disabled:hover:text-text-placeholder!"
-          :disabled="tab.workflowRunning === true"
-          :title="t('rpa.closePageTitle')"
+          class="live-page-tabs__close ml-0.5! h-5! w-5! shrink-0 self-center p-0! text-text-secondary! hover:bg-red-500/90! hover:text-white! disabled:opacity-40! disabled:hover:bg-transparent! disabled:hover:text-text-secondary!"
+          :disabled="tab.workflowRunning === true || props.tabs.length <= 1"
+          :title="props.tabs.length > 1 ? t('rpa.closePageTitle') : t('rpa.atLeastOnePage')"
           @click.stop="emit('close', tab.index)"
         >
           <el-icon :size="12"><Close /></el-icon>

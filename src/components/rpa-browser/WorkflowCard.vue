@@ -43,6 +43,8 @@ interface Props {
   autoSyncLoading?: boolean
   /** 启用状态 / 定时开关请求进行中 */
   enabledLoading?: boolean
+  /** 手动重新随机下次运行时间请求进行中 */
+  rerollLoading?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -56,6 +58,7 @@ const props = withDefaults(defineProps<Props>(), {
   syncLoading: false,
   autoSyncLoading: false,
   enabledLoading: false,
+  rerollLoading: false,
 })
 
 /** 社区只读模式：不展示作者侧操作 */
@@ -64,6 +67,7 @@ const isOwnerView = computed(() => props.variant === 'manage')
 interface Emits {
   (e: 'toggle-public', value: boolean): void
   (e: 'toggle-enabled', value: boolean): void
+  (e: 'reroll-random'): void
   (e: 'toggle-auto-sync', value: boolean): void
   (e: 'sync-upstream'): void
   (e: 'stop-run'): void
@@ -163,7 +167,7 @@ const scheduleTimeText = computed(() => {
   const kind = scheduleKind.value
   switch (scheduleState.value) {
     case 'active':
-      return `下次：${formatTime(props.item.next_run_at)}`
+      return `${isRandomSchedule.value ? '下次随机运行' : '下次运行'}：${formatTime(props.item.next_run_at)}`
     case 'paused':
       return `${kind}已暂停`
     case 'incomplete':
@@ -411,6 +415,18 @@ const syncIconTip = (item: WorkflowItem) => {
           </el-tooltip>
         </template>
         <!-- 定时控制：暂停 / 恢复直接对应 is_enabled，不影响当前这次运行 -->
+        <el-button
+          v-if="isRandomSchedule && scheduleState === 'active'"
+          class="workflow-card__reroll-random"
+          type="primary"
+          plain
+          :icon="RefreshRight"
+          :loading="rerollLoading"
+          title="在随机时间段内重新抽取下一次运行时间（立即生效并持久化）"
+          @click="emit('reroll-random')"
+        >
+          重新随机
+        </el-button>
         <el-button
           v-if="isScheduled && scheduleState === 'active'"
           class="workflow-card__pause-schedule"

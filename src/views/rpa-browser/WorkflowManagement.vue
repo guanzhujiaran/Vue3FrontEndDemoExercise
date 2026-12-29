@@ -331,6 +331,41 @@ const handleToggleEnabled = async (item: WorkflowItem, next: boolean) => {
   }
 }
 
+// ── 手动重新随机下次运行时间（仅随机触发且调度生效） ──
+const rerollLoadingId = ref<number | null>(null)
+
+const handleRerollRandom = async (item: WorkflowItem) => {
+  if (rerollLoadingId.value !== null) return
+  if (!isScheduledTrigger(item.trigger_type) || item.trigger_type !== 'random') return
+  if (!validateScheduleConfig(item)) return
+  rerollLoadingId.value = item.id
+  try {
+    const res = await client.post({
+      url: '/api/v1/rpa/browser/control/workflows/randomize-next-run',
+      body: { id: item.id },
+      headers: { 'Content-Type': 'application/json', ...userNavStore.user_header },
+      throwOnError: true,
+    }) as { code?: number; msg?: string; data?: { next_run_at?: string } | null }
+    if (res?.code === 0) {
+      const nextRunAt = res.data?.next_run_at ?? null
+      item.next_run_at = nextRunAt
+      ElMessage.success(
+        nextRunAt
+          ? `已重新随机下次运行时间：${new Date(nextRunAt).toLocaleString('zh-CN')}`
+          : '已重新随机下次运行时间'
+      )
+    } else {
+      ElMessage.error(res?.msg || '重新随机失败')
+    }
+  } catch (e) {
+    const backendMsg = pickBackendMsg(e)
+    console.error('[WorkflowManagement] 重新随机下次运行时间异常:', e)
+    ElMessage.error(backendMsg || `重新随机失败：${errMsg(e)}`)
+  } finally {
+    rerollLoadingId.value = null
+  }
+}
+
 const handleApplyPublish = async (item: WorkflowItem) => {
   let desc: string
   try {
@@ -892,8 +927,10 @@ onBeforeUnmount(closeAllCardSubscriptions)
             :sync-loading="syncLoadingId === item.id"
             :auto-sync-loading="autoSyncLoadingId === item.id"
             :enabled-loading="enabledLoadingId === item.id"
+            :reroll-loading="rerollLoadingId === item.id"
             @toggle-public="(v: boolean) => handleTogglePublic(item, v)"
             @toggle-enabled="(v: boolean) => handleToggleEnabled(item, v)"
+            @reroll-random="handleRerollRandom(item)"
             @toggle-auto-sync="(v: boolean) => handleToggleAutoSync(item, v)"
             @sync-upstream="handleSyncUpstream(item)"
             @stop-run="handleStopRun(item)"
