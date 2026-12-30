@@ -16,7 +16,7 @@
         <el-radio-button value="bili">B站热门</el-radio-button>
       </el-radio-group>
       <el-tag size="large" type="warning" effect="plain" round>
-        {{ rankBy === 'bili' ? '抓取时参与人数' : `近 ${windowDays} 天浏览人数` }}
+        {{ rankBy === 'bili' ? '抓取时参与人数' : '总浏览人数' }}
       </el-tag>
       <span v-if="!loading && total" class="text-xs text-text-placeholder">
         共 {{ total }} 条
@@ -43,9 +43,9 @@
 
     <template v-else>
       <!-- 卡片 + 分页同处一个滚动区：翻页只加 v-loading 遮罩；末页用占位卡补齐，整页高度不随卡片数变化。
-           大屏下由外层等高容器限高并在内部滚动；窄屏单栏时仍保留 max-h-80 防止列表过长 -->
+           窄屏单栏保留 max-h-80 内部滚动；大屏不再限高，按内容自然撑开（外层网格左栏随之等高），内容一屏看完 -->
       <div
-        class="hot-lottery-list__cards-area relative max-h-80 min-h-0 overflow-y-auto pr-1 bili-thin-scroll lg:max-h-none lg:flex-1"
+        class="hot-lottery-list__cards-area relative max-h-80 min-h-0 overflow-y-auto pr-1 bili-thin-scroll lg:max-h-none lg:overflow-visible lg:pr-0"
         v-loading="loading"
         element-loading-text="加载中..."
       >
@@ -110,12 +110,10 @@ const PAGE_SIZE_OPTIONS = [6, 12, 24, 50]
 
 const props = withDefaults(
   defineProps<{
-    /** 浏览记录统计窗口（天） */
-    windowDays?: number
     /** 默认每页卡片数（用户可在分页器里改） */
     pageSize?: number
   }>(),
-  { windowDays: 7, pageSize: 6 }
+  { pageSize: 6 }
 )
 
 /**
@@ -155,8 +153,8 @@ const emptyText = computed(() =>
   rankBy.value === 'bili'
     ? '暂无热门抽奖数据'
     : rankBy.value === 'site_third'
-      ? `近 ${props.windowDays} 天暂无第三方抽奖动态浏览记录`
-      : `近 ${props.windowDays} 天暂无抽奖浏览记录`
+      ? '暂无第三方抽奖动态浏览记录'
+      : '暂无抽奖浏览记录'
 )
 
 /**
@@ -194,7 +192,6 @@ async function loadStatusMap() {
 const { data: ssrData } = await useAsyncData('home-hot-lotteries', async () => {
   try {
     return await fetchHotLotteries({
-      windowDays: props.windowDays,
       page: 1,
       pageSize: props.pageSize,
       rankBy: 'site'
@@ -206,19 +203,18 @@ const { data: ssrData } = await useAsyncData('home-hot-lotteries', async () => {
 if (ssrData.value) {
   applyHotResponse(ssrData.value)
   loading.value = false
-  inflightSignature = `site|${props.windowDays}|1|${pageSize.value}`
+  inflightSignature = `site|1|${pageSize.value}`
 } else {
   loading.value = true
 }
 
 async function load() {
-  const signature = `${rankBy.value}|${props.windowDays}|${currentPage.value}|${pageSize.value}`
+  const signature = `${rankBy.value}|${currentPage.value}|${pageSize.value}`
   if (signature === inflightSignature) return
   inflightSignature = signature
   loading.value = true
   try {
     const resp = await fetchHotLotteries({
-      windowDays: props.windowDays,
       page: currentPage.value,
       pageSize: pageSize.value,
       rankBy: rankBy.value,

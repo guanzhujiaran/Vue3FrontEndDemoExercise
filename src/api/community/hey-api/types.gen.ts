@@ -5762,7 +5762,7 @@ export type HotLotteryItem = {
     /**
      * Recentviewcount
      *
-     * 统计窗口内的去重浏览人数（site / site_third；bili 口径恒 0）
+     * 累计去重浏览人数（site / site_third；仅未开奖资源，bili 口径恒 0）
      */
     recentViewCount?: number;
     /**
@@ -5803,7 +5803,7 @@ export type HotLotteryItem = {
  * 热门抽奖榜响应（2.72.0 起服务端分页）。
  *
  * ``items`` 只含**当前页**；``total`` 是符合口径的全部条数，前端据此渲染页码。
- * ``site`` / ``site_third`` 的 total 为窗口内有浏览记录的资源数；``bili`` 为
+ * ``site`` / ``site_third`` 的 total 为有浏览记录的未开奖资源数；``bili`` 为
  * 进行中且未过开奖时间的抽奖总数。卡片回捞失败（弱依赖降级）时 items 会少于
  * ``pageSize``，但 total 仍按库内口径返回。
  */
@@ -5811,7 +5811,7 @@ export type HotLotteryResp = {
     /**
      * Items
      *
-     * 当前页热门榜（site / site_third 按窗口内浏览人数，bili 按抓取时参与人数降序）
+     * 当前页热门榜（site / site_third 按累计去重浏览人数，bili 按抓取时参与人数降序）
      */
     items?: Array<HotLotteryItem>;
     /**
@@ -5835,7 +5835,7 @@ export type HotLotteryResp = {
     /**
      * Windowdays
      *
-     * 浏览记录统计窗口（天）
+     * 已废弃（榜单改为累计口径，不再按时间窗口过滤），保留兼容旧客户端
      */
     windowDays: number;
     /**
@@ -22274,7 +22274,7 @@ export type InteractionHotLotteriesApiV1CommunityInteractionHotLotteriesGetData 
         /**
          * Window Days
          *
-         * 浏览记录统计窗口（天）
+         * 已废弃：榜单改为累计去重浏览人数口径，保留参数仅为兼容旧客户端
          */
         window_days?: number;
         /**
@@ -22292,7 +22292,7 @@ export type InteractionHotLotteriesApiV1CommunityInteractionHotLotteriesGetData 
         /**
          * Rank By
          *
-         * 榜单口径：site=本站抽奖浏览人数；site_third=本站第三方抽奖动态浏览人数；bili=B站抓取时参与人数（仅进行中）
+         * 榜单口径：site=本站抽奖累计浏览人数；site_third=本站第三方抽奖动态累计浏览人数；bili=B站抓取时参与人数（仅进行中）
          */
         rank_by?: 'site' | 'site_third' | 'bili';
     };

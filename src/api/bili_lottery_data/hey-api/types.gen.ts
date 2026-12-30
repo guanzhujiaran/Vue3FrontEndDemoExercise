@@ -3701,6 +3701,66 @@ export type StatsPlugin = {
      */
     readonly is_winding_down: boolean;
     /**
+     * Is Caught Up
+     *
+     * 是否已追平最新动态水位（仅追平型爬虫有意义，其余默认 False）
+     */
+    readonly is_caught_up: boolean;
+    /**
+     * Scan Cursor Rid
+     *
+     * 当前扫描游标（下一条待扫描 rid；0 = 未设置 / 不适用）
+     */
+    readonly scan_cursor_rid: number;
+    /**
+     * Latest Watermark Rid
+     *
+     * 最新动态水位 rid（0 = 尚未解析 / 不适用）
+     */
+    readonly latest_watermark_rid: number;
+    /**
+     * Latest Watermark Pub Time
+     *
+     * 最新动态水位发布时间（秒级 int 时间戳，0 = 未知 / 不适用）
+     */
+    readonly latest_watermark_pub_time: number;
+    /**
+     * Round Decision
+     *
+     * 调度触发对当前轮的最新决策（continue_running / graceful_restart）
+     */
+    readonly round_decision: string;
+    /**
+     * Round Decision Reason
+     *
+     * 最新调度决策原因（healthy_progress / caught_up_normal_exit / no_progress 等）
+     */
+    readonly round_decision_reason: string;
+    /**
+     * Round Decision Ts
+     *
+     * 最新调度决策时间（秒级 int 时间戳，0 = 尚未决策）
+     */
+    readonly round_decision_ts: number;
+    /**
+     * Round Progress Seq
+     *
+     * 本轮任意可观测进展序号
+     */
+    readonly round_progress_seq: number;
+    /**
+     * Round Last Progress Ts
+     *
+     * 最近一次任意可观测进展时间（秒级 int 时间戳，0 = 未知）
+     */
+    readonly round_last_progress_ts: number;
+    /**
+     * Round Last Content Ts
+     *
+     * 最近一次内容成功进展时间（秒级 int 时间戳，0 = 本轮无成功）
+     */
+    readonly round_last_content_ts: number;
+    /**
      * Last Update Time
      *
      * 最后一次任务完成的时间戳 (Unix timestamp)

@@ -512,6 +512,19 @@ export default defineNuxtConfig({
         { name: 'google-adsense-account', content: 'ca-pub-5783205065512010' },
         { name: 'msvalidate.01', content: '92B4FA6867933856FF110F303BAA953F' }
       ],
+      /**
+       * 第三方脚本由 Nuxt 统一注入到每个页面，旧 `index.html` 里的静态脚本不会被读取。
+       * AdSense 广告代码必须放在每个页面的 <head> 中（开启自动广告后无需手写广告单元代码）；
+       * 之前只迁移了验证用 meta，广告脚本在 Nuxt 迁移后丢失，线上页面实际没有加载 adsbygoogle.js。
+       */
+      script: [
+        {
+          key: 'adsense',
+          async: true,
+          crossorigin: 'anonymous',
+          src: 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5783205065512010'
+        }
+      ],
       link: [
         { rel: 'icon', href: '/favicon.ico' },
         // 提前建连：统计 / 广告域名的 DNS + TLS 预握手

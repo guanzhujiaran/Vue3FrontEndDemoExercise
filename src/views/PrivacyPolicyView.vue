@@ -1,10 +1,17 @@
 <script setup lang="ts">
-import { ElText } from 'element-plus'
+import { ElLink, ElText } from 'element-plus'
+import { LINK_REL, LINK_REFERRER_POLICY } from '@/utils/PageOpen/linkPolicy'
 
 interface PolicySection {
   title: string
   paragraphs: string[]
   bullets?: string[]
+  links?: PolicyLink[]
+}
+
+interface PolicyLink {
+  text: string
+  href: string
 }
 
 const sections: PolicySection[] = [
@@ -61,8 +68,8 @@ const sections: PolicySection[] = [
     ],
     bullets: [
       '统一登录与鉴权：Casdoor（本站自建）、Gitee OAuth —— 仅用于本站账号的注册与登录，不是 B 站登录。',
-      '统计与分析：Google Tag Manager、Umami、Microsoft Clarity —— 用于访问量统计与页面使用情况分析。',
-      '广告：Google AdSense（pagead2.googlesyndication.com）—— 用于展示广告，广告内容由广告联盟提供并按轮播展示。',
+      '统计与分析：Microsoft Clarity —— 用于页面使用情况与访问行为分析，不用于广告投放。',
+      '广告：Google AdSense（Google LLC）—— 用于在本站展示广告，会使用 Cookie 及类似技术进行广告投放与效果统计，详见下方「Google AdSense 与广告 Cookie」。',
       '访问计数：count.getloli.com —— 以图片形式展示站点访问量。',
       '图片与内容分发：B 站公开静态资源域名（如 i0.hdslb.com / static.hdslb.com）—— 用于展示公开图片。',
       '数据来源：B 站公开接口与公开动态 —— 本站只读取公开信息用于展示，不代为执行任何 B 站账号操作。'
@@ -76,6 +83,20 @@ const sections: PolicySection[] = [
     ]
   },
   {
+    title: 'Google AdSense 与广告 Cookie',
+    paragraphs: [
+      '本站使用 Google AdSense（Google LLC）在本站展示广告。Google 及第三方广告技术供应商可能会使用 Cookie（包括 DoubleClick Cookie）或类似技术，根据您访问本站和/或其他网站的历史记录向您展示个性化广告，并用于广告效果统计与防止欺诈。',
+      '第三方供应商（包括 Google）可能会在您的浏览器中读取或写入 Cookie，以投放基于您以往访问记录的广告。您可以通过 Google 广告设置停用个性化广告，或通过第三方广告偏好管理页面统一管理广告 Cookie；停用个性化广告后，您仍可能看到与您兴趣无关的广告。',
+      '对于欧洲经济区、英国、瑞士等地区的访客，本站会在投放广告前通过经 Google 认证的同意管理平台（CMP）征得您对 Cookie 与个性化广告的同意，您可以在页面中随时修改或撤回同意；不同意时本站仍可正常浏览，只是广告可能为非个性化广告或无法展示。'
+    ],
+    links: [
+      { text: 'Google 广告设置（停用个性化广告）', href: 'https://www.google.com/settings/ads' },
+      { text: 'Google 隐私权政策', href: 'https://policies.google.com/privacy' },
+      { text: 'aboutads.info 广告偏好管理', href: 'https://www.aboutads.info/choices/' },
+      { text: 'Your Online Choices', href: 'https://www.youronlinechoices.com/' }
+    ]
+  },
+  {
     title: '我们如何处理未成年人的个人信息',
     paragraphs: [
       '我们的产品、网站和服务主要面向成人。如果没有父母或监护人的同意，儿童不得创建自己的用户账户。对于经父母同意而收集儿童个人信息的情况，我们只会在受到法律允许、父母或监护人明确同意或者保护儿童所必要的情况下使用或公开披露此信息。',
@@ -86,7 +107,7 @@ const sections: PolicySection[] = [
     title: '本隐私政策的变更',
     paragraphs: [
       '我们可能会不时更新我们的隐私政策。因此，建议您定期查看此页以了解更改。如有任何更改，我们会在本页公布新的隐私政策。',
-      '该政策自2026年10月1日起生效。'
+      '该政策自2026年10月1日起生效，最近更新于2026年12月31日（补充 Google AdSense 与广告 Cookie 说明）。'
     ]
   },
   {
@@ -109,6 +130,7 @@ const introBullets = [
   '我们如何存储和保护您的个人信息；',
   '我们如何共享、转让、公开披露您的个人信息；',
   '第三方服务',
+  'Google AdSense 与广告 Cookie',
   '我们如何使用 Cookie 和其他追踪技术',
   '我们如何处理未成年人的个人信息'
 ]
@@ -119,7 +141,7 @@ const introBullets = [
     <el-text tag="h1" size="large" class="privacy-policy-view__title block text-3xl font-bold text-text-primary mb-2">
       本应用隐私政策
     </el-text>
-    <el-text class="privacy-policy-view__effective block text-text-secondary mb-8">生效日期：2026年10月1日</el-text>
+    <el-text class="privacy-policy-view__effective block text-text-secondary mb-8">生效日期：2026年10月1日 · 最近更新：2026年12月31日</el-text>
 
     <el-text class="privacy-policy-view__intro block text-text-regular leading-relaxed mb-2">
       {{ introParagraphs[0] }}
@@ -156,6 +178,19 @@ const introBullets = [
           {{ bullet }}
         </li>
       </ul>
+      <div v-if="section.links" class="privacy-policy-view__links mt-3 flex flex-col gap-2">
+        <el-link
+          v-for="link in section.links"
+          :key="link.href"
+          class="privacy-policy-view__link text-sm!"
+          :href="link.href"
+          target="_blank"
+          :rel="LINK_REL"
+          :referrerpolicy="LINK_REFERRER_POLICY"
+        >
+          {{ link.text }}
+        </el-link>
+      </div>
     </section>
   </div>
 </template>

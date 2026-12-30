@@ -348,7 +348,7 @@ export async function fetchInteractionStatusOne(
  * 热门抽奖榜：`GET /api/v1/community/interaction/hot-lotteries`。
  *
  * `rankBy`（2.71.0 三口径，官方抽奖与第三方动态**不合榜**）：
- * - `site`（默认）本站抽奖：窗口内 `lottery` 浏览记录按资源统计去重浏览人数降序；
+ * - `site`（默认）本站抽奖：累计去重浏览人数降序（只统计未开奖资源，不按时间窗口过滤）；
  * - `site_third` 本站第三方动态：同一口径，但只统计 `others_lot_dyn`（bizId = 动态 dynId）；
  * - `bili` B站口径：crawler 抓取时参与人数降序，仅统计进行中的抽奖。
  *
@@ -367,7 +367,6 @@ export type HotLotteryCard = LotteryCard | OthersLotDynCard
 
 export async function fetchHotLotteries(
   params: {
-    windowDays?: number
     page?: number
     pageSize?: number
     rankBy?: HotLotteryRankBy
@@ -377,7 +376,6 @@ export async function fetchHotLotteries(
     () =>
       MomentService.interactionHotLotteriesApiV1CommunityInteractionHotLotteriesGet({
         query: {
-          window_days: params.windowDays ?? 7,
           page: params.page ?? 1,
           page_size: params.pageSize ?? 10,
           rank_by: params.rankBy ?? 'site'

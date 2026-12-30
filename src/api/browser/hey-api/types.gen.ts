@@ -10517,6 +10517,21 @@ export type StandardResponseWorkflowForkResponse = {
 };
 
 /**
+ * StandardResponse[WorkflowRandomizeResponse]
+ */
+export type StandardResponseWorkflowRandomizeResponse = {
+    /**
+     * Code
+     */
+    code?: number;
+    /**
+     * Msg
+     */
+    msg?: string;
+    data?: WorkflowRandomizeResponse | null;
+};
+
+/**
  * StandardResponse[WorkflowResourceRecordDeleteResponse]
  */
 export type StandardResponseWorkflowResourceRecordDeleteResponse = {
@@ -13050,6 +13065,32 @@ export type WorkflowListRequest = {
      * 按执行目标浏览器过滤（不传不过滤）；与 filter_type 条件叠加
      */
     browser_id?: number | null;
+};
+
+/**
+ * WorkflowRandomizeResponse
+ *
+ * 手动重新随机下一次运行时间的响应
+ */
+export type WorkflowRandomizeResponse = {
+    /**
+     * Id
+     *
+     * 工作流数据库ID
+     */
+    id: number;
+    /**
+     * Workflow Id
+     *
+     * 工作流业务ID（雪花）
+     */
+    workflow_id: number;
+    /**
+     * Next Run At
+     *
+     * 重新随机后的下一次运行时间（本地时间）
+     */
+    next_run_at: string;
 };
 
 /**
@@ -18990,6 +19031,77 @@ export type UpdateWorkflowApiV1RpaBrowserControlWorkflowsUpdatePostResponses = {
 };
 
 export type UpdateWorkflowApiV1RpaBrowserControlWorkflowsUpdatePostResponse = UpdateWorkflowApiV1RpaBrowserControlWorkflowsUpdatePostResponses[keyof UpdateWorkflowApiV1RpaBrowserControlWorkflowsUpdatePostResponses];
+
+export type RandomizeWorkflowNextRunApiV1RpaBrowserControlWorkflowsRandomizeNextRunPostData = {
+    body: WorkflowIdRequest;
+    headers?: {
+        /**
+         * X-Bili-Mid
+         */
+        'x-bili-mid'?: string | null;
+        /**
+         * X-Bili-Level
+         */
+        'x-bili-level'?: string | null;
+        /**
+         * X-Bili-Role
+         */
+        'x-bili-role'?: string;
+        /**
+         * X-Bili-Permissions
+         */
+        'x-bili-permissions'?: string | null;
+        /**
+         * X-Bili-User-Name
+         */
+        'x-bili-user-name'?: string;
+        /**
+         * X-Bili-Uname
+         */
+        'x-bili-uname'?: string;
+        /**
+         * X-Bili-Sign
+         */
+        'x-bili-sign'?: string;
+        /**
+         * X-Bili-Sex
+         */
+        'x-bili-sex'?: string;
+        /**
+         * X-Bili-Email
+         */
+        'x-bili-email'?: string;
+        /**
+         * X-Bili-Vip-Status
+         */
+        'x-bili-vip-status'?: string;
+        /**
+         * X-Bili-Vip-Type
+         */
+        'x-bili-vip-type'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/rpa/browser/control/workflows/randomize-next-run';
+};
+
+export type RandomizeWorkflowNextRunApiV1RpaBrowserControlWorkflowsRandomizeNextRunPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RandomizeWorkflowNextRunApiV1RpaBrowserControlWorkflowsRandomizeNextRunPostError = RandomizeWorkflowNextRunApiV1RpaBrowserControlWorkflowsRandomizeNextRunPostErrors[keyof RandomizeWorkflowNextRunApiV1RpaBrowserControlWorkflowsRandomizeNextRunPostErrors];
+
+export type RandomizeWorkflowNextRunApiV1RpaBrowserControlWorkflowsRandomizeNextRunPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: StandardResponseWorkflowRandomizeResponse;
+};
+
+export type RandomizeWorkflowNextRunApiV1RpaBrowserControlWorkflowsRandomizeNextRunPostResponse = RandomizeWorkflowNextRunApiV1RpaBrowserControlWorkflowsRandomizeNextRunPostResponses[keyof RandomizeWorkflowNextRunApiV1RpaBrowserControlWorkflowsRandomizeNextRunPostResponses];
 
 export type DeleteWorkflowApiV1RpaBrowserControlWorkflowsDeletePostData = {
     body: WorkflowIdRequest;

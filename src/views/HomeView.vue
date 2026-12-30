@@ -192,9 +192,10 @@ const handleLogoutClick = () => {
         <div v-reveal class="home-lottery-panels__upcoming rounded-lg border border-border-light bg-bg p-4 lg:col-span-2">
           <UpcomingLotteryMarquee />
         </div>
-        <!-- 大屏下右栏内容绝对定位，不参与行高计算：行高由左侧「即将开奖」决定，右栏等高并在内部滚动 -->
+        <!-- 大屏下右栏不再绝对定位：行高由两栏中更高的一栏决定，热门抽奖卡片 + 分页自然撑开，不用内部滚动即可一屏看完；
+             左栏在网格里默认拉伸，会与右栏保持等高 -->
         <div v-reveal="120" class="home-lottery-panels__hot relative min-h-0 rounded-lg border border-border-light bg-bg">
-          <div class="home-lottery-panels__hot-inner p-4 lg:absolute lg:inset-0">
+          <div class="home-lottery-panels__hot-inner h-full p-4">
             <HotLotteryList :page-size="6" />
           </div>
         </div>
