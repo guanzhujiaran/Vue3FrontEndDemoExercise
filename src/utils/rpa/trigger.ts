@@ -10,6 +10,12 @@
 
 export type RandomScope = 'full_day' | 'morning' | 'afternoon' | 'evening' | 'custom'
 
+/** trigger_config 中一次性手动指定下次运行时间的键（与后端 MANUAL_NEXT_RUN_CONFIG_KEY 对齐） */
+export const MANUAL_NEXT_RUN_CONFIG_KEY = 'manual_next_run'
+
+/** 手动指定下次运行时间必须晚于当前时间的分钟数（与后端 MANUAL_NEXT_RUN_MIN_MINUTES 对齐） */
+export const MIN_NEXT_RUN_MINUTES = 5
+
 export interface RandomScopeOption {
   value: RandomScope
   /** 下拉选项文案 */
@@ -125,11 +131,9 @@ export function triggerScheduleText(item: {
   if (item.trigger_type === 'random') {
     const window = randomWindowOf(item.trigger_config)
     if (!window) return '随机（未配置）'
+    const range = `${pad2(window.startHour)}:00-${pad2(window.endHour)}:00`
     const option = RANDOM_SCOPE_MAP[window.scope]
-    const label =
-      window.scope === 'custom'
-        ? `${pad2(window.startHour)}:00-${pad2(window.endHour)}:00`
-        : option?.shortLabel || '自定义'
+    const label = window.scope === 'custom' ? range : `${option?.shortLabel || '自定义'} ${range}`
     return `随机（${label}）`
   }
   return '手动'
@@ -148,4 +152,81 @@ export function hasValidScheduleConfig(item: {
     return randomWindowOf(item.trigger_config) !== null
   }
   return true
+}
+
+/** 下次运行时间是否为一次性手动指定（执行后后端自动清除标记） */
+export function isManualNextRun(config: Record<string, unknown> | null | undefined): boolean {
+  return typeof config?.[MANUAL_NEXT_RUN_CONFIG_KEY] === 'string'
+    && Boolean(String(config[MANUAL_NEXT_RUN_CONFIG_KEY]).trim())
+}
+
+/** 下次运行时间统一展示为「YYYY-MM-DD HH:mm」（本地时间，分钟粒度） */
+export function formatNextRunTime(t: string | null | undefined): string {
+  if (!t) return '-'
+  const date = new Date(t)
+  if (Number.isNaN(date.getTime())) return '-'
+  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())} `
+    + `${pad2(date.getHours())}:${pad2(date.getMinutes())}`
+}
+
+/** 下次运行时间的相对描述，方便一眼看出还有多久 */
+export function formatNextRunRelative(t: string | null | undefined, nowMs: number): string {
+  if (!t) return ''
+  const diffMs = new Date(t).getTime() - nowMs
+  if (Number.isNaN(diffMs)) return ''
+  if (diffMs <= 0) return '已到期，待补跑'
+  const totalMinutes = Math.floor(diffMs / 60_000)
+  if (totalMinutes < 1) return '不到 1 分钟后'
+  const days = Math.floor(totalMinutes / 1440)
+  const hours = Math.floor((totalMinutes % 1440) / 60)
+  const minutes = totalMinutes % 60
+  if (days > 0) return hours > 0 ? `约 ${days} 天 ${hours} 小时后` : `约 ${days} 天后`
+  if (hours > 0) return `约 ${hours} 小时 ${minutes} 分钟后`
+  return `约 ${minutes} 分钟后`
+}
+
+/** 把本地 Date 转成无时区的 ISO 字符串（YYYY-MM-DDTHH:mm:00），与后端 naive datetime 口径一致 */
+export function formatLocalIsoDateTime(date: Date): string {
+  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}T`
+    + `${pad2(date.getHours())}:${pad2(date.getMinutes())}:00`
+}
+
+/**
+ * 前端生成随机下次运行时间（不调用后端随机接口，提交与手动设置共用同一接口）
+ *
+ * - 随机工作流且窗口有效：在「now + minMinutesAhead」之后的今日剩余窗口 / 明日完整窗口
+ *   按分钟数加权均匀抽取（与后端 pick_random_run_time 口径一致）；
+ * - 其他情况（定时工作流 / 随机窗口未配置）：在未来 24 小时内随机抽取。
+ * 返回时间严格晚于 now + minMinutesAhead，且分钟粒度。
+ */
+export function pickRandomNextRunTime(
+  config: Record<string, unknown> | null | undefined,
+  minMinutesAhead = MIN_NEXT_RUN_MINUTES,
+  now = new Date(),
+): Date | null {
+  const minuteMs = 60_000
+  const earliestMs = Math.floor((now.getTime() + minMinutesAhead * minuteMs) / minuteMs) * minuteMs + minuteMs
+  const window = randomWindowOf(config)
+  if (!window) {
+    const spanMinutes = 24 * 60
+    return new Date(earliestMs + Math.floor(Math.random() * spanMinutes) * minuteMs)
+  }
+
+  const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  const todayStart = dayStart.getTime() + window.startHour * 60 * minuteMs
+  const todayEnd = dayStart.getTime() + window.endHour * 60 * minuteMs
+  const tomorrowStart = todayStart + 24 * 60 * minuteMs
+  const tomorrowEnd = todayEnd + 24 * 60 * minuteMs
+
+  const todayFrom = Math.max(todayStart, earliestMs)
+  const todayMinutes = todayFrom < todayEnd ? Math.floor((todayEnd - todayFrom) / minuteMs) : 0
+  const tomorrowMinutes = Math.floor((tomorrowEnd - tomorrowStart) / minuteMs)
+  const total = todayMinutes + tomorrowMinutes
+  if (total <= 0) return null
+
+  const pick = Math.floor(Math.random() * total)
+  const pickedMs = pick < todayMinutes
+    ? todayFrom + pick * minuteMs
+    : tomorrowStart + (pick - todayMinutes) * minuteMs
+  return new Date(pickedMs)
 }

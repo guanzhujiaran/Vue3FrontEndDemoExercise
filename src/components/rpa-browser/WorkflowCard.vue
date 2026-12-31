@@ -5,8 +5,13 @@ import type { WorkflowRunProgress } from '@/api/browser/workflow_run_api'
 import type { WorkflowItem } from '@/models/rpa_browser'
 import { runStatusTagType, runStatusText } from '@/utils/rpa/runDisplay'
 import {
+  describeRandomWindow,
+  formatNextRunRelative,
+  formatNextRunTime,
   hasValidScheduleConfig,
+  isManualNextRun,
   isScheduledTrigger,
+  randomWindowOf,
   scheduleKindText,
   triggerScheduleText,
 } from '@/utils/rpa/trigger'
@@ -43,8 +48,10 @@ interface Props {
   autoSyncLoading?: boolean
   /** 启用状态 / 定时开关请求进行中 */
   enabledLoading?: boolean
-  /** 手动重新随机下次运行时间请求进行中 */
-  rerollLoading?: boolean
+  /** 手动设置下次运行时间请求进行中 */
+  nextRunLoading?: boolean
+  /** 当前时间戳（毫秒），由页面定时刷新以更新下次运行时间的相对描述 */
+  now?: number
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -58,7 +65,8 @@ const props = withDefaults(defineProps<Props>(), {
   syncLoading: false,
   autoSyncLoading: false,
   enabledLoading: false,
-  rerollLoading: false,
+  nextRunLoading: false,
+  now: () => Date.now(),
 })
 
 /** 社区只读模式：不展示作者侧操作 */
@@ -67,7 +75,7 @@ const isOwnerView = computed(() => props.variant === 'manage')
 interface Emits {
   (e: 'toggle-public', value: boolean): void
   (e: 'toggle-enabled', value: boolean): void
-  (e: 'reroll-random'): void
+  (e: 'set-next-run'): void
   (e: 'toggle-auto-sync', value: boolean): void
   (e: 'sync-upstream'): void
   (e: 'stop-run'): void
@@ -95,6 +103,14 @@ const autoSyncSwitch = computed({
 })
 
 const triggerText = (item: WorkflowItem) => triggerScheduleText(item)
+
+/** 触发方式标签悬停说明：随机模式给出完整时间段 */
+const triggerTip = (item: WorkflowItem) =>
+  item.trigger_type === 'random'
+    ? `每天在 ${describeRandomWindow(randomWindowOf(item.trigger_config))} 内随机运行一次，每次运行后重新随机下一次（也可手动指定下一次）`
+    : item.trigger_type === 'cron'
+      ? '按 5 段 cron 表达式周期自动运行（也可手动指定下一次，执行后恢复 cron）'
+      : '手动触发工作流：点「立即运行」执行'
 
 const formatTime = (t: string | null) => {
   if (!t) return '-'
@@ -162,12 +178,12 @@ const scheduleTag = computed<{ text: string; type: 'success' | 'info' | 'danger'
   }
 })
 
-/** 时间行：调度生效看下次时间，暂停 / 未生效给出原因，避免「下次：-」的误解 */
-const scheduleTimeText = computed(() => {
+/** 下次运行时间条：主文案（暂停 / 未生效直接给原因，避免「下次：-」的误解） */
+const nextRunTimeValue = computed(() => {
   const kind = scheduleKind.value
   switch (scheduleState.value) {
     case 'active':
-      return `${isRandomSchedule.value ? '下次随机运行' : '下次运行'}：${formatTime(props.item.next_run_at)}`
+      return formatNextRunTime(props.item.next_run_at)
     case 'paused':
       return `${kind}已暂停`
     case 'incomplete':
@@ -177,19 +193,80 @@ const scheduleTimeText = computed(() => {
   }
 })
 
+/** 下次运行时间的相对描述（随页面 now 每 30 秒刷新） */
+const nextRunRelative = computed(() =>
+  scheduleState.value === 'active'
+    ? formatNextRunRelative(props.item.next_run_at, props.now)
+    : ''
+)
+
+/** 随机工作流的完整时间段描述（直接展示，无需悬停 tooltip 才能看到） */
+const randomWindowDescription = computed(() =>
+  describeRandomWindow(randomWindowOf(props.item.trigger_config))
+)
+
+/** 时间条副文案：随机范围 / 暂停与未生效原因 */
+const nextRunSubText = computed(() => {
+  const kind = scheduleKind.value
+  switch (scheduleState.value) {
+    case 'active':
+      return isRandomSchedule.value
+        ? `每天 ${randomWindowDescription.value} 内随机运行一次`
+        : '按 cron 表达式周期自动运行'
+    case 'paused':
+      return `已从调度器移除，可点「恢复${kind}」或「立即运行」`
+    case 'incomplete':
+      return isRandomSchedule.value
+        ? '缺少随机时间段或目标浏览器，请先编辑配置'
+        : '缺少 cron 表达式或目标浏览器，请先编辑配置'
+    default:
+      return ''
+  }
+})
+
+/** 本次下次运行时间是否为一次性手动指定（执行后后端自动清除） */
+const manualNextRun = computed(() =>
+  scheduleState.value === 'active' && isManualNextRun(props.item.trigger_config)
+)
+
+/** 状态短标签：触发方式已说明「随机/定时」，状态不再重复前缀 */
+const statusShortText = computed(() => {
+  const text = scheduleTag.value?.text || ''
+  const kind = scheduleKind.value
+  return kind && text.startsWith(kind) ? text.slice(kind.length) : text
+})
+
+/** 调度面板色调：到期未补跑用 warning 高亮，暂停/未生效置灰，正常用主题浅底 */
+const nextRunBarTone = computed<'normal' | 'warning' | 'muted'>(() => {
+  if (scheduleState.value !== 'active') return 'muted'
+  if (nextRunRelative.value === '已到期，待补跑') return 'warning'
+  return 'normal'
+})
+const nextRunPanelClass = computed(() => ({
+  normal: 'bg-primary-light-9 border-primary-light-5',
+  warning: 'bg-warning-light-9 border-warning-light-5',
+  muted: 'bg-fill-light border-border-lighter',
+}[nextRunBarTone.value]))
+const nextRunValueClass = computed(() => ({
+  normal: 'text-primary',
+  warning: 'text-warning',
+  muted: 'text-text-secondary',
+}[nextRunBarTone.value]))
+
+const scheduleStateTip = computed(() =>
+  manualNextRun.value
+    ? '本次为手动指定的下次运行时间；执行后自动恢复为原调度方式'
+    : scheduleTag.value?.tip || ''
+)
+
 // ── 执行日志状态（三态开关：true=显式开 / false=显式关 / null=跟随动作级/项目级） ──
 type LogState = 'on' | 'off' | 'inherit'
 const logStateOf = (item: WorkflowItem): LogState =>
   item.log_enabled === true ? 'on' : item.log_enabled === false ? 'off' : 'inherit'
-const logLabel: Record<LogState, string> = {
-  on: '日志：开',
-  off: '日志：关',
-  inherit: '日志：跟随',
-}
-const logTagType: Record<LogState, 'success' | 'info' | 'warning'> = {
-  on: 'success',
-  off: 'info',
-  inherit: 'warning',
+const logShortLabel: Record<LogState, string> = {
+  on: '日志开',
+  off: '日志关',
+  inherit: '日志跟随',
 }
 const logTip =
   '执行日志按步骤记录入参/结果/耗时（仅保留最近 7 天）。优先级：工作流开关 > 动作开关 > 项目兜底；「跟随」表示本工作流未设置，按动作/项目开关决定。'
@@ -241,13 +318,13 @@ const syncIconTip = (item: WorkflowItem) => {
 
 <template>
   <div
-    class="workflow-card min-w-0 rounded-xl p-3 border border-border-light hover:border-primary transition-colors flex flex-col gap-3 overflow-hidden"
+    class="workflow-card min-w-0 rounded-xl p-3 border border-border-light hover:border-primary transition-colors flex flex-col gap-2.5 overflow-hidden"
     :class="item.is_enabled ? '' : 'workflow-card--disabled opacity-70'">
     <!-- 名称行 -->
     <div class="flex items-start justify-between gap-2">
       <div class="flex-1 min-w-0">
         <h3 class="text-base font-semibold truncate" :title="item.name">{{ item.name }}</h3>
-        <p class="text-sm text-gray-400 mt-1 line-clamp-2 min-h-10">
+        <p class="text-xs text-text-secondary mt-0.5 line-clamp-2">
           {{ item.description || '暂无描述' }}
         </p>
       </div>
@@ -299,91 +376,148 @@ const syncIconTip = (item: WorkflowItem) => {
       </div>
     </div>
 
-    <!-- 元信息 -->
-    <div class="flex items-center gap-4 text-xs text-gray-400">
-      <span>点赞: {{ item.likes_count }}</span>
+    <!-- 元信息：点赞已在底部互动栏展示，这里只留 Fork 与更新时间 -->
+    <div class="workflow-card__meta flex items-center gap-3 text-xs text-text-placeholder">
       <span>Fork: {{ item.forks_count }}</span>
       <span>更新: {{ formatTime(item.updated_at) }}</span>
     </div>
 
-    <!-- 调度信息（触发方式 / 上次运行 / 下次运行） -->
-    <div class="workflow-card__schedule flex flex-col gap-1 text-xs">
-      <div class="flex items-center gap-2 flex-wrap">
-        <el-tag :type="isScheduled ? 'warning' : 'info'" effect="plain">
-          {{ triggerText(item) }}
-        </el-tag>
-        <!-- 定时状态：一眼区分「生效 / 已暂停 / 配置不完整」，避免只看开关猜 -->
-        <el-tag
-          v-if="scheduleTag"
-          class="workflow-card__schedule-state"
-          :type="scheduleTag.type"
-          effect="light"
-          :title="scheduleTag.tip"
+    <!-- 核心调度区：触发方式 / 状态 / 下次运行时间集中展示，避免标签堆叠 -->
+    <div
+      v-if="isScheduled"
+      class="workflow-card__schedule-panel rounded-lg border p-3 flex flex-col gap-2"
+      :class="nextRunPanelClass"
+      :title="scheduleStateTip"
+    >
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-2 flex-wrap">
+          <el-tag
+            class="workflow-card__trigger"
+            :type="isRandomSchedule ? 'warning' : 'primary'"
+            effect="light"
+            :title="triggerTip(item)"
+          >
+            {{ triggerText(item) }}
+          </el-tag>
+          <el-tag
+            class="workflow-card__schedule-state"
+            :type="scheduleTag?.type || 'info'"
+            effect="plain"
+            :title="scheduleStateTip"
+          >
+            {{ statusShortText }}
+          </el-tag>
+          <el-tag v-if="running" type="warning" effect="light">正在运行</el-tag>
+        </div>
+        <el-button
+          v-if="isOwnerView && scheduleState === 'active'"
+          class="workflow-card__next-run-edit shrink-0"
+          link
+          type="primary"
+          :loading="nextRunLoading"
+          title="手动指定下次运行时间（须晚于当前时间 5 分钟以上），或一键生成随机时间"
+          @click.stop="emit('set-next-run')"
         >
-          {{ scheduleTag.text }}
-        </el-tag>
-        <el-tag v-if="running" type="warning" effect="plain">
-          正在运行
-        </el-tag>
-        <el-tag v-else-if="item.last_run_status" :type="runStatusTagType(item.last_run_status)" effect="plain">
-          上次运行：{{ lastRunText(item) }}
-        </el-tag>
-        <el-tag
-          v-if="isOwnerView"
-          class="workflow-card__browser cursor-pointer"
-          :type="hasTargetBrowser(item) ? 'info' : 'danger'"
-          effect="plain"
-          @click="emit('open-browser-detail')"
-        >
-          目标浏览器：{{ browserLabel(item) }}
-        </el-tag>
-        <el-tag
-          v-if="execModeLabel(item)"
-          class="workflow-card__exec-mode"
-          :type="item.concurrent_exec ? 'warning' : 'info'"
-          effect="plain"
-          :title="item.concurrent_exec
-            ? '多个浏览器同时启动各自的一次运行'
-            : '按浏览器列表顺序依次执行，一个跑完再跑下一个'"
-        >
-          {{ execModeLabel(item) }}（{{ browserIdsOf(item).length }} 个浏览器）
-        </el-tag>
-        <el-tag
-          class="workflow-card__log"
-          :type="logTagType[logStateOf(item)]"
-          effect="plain"
-          :title="logTip"
-        >
-          {{ logLabel[logStateOf(item)] }}
-        </el-tag>
-        <el-tag
-          v-if="item.log_debug === true"
-          class="workflow-card__log-debug"
-          type="warning"
-          effect="plain"
-          :title="logDebugTip"
-        >
-          调试
-        </el-tag>
-      </div>
-      <div class="text-gray-400 flex items-center gap-3 flex-wrap">
-        <span>上次：{{ formatTime(item.last_run_at) }}</span>
-        <span
-          v-if="isScheduled"
-          class="workflow-card__schedule-time"
-          :class="scheduleState === 'active' ? '' : 'text-warning'"
-        >
-          {{ scheduleTimeText }}
-        </span>
+          设置下次时间
+        </el-button>
       </div>
 
-      <!-- 运行进度：循环体内按轮次，否则按步骤；运行时长本地每秒自增 -->
-      <div
-        v-if="running || progress"
-        class="workflow-card__progress mt-1"
-      >
-        <WorkflowRunProgressBar :progress="progress" />
+      <div class="workflow-card__next-run flex flex-col gap-0.5">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs text-text-secondary">下次运行时间</span>
+          <span class="workflow-card__next-run-time text-base font-semibold" :class="nextRunValueClass">
+            {{ nextRunTimeValue }}
+          </span>
+          <el-tag
+            v-if="manualNextRun"
+            class="workflow-card__manual-next-run"
+            type="success"
+            effect="light"
+            title="一次性手动指定的下次运行时间，执行后自动恢复原调度方式"
+          >
+            手动指定
+          </el-tag>
+          <el-tag
+            v-else-if="isRandomSchedule && scheduleState === 'active'"
+            class="workflow-card__random-source"
+            type="info"
+            effect="plain"
+            title="本次时间由后端在随机时间段内自动抽取，运行后会重新随机下一次"
+          >
+            随机抽取
+          </el-tag>
+        </div>
+        <div class="workflow-card__next-run-sub text-xs text-text-secondary flex items-center gap-1 flex-wrap">
+          <span
+            v-if="nextRunRelative"
+            class="workflow-card__schedule-relative"
+            :class="nextRunBarTone === 'warning' ? 'text-warning' : ''"
+          >
+            {{ nextRunRelative }}
+          </span>
+          <span v-if="nextRunRelative && nextRunSubText">·</span>
+          <span>{{ nextRunSubText }}</span>
+        </div>
       </div>
+    </div>
+
+    <!-- 手动工作流：仅展示状态标签 -->
+    <div v-else class="workflow-card__manual-status flex items-center gap-2 flex-wrap text-xs">
+      <el-tag type="info" effect="plain">手动</el-tag>
+      <el-tag
+        class="workflow-card__schedule-state"
+        :type="scheduleTag?.type || 'info'"
+        effect="light"
+        :title="scheduleTag?.tip"
+      >
+        {{ statusShortText }}
+      </el-tag>
+      <el-tag v-if="running" type="warning" effect="light">正在运行</el-tag>
+    </div>
+
+    <!-- 上次运行：时间与结果合并为一行 -->
+    <div class="workflow-card__last-run flex items-center gap-2 flex-wrap text-xs text-text-placeholder">
+      <span>上次运行：{{ formatTime(item.last_run_at) }}</span>
+      <el-tag
+        v-if="!running && item.last_run_status"
+        :type="runStatusTagType(item.last_run_status)"
+        effect="plain"
+      >
+        {{ lastRunText(item) }}
+      </el-tag>
+    </div>
+
+    <!-- 次要配置：降权为细字信息行，不再与核心状态抢视觉焦点 -->
+    <div class="workflow-card__config-info flex items-center gap-x-3 gap-y-1 flex-wrap text-xs text-text-secondary">
+      <span
+        v-if="isOwnerView"
+        class="workflow-card__browser cursor-pointer hover:text-primary"
+        :title="`点击查看目标浏览器：${browserLabel(item)}`"
+        @click="emit('open-browser-detail')"
+      >
+        目标浏览器：{{ browserLabel(item) }}
+      </span>
+      <span
+        v-if="execModeLabel(item)"
+        class="workflow-card__exec-mode"
+        :title="item.concurrent_exec
+          ? '多个浏览器同时启动各自的一次运行'
+          : '按浏览器列表顺序依次执行，一个跑完再跑下一个'"
+      >
+        {{ execModeLabel(item) }}（{{ browserIdsOf(item).length }} 个）
+      </span>
+      <span class="workflow-card__log" :title="logTip">{{ logShortLabel[logStateOf(item)] }}</span>
+      <span v-if="item.log_debug === true" class="workflow-card__log-debug text-warning" :title="logDebugTip">
+        调试
+      </span>
+    </div>
+
+    <!-- 运行进度：循环体内按轮次，否则按步骤；运行时长本地每秒自增 -->
+    <div
+      v-if="running || progress"
+      class="workflow-card__progress"
+    >
+      <WorkflowRunProgressBar :progress="progress" />
     </div>
 
     <!-- 收藏/点赞（2.17.0：工作流走 be-message 通用互动） -->
@@ -414,19 +548,7 @@ const syncIconTip = (item: WorkflowItem) => {
               :loading="resuming" @click="emit('resume-run')">继续运行</el-button>
           </el-tooltip>
         </template>
-        <!-- 定时控制：暂停 / 恢复直接对应 is_enabled，不影响当前这次运行 -->
-        <el-button
-          v-if="isRandomSchedule && scheduleState === 'active'"
-          class="workflow-card__reroll-random"
-          type="primary"
-          plain
-          :icon="RefreshRight"
-          :loading="rerollLoading"
-          title="在随机时间段内重新抽取下一次运行时间（立即生效并持久化）"
-          @click="emit('reroll-random')"
-        >
-          重新随机
-        </el-button>
+        <!-- 下次运行时间的设置入口在时间条内，这里只放暂停 / 恢复 -->
         <el-button
           v-if="isScheduled && scheduleState === 'active'"
           class="workflow-card__pause-schedule"

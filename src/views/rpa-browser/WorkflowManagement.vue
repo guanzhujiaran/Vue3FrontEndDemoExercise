@@ -8,6 +8,7 @@ import BiliPageHeader from '@/components/CommonCompo/Bili-Container-Compo/BiliPa
 import WorkflowEditDialog from '@/components/rpa-browser/WorkflowEditDialog.vue'
 import WorkflowRunLogDialog from '@/components/rpa-browser/WorkflowRunLogDialog.vue'
 import WorkflowCard from '@/components/rpa-browser/WorkflowCard.vue'
+import WorkflowNextRunDialog from '@/components/rpa-browser/WorkflowNextRunDialog.vue'
 import RpaResourceFilterBar from '@/components/rpa-browser/RpaResourceFilterBar.vue'
 import type { WorkflowMoreCommand } from '@/components/rpa-browser/WorkflowCard.vue'
 import ShareJsonDialog from '@/components/rpa-browser/ShareJsonDialog.vue'
@@ -29,8 +30,11 @@ import { pickBackendMsg } from '@/utils/backendErrorMsg'
 import biliMessage from '@/utils/message'
 import { errMsg } from '@/utils/rpa/jsonImport'
 import {
+  formatNextRunTime,
   hasValidScheduleConfig,
   isScheduledTrigger,
+  MANUAL_NEXT_RUN_CONFIG_KEY,
+  MIN_NEXT_RUN_MINUTES,
   scheduleKindText,
 } from '@/utils/rpa/trigger'
 import { runResultText } from '@/utils/rpa/runDisplay'
@@ -331,38 +335,56 @@ const handleToggleEnabled = async (item: WorkflowItem, next: boolean) => {
   }
 }
 
-// ── 手动重新随机下次运行时间（仅随机触发且调度生效） ──
-const rerollLoadingId = ref<number | null>(null)
+// ── 手动设置下次运行时间（手动指定 / 前端随机时间共用同一后端接口） ──
+const nextRunDialogVisible = ref(false)
+const nextRunDialogItem = ref<WorkflowItem | null>(null)
+const nextRunLoadingId = ref<number | null>(null)
+/** 页面级时钟：每 30 秒刷新卡片上「下次运行时间」的相对描述 */
+const nowTick = ref(Date.now())
+const nowTickTimer = setInterval(() => { nowTick.value = Date.now() }, 30_000)
 
-const handleRerollRandom = async (item: WorkflowItem) => {
-  if (rerollLoadingId.value !== null) return
-  if (!isScheduledTrigger(item.trigger_type) || item.trigger_type !== 'random') return
+const handleOpenNextRunDialog = (item: WorkflowItem) => {
+  if (!isScheduledTrigger(item.trigger_type)) return
   if (!validateScheduleConfig(item)) return
-  rerollLoadingId.value = item.id
+  nextRunDialogItem.value = item
+  nextRunDialogVisible.value = true
+}
+
+const handleSubmitNextRun = async (payload: { id: number; nextRunAt: string }) => {
+  const item = nextRunDialogItem.value
+  if (!item || item.id !== payload.id || nextRunLoadingId.value !== null) return
+  if (
+    new Date(payload.nextRunAt).getTime() <=
+    Date.now() + MIN_NEXT_RUN_MINUTES * 60_000
+  ) {
+    ElMessage.warning(`下次运行时间必须晚于当前时间 ${MIN_NEXT_RUN_MINUTES} 分钟以上`)
+    return
+  }
+  nextRunLoadingId.value = item.id
   try {
-    const res = await client.post({
-      url: '/api/v1/rpa/browser/control/workflows/randomize-next-run',
-      body: { id: item.id },
-      headers: { 'Content-Type': 'application/json', ...userNavStore.user_header },
+    const res = await 工作流管理Service.setWorkflowNextRunApiV1RpaBrowserControlWorkflowsSetNextRunPost({
+      body: { id: item.id, next_run_at: payload.nextRunAt },
+      headers: userNavStore.user_header,
       throwOnError: true,
     }) as { code?: number; msg?: string; data?: { next_run_at?: string } | null }
     if (res?.code === 0) {
-      const nextRunAt = res.data?.next_run_at ?? null
+      const nextRunAt = res.data?.next_run_at ?? payload.nextRunAt
       item.next_run_at = nextRunAt
-      ElMessage.success(
-        nextRunAt
-          ? `已重新随机下次运行时间：${new Date(nextRunAt).toLocaleString('zh-CN')}`
-          : '已重新随机下次运行时间'
-      )
+      item.trigger_config = {
+        ...(item.trigger_config || {}),
+        [MANUAL_NEXT_RUN_CONFIG_KEY]: nextRunAt,
+      }
+      nextRunDialogVisible.value = false
+      ElMessage.success(`已设置下次运行时间：${formatNextRunTime(nextRunAt)}`)
     } else {
-      ElMessage.error(res?.msg || '重新随机失败')
+      ElMessage.error(res?.msg || '设置下次运行时间失败')
     }
   } catch (e) {
     const backendMsg = pickBackendMsg(e)
-    console.error('[WorkflowManagement] 重新随机下次运行时间异常:', e)
-    ElMessage.error(backendMsg || `重新随机失败：${errMsg(e)}`)
+    console.error('[WorkflowManagement] 设置下次运行时间异常:', e)
+    ElMessage.error(backendMsg || `设置下次运行时间失败：${errMsg(e)}`)
   } finally {
-    rerollLoadingId.value = null
+    nextRunLoadingId.value = null
   }
 }
 
@@ -866,7 +888,10 @@ onMounted(() => {
   loadWorkflows()
 })
 
-onBeforeUnmount(closeAllCardSubscriptions)
+onBeforeUnmount(() => {
+  clearInterval(nowTickTimer)
+  closeAllCardSubscriptions()
+})
 </script>
 
 <template>
@@ -927,10 +952,11 @@ onBeforeUnmount(closeAllCardSubscriptions)
             :sync-loading="syncLoadingId === item.id"
             :auto-sync-loading="autoSyncLoadingId === item.id"
             :enabled-loading="enabledLoadingId === item.id"
-            :reroll-loading="rerollLoadingId === item.id"
+            :next-run-loading="nextRunLoadingId === item.id"
+            :now="nowTick"
             @toggle-public="(v: boolean) => handleTogglePublic(item, v)"
             @toggle-enabled="(v: boolean) => handleToggleEnabled(item, v)"
-            @reroll-random="handleRerollRandom(item)"
+            @set-next-run="handleOpenNextRunDialog(item)"
             @toggle-auto-sync="(v: boolean) => handleToggleAutoSync(item, v)"
             @sync-upstream="handleSyncUpstream(item)"
             @stop-run="handleStopRun(item)"
@@ -958,6 +984,14 @@ onBeforeUnmount(closeAllCardSubscriptions)
 
     <!-- 编辑对话框 -->
     <WorkflowEditDialog v-model="editDialogVisible" :workflow-detail="editDialogDetail" @saved="handleSaved" />
+
+    <!-- 手动设置下次运行时间对话框（含前端随机时间） -->
+    <WorkflowNextRunDialog
+      v-model="nextRunDialogVisible"
+      :item="nextRunDialogItem"
+      :loading="nextRunLoadingId !== null"
+      @submit="handleSubmitNextRun"
+    />
 
     <!-- 运行记录对话框 -->
     <WorkflowRunLogDialog

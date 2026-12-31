@@ -1,5 +1,5 @@
 <template>
-  <section class="hot-lottery-list flex h-full min-h-0 flex-col gap-3">
+  <section class="hot-lottery-list @container flex h-full min-h-0 flex-col gap-3">
     <!-- 标题行：榜单名 + 口径切换 + 统计口径 + 总条数 -->
     <div class="hot-lottery-list__header flex shrink-0 flex-wrap items-center gap-2">
       <el-text class="hot-lottery-list__title m-0 flex items-center gap-1.5 text-sm font-semibold text-text-primary" tag="h3">
@@ -42,39 +42,41 @@
     </el-text>
 
     <template v-else>
-      <!-- 卡片 + 分页同处一个滚动区：翻页只加 v-loading 遮罩；末页用占位卡补齐，整页高度不随卡片数变化。
-           窄屏单栏保留 max-h-80 内部滚动；大屏不再限高，按内容自然撑开（外层网格左栏随之等高），内容一屏看完 -->
-      <div
-        class="hot-lottery-list__cards-area relative max-h-80 min-h-0 overflow-y-auto pr-1 bili-thin-scroll lg:max-h-none lg:overflow-visible lg:pr-0"
-        v-loading="loading"
-        element-loading-text="加载中..."
-      >
-        <!-- 弱依赖降级：当前页卡片全部取不到（已删除 / 查询失败）时给换页提示，不留整块空白 -->
-        <el-text
-          v-if="!details.length"
-          class="hot-lottery-list__page-empty m-0 text-xs text-text-placeholder"
-          tag="p"
+      <!-- 列数与高度按榜单容器宽度（而非视口宽度）切换：浏览器放大导致右栏变窄时卡片从两列塌成单列，
+           此时卡片区限高内部滚动、分页吸底，避免 6 张单列卡片把整行高度拉高；容器够宽时自然撑开一屏看完 -->
+      <div class="hot-lottery-list__body flex min-h-0 flex-col">
+        <div
+          class="hot-lottery-list__cards-area relative max-h-96 min-h-0 overflow-y-auto pr-1 bili-thin-scroll @[380px]:max-h-none @[380px]:overflow-visible @[380px]:pr-0"
+          v-loading="loading"
+          element-loading-text="加载中..."
         >
-          本页暂时取不到卡片（可能已删除），可以换个页码或每页条数再看看
-        </el-text>
+          <!-- 弱依赖降级：当前页卡片全部取不到（已删除 / 查询失败）时给换页提示，不留整块空白 -->
+          <el-text
+            v-if="!details.length"
+            class="hot-lottery-list__page-empty m-0 text-xs text-text-placeholder"
+            tag="p"
+          >
+            本页暂时取不到卡片（可能已删除），可以换个页码或每页条数再看看
+          </el-text>
 
-        <!-- 复用抽奖界面的小卡片列表（含点赞 / 收藏 / 转发 / 详情弹窗，不重复实现）；
-             窄容器竖排单列，宽容器（xl 及以上）两列排布，避免卡片行数过多把首页左栏撑出大片空白 -->
-        <BiliLotterySimpleList
-          v-else
-          class="hot-lottery-list__cards [&>div]:grid-cols-1 xl:[&>div]:grid-cols-2"
-          :data="details"
-          :initial-status="statusMap"
-          :recent-viewer-map="recentViewerMap"
-          :show-participants="rankBy === 'bili'"
-          :rank-offset="(currentPage - 1) * pageSize"
-          :placeholder-count="placeholderCount"
-        />
+          <!-- 复用抽奖界面的小卡片列表（含点赞 / 收藏 / 转发 / 详情弹窗，不重复实现）；
+               容器窄于 380px 时竖排单列，够宽时两列排布，避免卡片行数过多把首页左栏撑出大片空白 -->
+          <BiliLotterySimpleList
+            v-else
+            class="hot-lottery-list__cards [&>div]:grid-cols-1 @[380px]:[&>div]:grid-cols-2"
+            :data="details"
+            :initial-status="statusMap"
+            :recent-viewer-map="recentViewerMap"
+            :show-participants="rankBy === 'bili'"
+            :rank-offset="(currentPage - 1) * pageSize"
+            :placeholder-count="placeholderCount"
+          />
+        </div>
 
-        <!-- 服务端分页：随卡片一起滚动；页码 / 每页条数变化只查当前页，翻到总数之后自然没有下一页 -->
+        <!-- 服务端分页：吸底、不随卡片滚动；页码 / 每页条数变化只查当前页，翻到总数之后自然没有下一页 -->
         <BiliPagination
           v-if="total > PAGE_SIZE_OPTIONS[0]"
-          class="hot-lottery-list__pagination mt-3 flex-wrap justify-center gap-y-2"
+          class="hot-lottery-list__pagination mt-3 shrink-0 flex-wrap justify-center gap-y-2"
           v-model:current-page="currentPage"
           v-model:page-size="pageSize"
           :page-sizes="PAGE_SIZE_OPTIONS"

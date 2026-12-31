@@ -40,6 +40,8 @@ import {
 import { validateCronExpression } from '@/utils/rpa/cron'
 import {
   RANDOM_SCOPE_OPTIONS,
+  formatNextRunTime,
+  isManualNextRun,
   isScheduledTrigger,
   type RandomScope,
 } from '@/utils/rpa/trigger'
@@ -522,6 +524,10 @@ const canSave = computed(
 
 /** 运行状态展示：不再给成功/失败结论，只给可数结果 */
 const nextRunAt = computed(() => (props.workflowDetail?.next_run_at as string) || '')
+const manualNextRun = computed(() =>
+  isManualNextRun(props.workflowDetail?.trigger_config as Record<string, unknown> | null | undefined)
+)
+const nextRunText = computed(() => formatNextRunTime(nextRunAt.value))
 const lastRunAt = computed(() => (props.workflowDetail?.last_run_at as string) || '')
 const lastRunStatus = computed(() => (props.workflowDetail?.last_run_status as string) || '')
 
@@ -837,7 +843,10 @@ function formatTime(t: string | null) {
           <el-tag v-if="lastRunStatus" :type="runStatusTagType(lastRunStatus)" effect="plain">
             {{ lastRunText }}
           </el-tag>
-          <span v-if="isScheduledTrigger(triggerType)">下次运行：{{ formatTime(nextRunAt) }}</span>
+          <span v-if="isScheduledTrigger(triggerType)" class="workflow-run-state__next flex items-center gap-2">
+            下次运行时间：{{ nextRunText }}
+            <el-tag v-if="manualNextRun" type="success" effect="plain">手动指定</el-tag>
+          </span>
         </div>
       </div>
 
@@ -952,7 +961,7 @@ function formatTime(t: string | null) {
               </el-select>
             </template>
             <span class="text-xs text-color-secondary">
-              之间随机时刻运行一次；每次运行后会重新随机下一次时间
+              之间随机时刻运行一次；每次运行后会重新随机下一次时间（也可在工作流卡片手动指定下一次）
             </span>
           </div>
           <div class="workflow-trigger-section__random-summary flex items-center gap-2 flex-wrap">
@@ -960,7 +969,7 @@ function formatTime(t: string | null) {
               {{ randomWindowDescription }}
             </el-tag>
             <span class="text-xs text-color-secondary">
-              随机模式没有固定 cron 触发点，卡片上的「下次」为本次随机结果
+              随机模式没有固定 cron 触发点，卡片上的「下次运行时间」为本次随机结果或手动指定值
             </span>
           </div>
           <div v-if="randomError" class="workflow-trigger-section__random-error text-xs text-danger">

@@ -13816,6 +13816,26 @@ export type WorkflowRunStopResponse = {
 };
 
 /**
+ * WorkflowSetNextRunRequest
+ *
+ * 手动指定下一次运行时间请求（一次性覆盖，须晚于当前时间 5 分钟以上）
+ */
+export type WorkflowSetNextRunRequest = {
+    /**
+     * Id
+     *
+     * 工作流数据库 ID（雪花 int）
+     */
+    id: number;
+    /**
+     * Next Run At
+     *
+     * 手动指定的下次运行时间（本地时间，须晚于当前时间 5 分钟以上）
+     */
+    next_run_at: string;
+};
+
+/**
  * WorkflowStepExecuteRequest
  *
  * 单步执行工作流请求
@@ -19102,6 +19122,77 @@ export type RandomizeWorkflowNextRunApiV1RpaBrowserControlWorkflowsRandomizeNext
 };
 
 export type RandomizeWorkflowNextRunApiV1RpaBrowserControlWorkflowsRandomizeNextRunPostResponse = RandomizeWorkflowNextRunApiV1RpaBrowserControlWorkflowsRandomizeNextRunPostResponses[keyof RandomizeWorkflowNextRunApiV1RpaBrowserControlWorkflowsRandomizeNextRunPostResponses];
+
+export type SetWorkflowNextRunApiV1RpaBrowserControlWorkflowsSetNextRunPostData = {
+    body: WorkflowSetNextRunRequest;
+    headers?: {
+        /**
+         * X-Bili-Mid
+         */
+        'x-bili-mid'?: string | null;
+        /**
+         * X-Bili-Level
+         */
+        'x-bili-level'?: string | null;
+        /**
+         * X-Bili-Role
+         */
+        'x-bili-role'?: string;
+        /**
+         * X-Bili-Permissions
+         */
+        'x-bili-permissions'?: string | null;
+        /**
+         * X-Bili-User-Name
+         */
+        'x-bili-user-name'?: string;
+        /**
+         * X-Bili-Uname
+         */
+        'x-bili-uname'?: string;
+        /**
+         * X-Bili-Sign
+         */
+        'x-bili-sign'?: string;
+        /**
+         * X-Bili-Sex
+         */
+        'x-bili-sex'?: string;
+        /**
+         * X-Bili-Email
+         */
+        'x-bili-email'?: string;
+        /**
+         * X-Bili-Vip-Status
+         */
+        'x-bili-vip-status'?: string;
+        /**
+         * X-Bili-Vip-Type
+         */
+        'x-bili-vip-type'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/rpa/browser/control/workflows/set-next-run';
+};
+
+export type SetWorkflowNextRunApiV1RpaBrowserControlWorkflowsSetNextRunPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SetWorkflowNextRunApiV1RpaBrowserControlWorkflowsSetNextRunPostError = SetWorkflowNextRunApiV1RpaBrowserControlWorkflowsSetNextRunPostErrors[keyof SetWorkflowNextRunApiV1RpaBrowserControlWorkflowsSetNextRunPostErrors];
+
+export type SetWorkflowNextRunApiV1RpaBrowserControlWorkflowsSetNextRunPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: StandardResponseWorkflowRandomizeResponse;
+};
+
+export type SetWorkflowNextRunApiV1RpaBrowserControlWorkflowsSetNextRunPostResponse = SetWorkflowNextRunApiV1RpaBrowserControlWorkflowsSetNextRunPostResponses[keyof SetWorkflowNextRunApiV1RpaBrowserControlWorkflowsSetNextRunPostResponses];
 
 export type DeleteWorkflowApiV1RpaBrowserControlWorkflowsDeletePostData = {
     body: WorkflowIdRequest;
